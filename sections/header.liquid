@@ -82,14 +82,27 @@
         aria-expanded="false"
         aria-label="{{ 'header.search' | t }}"
       >
-        <span class="header__action-label">{{ 'header.search' | t }}</span>
         {%- render 'icon', name: 'search' -%}
       </button>
 
       {%- if shop.customer_accounts_enabled -%}
-        <a href="{{ routes.account_url }}" class="header__action header__account">
-          {{- 'header.account' | t -}}
+        <a href="{{ routes.account_url }}" class="header__action header__account" aria-label="{{ 'header.account' | t }}">
+          {%- render 'icon', name: 'account' -%}
         </a>
+      {%- endif -%}
+
+      {%- if settings.wishlist_enable -%}
+        <button
+          type="button"
+          class="header__action"
+          data-dialog-open="WishlistDrawer"
+          aria-controls="WishlistDrawer"
+          aria-expanded="false"
+        >
+          {%- render 'icon', name: 'heart' -%}
+          <span class="visually-hidden">{{ 'wishlist.title' | t }} (<span data-wishlist-count>0</span>)</span>
+          <span class="header__badge" data-wishlist-count data-hide-empty aria-hidden="true" hidden>0</span>
+        </button>
       {%- endif -%}
 
       <a
@@ -100,7 +113,11 @@
           aria-haspopup="dialog"
         {% endif %}
       >
-        <span>{{ 'header.cart' | t }} (<span data-cart-count>{{ cart.item_count }}</span>)</span>
+        {%- render 'icon', name: 'cart' -%}
+        <span class="visually-hidden">{{ 'header.cart' | t }} (<span data-cart-count>{{ cart.item_count }}</span>)</span>
+        <span class="header__badge" data-cart-count data-hide-empty aria-hidden="true" {% if cart.item_count == 0 %}hidden{% endif %}>
+          {{- cart.item_count -}}
+        </span>
       </a>
     </div>
   </div>
@@ -287,38 +304,41 @@
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 20px;
+    gap: 4px;
+    margin-right: -11px;
   }
   .header__action {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    font-size: var(--text-ui);
-    line-height: 1.3;
-    text-transform: uppercase;
-    white-space: nowrap;
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
     transition: opacity 0.15s ease;
   }
   .header__action:hover {
     opacity: 0.6;
   }
-  .header__action .icon {
-    width: 20px;
-    height: 20px;
+  .header__badge {
+    position: absolute;
+    top: 4px;
+    right: 2px;
+    min-width: 17px;
+    padding-inline: 4px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 17px;
+    text-align: center;
+    color: var(--color-bg);
+    background: var(--color-accent);
+    border-radius: 9px;
   }
-  .header__account,
-  .header__action-label {
+  .header__badge[hidden],
+  .header__account {
     display: none;
   }
   @media (min-width: 640px) {
     .header__lockup {
       display: flex;
-    }
-    .header__action-label {
-      display: inline;
-    }
-    .header__action .icon {
-      display: none;
     }
   }
   @media (min-width: 1100px) {
@@ -330,15 +350,9 @@
       justify-content: center;
     }
     .header__account {
-      display: flex;
+      display: grid;
     }
   }
-  @media (min-width: 1400px) {
-    .header__end {
-      gap: 24px;
-    }
-  }
-
   /* Mobile menu */
   .menu-drawer {
     width: min(28rem, 100vw);

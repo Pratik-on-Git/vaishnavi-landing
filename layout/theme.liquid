@@ -60,5 +60,8 @@
     {%- if settings.cart_type == 'drawer' -%}
       {% section 'cart-drawer' %}
     {%- endif -%}
+    {%- if settings.wishlist_enable -%}
+      {% section 'wishlist-drawer' %}
+    {%- endif -%}
   </body>
 </html>

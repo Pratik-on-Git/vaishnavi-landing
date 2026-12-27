@@ -417,6 +417,18 @@
     ]
   },
   {
+    "name": "Wishlist",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "wishlist_enable",
+        "label": "Show wishlist",
+        "info": "Adds hearts to products and a wishlist to the header. Each visitor's list is kept in their own browser.",
+        "default": true
+      }
+    ]
+  },
+  {
     "name": "Cart",
     "settings": [
       {

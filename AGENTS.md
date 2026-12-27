@@ -44,6 +44,8 @@ If the `learn_shopify_api` tool named in Part 2 is not available, say so and val
 - Fonts are **Ovo** (headings) and **Mulish** (everything else). Heading letter spacing is tight.
 - The header shows "Vaishnavi Estate" in normal capitals with no line below it, at a medium height. 80px was too tall and 56px too slim.
 - Navigation uses the store's own `main-menu`: Home, Buy, About, Contact us. Do not replace it with the Next.js site's menu.
+- Header search, account, wishlist and cart are icons, not text. The wishlist and cart icons show a count badge only when they hold items.
+- The wishlist is built into the theme, with no app. Product ids are kept in the visitor's `localStorage` (`vaishnavi-wishlist`, up to 50), so it does not follow a customer to another device.
 - The announcement is one static, centred line, not a scrolling loop.
 - Corners are lightly rounded.
 - The quality bar is an award-level editorial site: large type, strong photography, video and restrained motion.
@@ -86,6 +88,7 @@ Theme settings become CSS variables in `snippets/css-variables.liquid`. Global c
 | Story | `page.estate-story.json` | `cell-grid`, `timeline`, `comparison-table`, `split` |
 | Contact | `page.estate-contact.json` | `contact-form`, `cell-grid` |
 | Blog, article | `blog.json`, `article.json` | `main-blog`, `main-article`, `featured-blog` |
+| Wishlist | none; rendered in `layout/theme.liquid` | `wishlist-drawer`, which holds the script and re-renders itself through `/search?q=id:1 OR id:2&section_id=wishlist-drawer` |
 | All pages | `header-group.json`, `footer-group.json` | `announcement-bar`, `header`, `footer`, `offer-tab` |
 
 Sections kept for the editor but unused by the default templates: `hero`, `split-hero`, `media-banner`, `media-tiles`, `collection-feature`, `collection-list`, `story-rail`, `coffee-finder`, `logo-list`, `content`, `featured-product`. Do not delete them as dead code.
@@ -100,6 +103,7 @@ Reuse these snippets before writing new markup:
 | `media-layer` | Background photo or looping video with a pause button |
 | `clip-src` | Resolves a clip: uploaded video, then .mp4 link, then built-in theme clip |
 | `product-card`, `article-card`, `collection-card` | Cards |
+| `wishlist-button` | Heart on cards and product pages. Hidden when **Theme settings > Wishlist** is off |
 | `carousel-controls` | Dots and arrows inside `<scroll-carousel>` |
 | `image`, `icon`, `price`, `breadcrumb`, `pagination` | Basics |
 

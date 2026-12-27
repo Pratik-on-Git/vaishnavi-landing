@@ -1,0 +1,243 @@
+{% comment %}
+  Slide-out wishlist, rendered statically from layout/theme.liquid
+  (id: wishlist-drawer). Saved product ids live in the visitor's browser. The
+  script requests this section again on the search page with those ids, so
+  titles, prices and stock always come fresh from Shopify.
+{% endcomment %}
+
+<wishlist-drawer data-search-url="{{ routes.search_url }}">
+  <dialog id="WishlistDrawer" class="drawer color-{{ section.settings.color_scheme.id | default: 'scheme-1' }}" aria-labelledby="WishlistDrawerTitle">
+    <div class="drawer__inner">
+      <div class="drawer__header">
+        <h2 id="WishlistDrawerTitle" class="t-label eyebrow">
+          {%- capture count -%}<span data-wishlist-count>0</span>{%- endcapture -%}
+          {{- 'wishlist.title_html' | t: count: count -}}
+        </h2>
+        <button type="button" class="icon-btn" data-dialog-close aria-label="{{ 'accessibility.close' | t }}">
+          {%- render 'icon', name: 'close' -%}
+        </button>
+      </div>
+      <div class="drawer__body" data-lenis-prevent>
+        <p class="t-body t-muted" data-wishlist-loading role="status" hidden>{{ 'wishlist.loading' | t }}</p>
+        <p class="form-message form-message--error" data-wishlist-error role="alert" hidden>{{ 'wishlist.error' | t }}</p>
+
+        <div class="cart-empty" data-wishlist-empty hidden>
+          <p class="t-display">{{ section.settings.empty_heading | escape }}</p>
+          {%- if section.settings.empty_text != blank -%}
+            <div class="t-body">{{ section.settings.empty_text }}</div>
+          {%- endif -%}
+          <a class="btn btn--outline btn--arrow" href="{{ routes.all_products_collection_url }}">
+            {{- 'cart.continue_shopping' | t -}}
+          </a>
+        </div>
+
+        <ul class="cart-lines" role="list" data-wishlist-items>
+          {%- if search.performed -%}
+            {%- paginate search.results by 50 -%}
+              {%- for product in search.results -%}
+                {%- if product.object_type == 'product' -%}
+                  {%- assign safe_title = product.title | escape -%}
+                  <li class="cart-line" data-product-id="{{ product.id }}">
+                    <a href="{{ product.url }}" class="cart-line__media" tabindex="-1" aria-hidden="true">
+                      <div class="media" style="--ratio: 5 / 6;">
+                        {%- if product.featured_image -%}
+                          {{ product.featured_image | image_url: width: 240 | image_tag: alt: '', loading: 'lazy', sizes: '120px', widths: '120, 240' }}
+                        {%- else -%}
+                          {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                        {%- endif -%}
+                      </div>
+                    </a>
+                    <div class="cart-line__info">
+                      <a href="{{ product.url }}" class="cart-line__title">{{ safe_title }}</a>
+                      {% render 'price', product: product %}
+                      <div class="cart-line__controls">
+                        {%- if product.available and product.has_only_default_variant and product.requires_selling_plan == false -%}
+                          <product-form data-stay>
+                            {%- form 'product', product, id: null, novalidate: 'novalidate' -%}
+                              <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+                              <button type="submit" class="btn btn--outline btn--small" name="add">
+                                <span class="btn__label">{{ 'products.add' | t }}</span>
+                                <span class="visually-hidden">: {{ safe_title }}</span>
+                              </button>
+                              <p class="form-message form-message--error" role="alert" data-form-error hidden></p>
+                            {%- endform -%}
+                          </product-form>
+                        {%- elsif product.available -%}
+                          <a href="{{ product.url }}" class="btn btn--outline btn--small">
+                            {{- 'products.choose_options' | t -}}
+                            <span class="visually-hidden">: {{ safe_title }}</span>
+                          </a>
+                        {%- else -%}
+                          <span class="t-caption t-muted">{{ 'products.sold_out' | t }}</span>
+                        {%- endif -%}
+                        <button type="button" class="link-arrow cart-line__remove" data-wishlist-remove="{{ product.id }}">
+                          {{- 'cart.remove' | t -}}
+                          <span class="visually-hidden">: {{ safe_title }}</span>
+                        </button>
+                      </div>
+                    </div>
+                  </li>
+                {%- endif -%}
+              {%- endfor -%}
+            {%- endpaginate -%}
+          {%- endif -%}
+        </ul>
+      </div>
+    </div>
+  </dialog>
+</wishlist-drawer>
+
+{% stylesheet %}
+  wishlist-drawer .cart-line {
+    grid-template-columns: 80px 1fr;
+  }
+  wishlist-drawer .btn {
+    white-space: nowrap;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (() => {
+    const KEY = 'vaishnavi-wishlist';
+    const LIMIT = 50; // One page of search results
+
+    const store = {
+      memory: [], // Used when the browser blocks storage
+      read() {
+        try {
+          const ids = JSON.parse(localStorage.getItem(KEY) || '[]');
+          return Array.isArray(ids) ? ids.filter((id) => /^\d+$/.test(id)) : [];
+        } catch (e) {
+          return this.memory;
+        }
+      },
+      write(ids) {
+        this.memory = ids.slice(0, LIMIT);
+        try {
+          localStorage.setItem(KEY, JSON.stringify(this.memory));
+        } catch (e) {
+          /* Kept in memory for this page only */
+        }
+        announce();
+      },
+      toggle(id) {
+        const ids = this.read();
+        this.write(ids.includes(id) ? ids.filter((x) => x !== id) : [id, ...ids]);
+      },
+    };
+
+    function announce() {
+      const count = store.read().length;
+      document.querySelectorAll('[data-wishlist-count]').forEach((el) => {
+        el.textContent = count;
+        if ('hideEmpty' in el.dataset) el.hidden = count === 0;
+      });
+      document.dispatchEvent(new CustomEvent('wishlist:change'));
+    }
+
+    class WishlistButton extends HTMLElement {
+      connectedCallback() {
+        this.button = this.querySelector('button');
+        this.sync = () => this.button.setAttribute('aria-pressed', String(store.read().includes(this.dataset.productId)));
+        this.onClick = () => store.toggle(this.dataset.productId);
+        this.button.addEventListener('click', this.onClick);
+        document.addEventListener('wishlist:change', this.sync);
+        this.sync();
+      }
+      disconnectedCallback() {
+        this.button.removeEventListener('click', this.onClick);
+        document.removeEventListener('wishlist:change', this.sync);
+      }
+    }
+
+    class WishlistDrawer extends HTMLElement {
+      connectedCallback() {
+        this.dialog = this.querySelector('dialog');
+        this.list = this.querySelector('[data-wishlist-items]');
+        this.dialog.addEventListener('dialog:open', () => this.load());
+        this.addEventListener('click', (event) => {
+          const remove = event.target.closest('[data-wishlist-remove]');
+          if (!remove) return;
+          store.write(store.read().filter((id) => id !== remove.dataset.wishlistRemove));
+          remove.closest('li').remove();
+          this.show(store.read().length ? 'items' : 'empty');
+          this.dialog.querySelector('[data-dialog-close]').focus();
+        });
+      }
+
+      show(state) {
+        ['loading', 'error', 'empty', 'items'].forEach((name) => {
+          this.querySelector(`[data-wishlist-${name}]`).hidden = name !== state;
+        });
+      }
+
+      async load() {
+        const ids = store.read();
+        if (!ids.length) {
+          this.list.replaceChildren();
+          this.show('empty');
+          return;
+        }
+        if (!this.list.children.length) this.show('loading');
+        const request = (this.request = {});
+        try {
+          const params = new URLSearchParams({
+            q: ids.map((id) => `id:${id}`).join(' OR '),
+            type: 'product',
+            'options[unavailable_products]': 'last',
+            section_id: 'wishlist-drawer',
+          });
+          const response = await fetch(`${this.dataset.searchUrl}?${params}`);
+          if (!response.ok) throw new Error(response.status);
+          const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+          const found = html.querySelector('[data-wishlist-items]');
+          if (!found) throw new Error('No list');
+          if (request !== this.request) return;
+          const saved = store.read();
+          const rows = [...found.children]
+            .filter((row) => saved.includes(row.dataset.productId))
+            .sort((a, b) => saved.indexOf(a.dataset.productId) - saved.indexOf(b.dataset.productId));
+          if (!rows.length) throw new Error('No products');
+          this.list.replaceChildren(...rows.map((row) => document.importNode(row, true)));
+          this.show('items');
+        } catch (e) {
+          if (request === this.request) this.show('error');
+        }
+      }
+    }
+
+    customElements.define('wishlist-button', WishlistButton);
+    customElements.define('wishlist-drawer', WishlistDrawer);
+
+    window.addEventListener('storage', (event) => {
+      if (event.key === KEY) announce();
+    });
+    announce();
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Wishlist drawer",
+  "settings": [
+    {
+      "type": "text",
+      "id": "empty_heading",
+      "label": "Heading when empty",
+      "default": "Nothing saved yet"
+    },
+    {
+      "type": "richtext",
+      "id": "empty_text",
+      "label": "Text when empty",
+      "default": "<p>Tap the heart on any coffee to keep it here.</p>"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    }
+  ]
+}
+{% endschema %}

@@ -1,7 +1,7 @@
 {% doc %}
   Renders a thin-stroke inline SVG icon.
 
-  @param {string} name - One of: menu, close, search, cart, account, arrow, pause, play, plus, minus, chevron, instagram, facebook, youtube, x, linkedin, whatsapp
+  @param {string} name - One of: menu, close, search, cart, account, heart, arrow, pause, play, plus, minus, chevron, instagram, facebook, youtube, x, linkedin, whatsapp
   @param {string} [class] - Extra classes
 
   @example
@@ -26,6 +26,8 @@
     <svg class="{{ classes }}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8h16l-1.2 12H5.2L4 8z"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/></svg>
   {%- when 'account' -%}
     <svg class="{{ classes }}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6"/></svg>
+  {%- when 'heart' -%}
+    <svg class="{{ classes }}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.5S3.5 15.4 3.5 9.2A4.7 4.7 0 0 1 12 6.4a4.7 4.7 0 0 1 8.5 2.8c0 6.2-8.5 11.3-8.5 11.3z"/></svg>
   {%- when 'arrow' -%}
     <svg class="{{ classes }}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
   {%- when 'pause' -%}

@@ -83,6 +83,8 @@
         <span class="badge product-card__badge">{{ badge | escape }}</span>
       {%- endif -%}
 
+      {% render 'wishlist-button', product: product %}
+
       {%- if photo_count > 1 -%}
         {%- assign safe_title = product.title | escape -%}
         <button type="button" class="round-btn product-card__prev" data-card-prev aria-label="{{ 'accessibility.previous_image' | t: title: safe_title }}">
@@ -186,6 +188,12 @@
     left: 16px;
     z-index: 2;
     pointer-events: none;
+  }
+  .product-card__media > .wishlist-button {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
   }
   .product-card__prev,
   .product-card__next {

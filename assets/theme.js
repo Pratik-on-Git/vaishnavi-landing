@@ -69,7 +69,8 @@
   function updateCartCount(count) {
     document.querySelectorAll('[data-cart-count]').forEach((el) => {
       el.textContent = count;
-          });
+      if ('hideEmpty' in el.dataset) el.hidden = Number(count) === 0;
+    });
   }
 
   /* ---------- Generic dialogs (drawers, search, menus) ---------- */

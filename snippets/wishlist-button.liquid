@@ -1,0 +1,59 @@
+{% doc %}
+  Heart button that saves a product to the visitor's wishlist. The list is kept
+  in the visitor's browser; the script lives in sections/wishlist-drawer.liquid.
+  Outputs nothing when the wishlist is off in theme settings.
+
+  @param {product} product - The product to save
+  @param {string} [variant] - 'round' for photos (default) or 'text' for product pages
+
+  @example
+  {% render 'wishlist-button', product: product %}
+{% enddoc %}
+
+{%- if settings.wishlist_enable and product -%}
+  {%- assign variant = variant | default: 'round' -%}
+  {%- assign safe_title = product.title | escape -%}
+  <wishlist-button class="wishlist-button wishlist-button--{{ variant }}" data-product-id="{{ product.id }}">
+    <button
+      type="button"
+      class="{% if variant == 'text' %}wishlist-button__text t-ui{% else %}round-btn{% endif %}"
+      aria-pressed="false"
+      aria-label="{{ 'wishlist.save_product' | t: title: safe_title }}"
+    >
+      {%- render 'icon', name: 'heart', class: 'icon--small' -%}
+      {%- if variant == 'text' -%}
+        <span class="wishlist-button__off">{{ 'wishlist.save' | t }}</span>
+        <span class="wishlist-button__on">{{ 'wishlist.saved' | t }}</span>
+      {%- endif -%}
+    </button>
+  </wishlist-button>
+{%- endif -%}
+
+{% stylesheet %}
+  .wishlist-button:not(:defined) {
+    visibility: hidden;
+  }
+  .wishlist-button [aria-pressed='true'] .icon {
+    fill: currentColor;
+  }
+  .wishlist-button .round-btn[aria-pressed='true']:not(:hover) {
+    color: var(--color-accent);
+  }
+  .wishlist-button__text {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    transition: opacity 0.15s ease;
+  }
+  .wishlist-button__text:hover {
+    opacity: 0.6;
+  }
+  .wishlist-button__text .icon {
+    color: var(--color-accent-text);
+  }
+  .wishlist-button [aria-pressed='true'] .wishlist-button__off,
+  .wishlist-button [aria-pressed='false'] .wishlist-button__on {
+    display: none;
+  }
+{% endstylesheet %}

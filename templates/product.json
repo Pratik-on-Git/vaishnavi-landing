@@ -59,6 +59,10 @@
             "source": "text",
             "value": "After you order, within 1 working day"
           }
+        },
+        "wishlist": {
+          "type": "_product-wishlist",
+          "settings": {}
         }
       },
       "block_order": [
@@ -66,6 +70,7 @@
         "price",
         "picker",
         "buy",
+        "wishlist",
         "description",
         "best",
         "roast",

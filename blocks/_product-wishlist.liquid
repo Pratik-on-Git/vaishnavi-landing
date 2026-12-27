@@ -1,0 +1,25 @@
+{% doc %}
+  "Save to wishlist" button for product pages.
+
+  @example
+  {% content_for 'block', type: '_product-wishlist', id: 'wishlist' %}
+{% enddoc %}
+
+{%- if settings.wishlist_enable -%}
+  <div {{ block.shopify_attributes }}>
+    {% render 'wishlist-button', product: closest.product, variant: 'text' %}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Wishlist button",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Turn the wishlist on or off in Theme settings › Wishlist."
+    }
+  ]
+}
+{% endschema %}

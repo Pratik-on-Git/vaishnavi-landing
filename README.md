@@ -54,6 +54,8 @@ The cart always looks empty at `127.0.0.1`. Test it on the shareable preview ins
 11. **Image with text**: brew guides
 12. **Blog posts**: latest from the journal
 
+The **wishlist** is part of the theme and needs no app. Visitors save coffees with the heart, and the list stays in their own browser. Turn it off in **Theme settings > Wishlist**.
+
 Other sections, such as Split hero, Coffee finder and Quotes and photos rail, are not used by default but can be added in the theme editor.
 
 ## Design
