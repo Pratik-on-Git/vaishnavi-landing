@@ -287,7 +287,7 @@
       if (theme.cartType !== 'drawer' || !drawer) return; // native submit → /cart
       event.preventDefault();
 
-      const button = this.form.querySelector('[type="submit"]');
+      const button = event.submitter || this.form.querySelector('[type="submit"]');
       const errorEl = this.querySelector('[data-form-error]');
       if (button.getAttribute('aria-disabled') === 'true') return;
       const label = button.querySelector('.btn__label');
@@ -297,6 +297,8 @@
       if (errorEl) errorEl.hidden = true;
 
       const body = new FormData(this.form);
+      // Product tiles have one button per variant; the pressed one says which
+      if (button.name === 'id') body.set('id', button.value);
       body.append('sections', 'cart-drawer');
       body.append('sections_url', window.location.pathname);
 
@@ -316,7 +318,10 @@
         }
         await drawer.renderFromSections(data.sections);
         if (this.hasAttribute('data-stay')) this.confirm(button);
-        else drawer.open();
+        else {
+          this.querySelector('details[data-dropdown]')?.removeAttribute('open');
+          drawer.open();
+        }
         document.dispatchEvent(new CustomEvent('cart:added', { detail: data }));
       } catch (e) {
         if (errorEl) {

@@ -1,0 +1,325 @@
+{% doc %}
+  Tall editorial product card: brew method and badge over the photo, then the
+  name, tasting notes with roast or origin, and an "Add to cart" row. Products
+  with a few variants list them in a small panel; larger ranges link to the
+  product page. Details come from product metafields, with the title and
+  description as fallbacks, and are left out when unknown.
+
+  @param {product} product - The product
+  @param {string} [badge] - Text shown at the top right unless the product is sold out or on sale
+  @param {string} [detail] - 'roast' (default) or 'origin' for the second detail
+  @param {string} [origin] - Origin used when the product has no custom.region metafield
+  @param {string} [fit] - 'cover' (default) or 'contain'
+  @param {string} [sizes] - Image `sizes` attribute
+
+  @example
+  {% render 'product-tile', product: product, badge: 'House favourite' %}
+{% enddoc %}
+
+{%- liquid
+  assign sizes = sizes | default: '(min-width: 990px) 22vw, (min-width: 640px) 40vw, 78vw'
+  assign fit = fit | default: 'cover'
+  assign safe_title = product.title | escape
+  assign name = product.title | split: ' | ' | first
+  assign title_down = product.title | downcase
+
+  assign brews = product.metafields.custom.grind_type.value
+  assign brew = ''
+  if brews.size > 3
+    assign brew = 'products.tile.all_brews' | t
+  elsif brews.size > 0
+    assign brew = brews | join: ', ' | replace: 'Mokapot', 'Moka Pot'
+  elsif title_down contains 'filter coffee'
+    assign brew = 'products.tile.filter' | t
+  endif
+
+  assign notes = product.metafields.custom.tasting_notes.value | join: ', '
+  assign description = product.description | replace: 'Tasting Notes:', 'Tasting notes:'
+  if notes == blank and description contains 'Tasting notes:'
+    assign notes = description | split: 'Tasting notes:' | last | split: '</li>' | first | split: '</p>' | first | strip_html | replace: ' · ', ', ' | strip
+    assign notes = notes | split: ', ' | slice: 0, 3 | join: ', ' | truncate: 70
+  endif
+
+  assign roast = ''
+  if detail != 'origin'
+    assign roast = product.metafields.custom.roast.value | join: ', '
+    if roast == blank
+      if title_down contains 'dark roast'
+        assign roast = 'products.tile.dark' | t
+      elsif title_down contains 'medium roast'
+        assign roast = 'products.tile.medium' | t
+      elsif title_down contains 'light roast'
+        assign roast = 'products.tile.light' | t
+      endif
+    endif
+  endif
+  assign place = product.metafields.custom.region.value | default: origin
+
+  if product.available == false
+    assign badge = 'products.sold_out' | t
+  elsif product.compare_at_price > product.price
+    assign badge = 'products.on_sale' | t
+  endif
+  assign img_class = 'tile__img tile__img--' | append: fit
+  assign variant_total = product.variants.size
+-%}
+
+<article class="tile">
+  <div class="media tile__media" style="--ratio: 27 / 32;">
+    {%- if product.featured_image -%}
+      {{
+        product.featured_image
+        | image_url: width: 1200
+        | image_tag: widths: '300, 450, 600, 800, 1000, 1200', sizes: sizes, loading: 'lazy', class: img_class
+      }}
+    {%- else -%}
+      {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+    {%- endif -%}
+    <a class="tile__link" href="{{ product.url }}" aria-label="{{ safe_title }}" tabindex="-1"></a>
+    <div class="tile__flags t-spec">
+      {%- if brew != blank -%}
+        <p class="tile__flag"><strong>{{ 'products.tile.brew' | t }}</strong> {{ brew | escape }}</p>
+      {%- endif -%}
+      {%- if badge != blank -%}
+        <p class="tile__flag tile__flag--end"><strong>{{ badge | escape }}</strong></p>
+      {%- endif -%}
+    </div>
+    {% render 'wishlist-button', product: product %}
+  </div>
+
+  <h3 class="tile__title t-heading"><a href="{{ product.url }}">{{ name | escape }}</a></h3>
+
+  <dl class="tile__details t-spec">
+    {%- if notes != blank -%}
+      <div>
+        <dt>{{ 'products.tile.notes' | t }}</dt>
+        <dd>{{ notes | escape }}</dd>
+      </div>
+    {%- endif -%}
+    {%- if roast != blank -%}
+      <div>
+        <dt>{{ 'products.tile.roast' | t }}</dt>
+        <dd>{{ roast | escape }}</dd>
+      </div>
+    {%- elsif place != blank -%}
+      <div>
+        <dt>{{ 'products.tile.origin' | t }}</dt>
+        <dd>{{ place | escape }}</dd>
+      </div>
+    {%- endif -%}
+  </dl>
+
+  <div class="tile__buy">
+    {%- if product.available and variant_total <= 6 and product.requires_selling_plan == false -%}
+      <product-form>
+        {%- form 'product', product, id: null, novalidate: 'novalidate' -%}
+          {%- if variant_total == 1 -%}
+            <button type="submit" class="tile__row" name="id" value="{{ product.variants.first.id }}">
+              <span class="tile__cta">{{ 'products.add_to_cart' | t }}<span class="visually-hidden">: {{ safe_title }}</span></span>
+              {% render 'price', product: product %}
+              <span class="tile__plus">{%- render 'icon', name: 'plus' -%}</span>
+            </button>
+          {%- else -%}
+            <details class="tile__picker" data-dropdown>
+              <summary class="tile__row">
+                <span class="tile__cta">{{ 'products.add_to_cart' | t }}<span class="visually-hidden">: {{ safe_title }}</span></span>
+                {% render 'price', product: product %}
+                <span class="tile__plus">{%- render 'icon', name: 'plus' -%}</span>
+              </summary>
+              <div class="tile__options">
+                {%- for variant in product.variants -%}
+                  <button type="submit" name="id" value="{{ variant.id }}" {% unless variant.available %}disabled{% endunless %}>
+                    <span>{{ variant.title | escape }}</span>
+                    <span>{% if variant.available %}{{ variant.price | money }}{% else %}{{ 'products.sold_out' | t }}{% endif %}</span>
+                  </button>
+                {%- endfor -%}
+              </div>
+            </details>
+          {%- endif -%}
+          <p class="form-message form-message--error" role="alert" data-form-error hidden></p>
+        {%- endform -%}
+      </product-form>
+    {%- else -%}
+      <a class="tile__row" href="{{ product.url }}">
+        <span class="tile__cta">
+          {%- if product.available -%}{{ 'products.choose_options' | t }}{%- else -%}{{ 'products.sold_out' | t }}{%- endif -%}
+          <span class="visually-hidden">: {{ safe_title }}</span>
+        </span>
+        {% render 'price', product: product %}
+        <span class="tile__plus tile__plus--link">{%- render 'icon', name: 'arrow' -%}</span>
+      </a>
+    {%- endif -%}
+  </div>
+</article>
+
+{% stylesheet %}
+  .tile {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .tile__media > .tile__img--contain {
+    object-fit: contain;
+  }
+  .tile__img {
+    transition: transform 0.6s var(--ease-out);
+  }
+  /* The outline keeps photos with a white background from melting into the page */
+  .tile__link {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border: 1px solid var(--color-line);
+    border-radius: inherit;
+  }
+  .tile__flags {
+    position: absolute;
+    inset: 12px 12px auto;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+    pointer-events: none;
+  }
+  /* A light backing keeps the labels readable on any photo */
+  .tile__flag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--color-bg) 90%, transparent);
+    color: var(--color-text);
+  }
+  .tile__flag::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border: 1px solid var(--color-accent);
+    border-radius: 50%;
+  }
+  .tile__flag--end {
+    margin-inline-start: auto;
+  }
+  .tile__media > .wishlist-button {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    z-index: 2;
+  }
+  .tile__title {
+    margin-block-start: 14px;
+    color: var(--color-heading);
+    text-wrap: balance;
+  }
+  .tile__details {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    margin-block: 12px 16px;
+    font-size: var(--text-ui);
+    letter-spacing: normal;
+    color: var(--color-text);
+  }
+  .tile__details > div:last-child:not(:first-child) {
+    flex: none;
+  }
+  .tile__details dt {
+    font-weight: 700;
+  }
+  .tile__details dd {
+    margin: 4px 0 0;
+  }
+  .tile__buy {
+    margin-block-start: auto;
+  }
+  .tile__row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    border-block: 1px solid var(--color-text);
+    font-size: var(--text-ui);
+    text-align: start;
+    cursor: pointer;
+    list-style: none;
+  }
+  .tile__row::-webkit-details-marker {
+    display: none;
+  }
+  .tile__cta {
+    flex: 1;
+    font-weight: 700;
+  }
+  .tile__plus {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: var(--color-wash);
+    color: var(--color-accent-text);
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  .tile__plus .icon {
+    width: 14px;
+    height: 14px;
+  }
+  .tile__row:hover .tile__plus {
+    background: var(--color-accent);
+    color: var(--color-button-label);
+  }
+  .tile__picker {
+    position: relative;
+  }
+  .tile__plus .icon {
+    transition: transform 0.2s ease;
+  }
+  .tile__picker[open] .tile__plus .icon {
+    transform: rotate(45deg);
+  }
+  .tile__options {
+    position: absolute;
+    inset: auto 0 100%;
+    z-index: 3;
+    padding-block: 4px;
+    border: 1px solid var(--color-line);
+    border-block-end: 0;
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+    background: var(--color-bg);
+  }
+  .tile__options button {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 14px;
+    font-size: var(--text-ui);
+    text-align: start;
+  }
+  .tile__options button + button {
+    border-block-start: 1px solid var(--color-line);
+  }
+  .tile__options button:hover {
+    background: var(--color-wash);
+  }
+  .tile__options button:disabled {
+    opacity: 0.5;
+  }
+  .tile [aria-busy='true'] {
+    opacity: 0.5;
+  }
+  @media (hover: hover) {
+    .tile__title a:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 4px;
+    }
+    .tile:hover .tile__img {
+      transform: scale(1.03);
+    }
+  }
+{% endstylesheet %}

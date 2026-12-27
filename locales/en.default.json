@@ -78,6 +78,17 @@
       "complexity": "Complexity",
       "score": "{{ value }} out of 5"
     },
+    "tile": {
+      "brew": "Brew",
+      "all_brews": "All methods",
+      "filter": "Filter",
+      "notes": "Notes",
+      "roast": "Roast",
+      "origin": "Origin",
+      "dark": "Dark",
+      "medium": "Medium",
+      "light": "Light"
+    },
     "add": "Add",
     "adding": "Adding…",
     "added": "Added",

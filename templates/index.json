@@ -190,6 +190,65 @@
         "padding_bottom": 48
       }
     },
+    "favourites": {
+      "type": "product-tabs",
+      "blocks": {
+        "best": {
+          "type": "tab",
+          "settings": {
+            "collection": "our-bestsellers",
+            "label": "Bestsellers"
+          }
+        },
+        "pure": {
+          "type": "tab",
+          "settings": {
+            "collection": "pure-coffee",
+            "label": "Pure coffee"
+          }
+        },
+        "blends": {
+          "type": "tab",
+          "settings": {
+            "collection": "blended-coffee",
+            "label": "Blends"
+          }
+        },
+        "vegan": {
+          "type": "tab",
+          "settings": {
+            "collection": "vegan-coffee",
+            "label": "Vegan"
+          }
+        },
+        "gifts": {
+          "type": "tab",
+          "settings": {
+            "collection": "gifting-options",
+            "label": "Gifts"
+          }
+        }
+      },
+      "block_order": [
+        "best",
+        "pure",
+        "blends",
+        "vegan",
+        "gifts"
+      ],
+      "settings": {
+        "heading": "Hot off the Roaster",
+        "link_label": "View all",
+        "limit": 8,
+        "columns": 4,
+        "detail": "roast",
+        "origin": "Coorg",
+        "badge_label": "Bestseller",
+        "badge_collection": "our-bestsellers",
+        "padding_top": 24,
+        "padding_bottom": 32
+      }
+    },
     "philosophy": {
       "type": "estate-reel",
       "blocks": {
@@ -239,19 +298,6 @@
         "link_label": "Learn more",
         "link": "shopify://pages/our-history",
         "padding_bottom": 64
-      }
-    },
-    "bestsellers": {
-      "type": "featured-collection",
-      "settings": {
-        "collection": "our-bestsellers",
-        "eyebrow": "Bestsellers",
-        "heading": "Hot off the Roaster",
-        "show_count": true,
-        "link_label": "View all",
-        "layout": "carousel",
-        "limit": 12,
-        "columns": 4
       }
     },
     "promo": {
@@ -460,8 +506,8 @@
   "order": [
     "hero",
     "pills",
+    "favourites",
     "philosophy",
-    "bestsellers",
     "promo",
     "blends",
     "about",

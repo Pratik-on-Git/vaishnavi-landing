@@ -1,0 +1,364 @@
+{% comment %}
+  A heading with collection tabs beside it and a row of tall product cards
+  that runs off the edge of the screen. Each tab is a block.
+{% endcomment %}
+
+{%- liquid
+  assign first_block = section.blocks | first
+  assign first_url = first_block.settings.collection.url | default: routes.all_products_collection_url
+-%}
+
+<section {% render 'section-style', section: section, class: 'tabs-row' %}>
+  <product-tabs>
+    <div class="tabs-row__head container">
+      <h2 class="t-display-xl tabs-row__title">{{ section.settings.heading }}</h2>
+      {%- if section.blocks.size > 1 -%}
+        <div class="tabs-row__tabs" role="tablist" aria-label="{{ section.settings.heading | strip_html | escape }}">
+          {%- for block in section.blocks -%}
+            <button
+              type="button"
+              class="tabs-row__tab t-heading"
+              role="tab"
+              id="Tab-{{ block.id }}"
+              aria-controls="Panel-{{ block.id }}"
+              aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+              {% unless forloop.first %}tabindex="-1"{% endunless %}
+              data-url="{{ block.settings.collection.url | default: routes.all_products_collection_url }}"
+              {{ block.shopify_attributes }}
+            >
+              {{- block.settings.label | default: block.settings.collection.title | escape -}}
+            </button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+      {%- if section.settings.link_label != blank -%}
+        <a class="link-arrow tabs-row__link" href="{{ first_url }}" data-tabs-link>{{ section.settings.link_label | escape }}</a>
+      {%- endif -%}
+    </div>
+
+    {%- for block in section.blocks -%}
+      {%- liquid
+        assign source = block.settings.collection | default: collections.all
+        assign badge = section.settings.badge_label
+        assign badge_source = section.settings.badge_collection
+        assign favourites = ''
+        if badge != blank and badge_source != blank and badge_source.handle != source.handle
+          assign favourites = badge_source.products | map: 'id' | join: ',' | append: ',' | prepend: ','
+        endif
+      -%}
+      <div
+        id="Panel-{{ block.id }}"
+        {% if section.blocks.size > 1 %}role="tabpanel" aria-labelledby="Tab-{{ block.id }}"{% endif %}
+        {% unless forloop.first %}hidden{% endunless %}
+      >
+        <scroll-carousel>
+          <ul class="tabs-row__track" role="list" data-carousel-track style="--cols: {{ section.settings.columns }};">
+            {%- for product in source.products limit: section.settings.limit -%}
+              {%- liquid
+                assign key = product.id | prepend: ',' | append: ','
+                assign tile_badge = ''
+                if favourites contains key
+                  assign tile_badge = badge
+                endif
+              -%}
+              <li>
+                {% render 'product-tile',
+                  product: product,
+                  badge: tile_badge,
+                  detail: section.settings.detail,
+                  origin: section.settings.origin,
+                  fit: section.settings.photo_fit
+                %}
+              </li>
+            {%- else -%}
+              <li class="t-body">{{ 'collections.empty' | t }}</li>
+            {%- endfor -%}
+          </ul>
+          {% render 'carousel-controls' %}
+        </scroll-carousel>
+      </div>
+    {%- endfor -%}
+  </product-tabs>
+</section>
+
+{% stylesheet %}
+  .tabs-row__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 12px 48px;
+    margin-block-end: 28px;
+  }
+  .tabs-row__tabs {
+    position: relative;
+    display: flex;
+    order: 1;
+    flex: 1 0 100%;
+    gap: 24px;
+    margin-inline: calc(var(--page-margin) * -1);
+    padding-inline: var(--page-margin);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs-row__tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .tabs-row__tab {
+    flex: none;
+    min-height: 44px;
+    color: var(--color-muted);
+    white-space: nowrap;
+    transition: color 0.2s ease;
+  }
+  .tabs-row__tab:hover,
+  .tabs-row__tab[aria-selected='true'] {
+    color: var(--color-accent-text);
+  }
+  .tabs-row__tab:focus-visible {
+    outline-offset: -2px;
+  }
+  .tabs-row__link {
+    margin-inline-start: auto;
+  }
+  .tabs-row__track {
+    position: relative;
+    display: flex;
+    gap: 14px;
+    padding-inline: var(--page-margin);
+    padding-block-end: 2px;
+    overflow-x: auto;
+    scroll-padding-inline: var(--page-margin);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .tabs-row__track::-webkit-scrollbar {
+    display: none;
+  }
+  .tabs-row__track > li {
+    flex: 0 0 78%;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+  @media (min-width: 640px) {
+    .tabs-row__track {
+      gap: 20px;
+    }
+    .tabs-row__track > li {
+      flex-basis: 40%;
+    }
+  }
+  @media (min-width: 990px) {
+    .tabs-row__tabs {
+      order: 0;
+      flex: 0 1 auto;
+      margin-inline: 0;
+      padding-inline: 0;
+    }
+    .tabs-row__track > li {
+      flex-basis: calc((100% - var(--page-margin) - var(--cols) * 20px) / (var(--cols) + 0.5));
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('product-tabs')) {
+    customElements.define(
+      'product-tabs',
+      class extends HTMLElement {
+        connectedCallback() {
+          this.tabs = [...this.querySelectorAll('[role="tab"]')];
+          this.link = this.querySelector('[data-tabs-link]');
+          this.tabs.forEach((tab, i) => {
+            tab.addEventListener('click', () => this.select(i));
+            tab.addEventListener('keydown', (event) => {
+              const last = this.tabs.length - 1;
+              const next = { ArrowRight: i === last ? 0 : i + 1, ArrowLeft: i === 0 ? last : i - 1, Home: 0, End: last }[event.key];
+              if (next === undefined) return;
+              event.preventDefault();
+              this.select(next);
+              this.tabs[next].focus();
+            });
+          });
+          this.addEventListener('shopify:block:select', (event) => {
+            const index = this.tabs.indexOf(event.target);
+            if (index >= 0) this.select(index);
+          });
+        }
+        select(index) {
+          this.tabs.forEach((tab, i) => {
+            const active = i === index;
+            tab.setAttribute('aria-selected', String(active));
+            tab.tabIndex = active ? 0 : -1;
+            this.querySelector(`#${CSS.escape(tab.getAttribute('aria-controls'))}`).hidden = !active;
+          });
+          if (this.link) this.link.href = this.tabs[index].dataset.url;
+        }
+      }
+    );
+  }
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Product tabs",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Hot off the Roaster"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link label",
+      "info": "Opens the collection of the selected tab.",
+      "default": "View all"
+    },
+    {
+      "type": "range",
+      "id": "limit",
+      "label": "Products per tab",
+      "min": 2,
+      "max": 16,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "Cards in view on desktop",
+      "info": "Half of the next card also shows.",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "header",
+      "content": "Cards"
+    },
+    {
+      "type": "select",
+      "id": "photo_fit",
+      "label": "Photo",
+      "options": [
+        {
+          "value": "cover",
+          "label": "Fill the frame"
+        },
+        {
+          "value": "contain",
+          "label": "Show whole photo"
+        }
+      ],
+      "default": "cover"
+    },
+    {
+      "type": "select",
+      "id": "detail",
+      "label": "Beside the tasting notes",
+      "options": [
+        {
+          "value": "roast",
+          "label": "Roast"
+        },
+        {
+          "value": "origin",
+          "label": "Origin"
+        }
+      ],
+      "default": "roast"
+    },
+    {
+      "type": "text",
+      "id": "origin",
+      "label": "Origin",
+      "info": "Also shown when a product has no roast. The metafield custom.region replaces it.",
+      "default": "Coorg"
+    },
+    {
+      "type": "text",
+      "id": "badge_label",
+      "label": "Badge",
+      "default": "Bestseller"
+    },
+    {
+      "type": "collection",
+      "id": "badge_collection",
+      "label": "Give the badge to products in",
+      "info": "Not repeated in that collection's own tab."
+    },
+    {
+      "type": "header",
+      "content": "Section"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tab",
+      "name": "Tab",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "info": "Defaults to the collection name."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product tabs",
+      "category": "Products",
+      "blocks": [
+        {
+          "type": "tab"
+        },
+        {
+          "type": "tab"
+        }
+      ]
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  }
+}
+{% endschema %}

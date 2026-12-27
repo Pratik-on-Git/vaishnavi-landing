@@ -83,7 +83,7 @@ Theme settings become CSS variables in `snippets/css-variables.liquid`. Global c
 
 | Page | Template | Sections |
 |---|---|---|
-| Home | `index.json` | `hero-marquee`, `collection-pills`, `estate-reel`, `featured-collection` ×3, `promo-tiles`, `statement-carousel`, `product-table`, `product-spotlight`, `split`, `featured-blog` |
+| Home | `index.json` | `hero-marquee`, `collection-pills`, `product-tabs`, `estate-reel`, `featured-collection` ×2, `promo-tiles`, `statement-carousel`, `product-table`, `product-spotlight`, `split`, `featured-blog` |
 | Collection, search | `collection.json`, `search.json` | `main-collection`, `main-search`, sharing `snippets/shop-layout.liquid` and `facets.liquid` |
 | Product | `product.json` | `main-product` made of `_product-*` blocks, `product-recommendations` |
 | Cart | `cart.json` | `main-cart`; the drawer is `cart-drawer`. Both render `snippets/cart-contents.liquid` |
@@ -105,6 +105,7 @@ Reuse these snippets before writing new markup:
 | `media-layer` | Background photo or looping video with a pause button |
 | `clip-src` | Resolves a clip: uploaded video, then .mp4 link, then built-in theme clip |
 | `product-card`, `article-card`, `collection-card` | Cards |
+| `product-tile` | Tall card used by `product-tabs`. Reads brew from `custom.grind_type`, roast from `custom.roast` or the title, and notes from `custom.tasting_notes` or a "Tasting notes:" line in the description |
 | `wishlist-button` | Heart on cards and product pages. Hidden when **Theme settings > Wishlist** is off |
 | `carousel-controls` | Dots and arrows inside `<scroll-carousel>` |
 | `image`, `icon`, `price`, `breadcrumb`, `pagination` | Basics |

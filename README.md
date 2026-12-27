@@ -43,8 +43,8 @@ The cart always looks empty at `127.0.0.1`. Test it on the shareable preview ins
 
 1. **Film hero**: a playlist of clips with large scrolling phrases
 2. **Collection pills**: shortcuts with a video preview on hover
-3. **Statement and reel**: estate philosophy with photos and clips
-4. **Product row**: bestsellers
+3. **Product tabs**: bestsellers, pure coffee, blends, vegan and gifts
+4. **Statement and reel**: estate philosophy with photos and clips
 5. **Promo tiles**: filter and espresso
 6. **Product row**: blends
 7. **Statement carousel**: about the estate
