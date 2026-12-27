@@ -6,11 +6,12 @@
         "stir": {
           "type": "clip",
           "settings": {
-            "video": "shopify://files/videos/coffee-condensed-milk.mp4",
+            "video": "shopify://files/videos/Mexican mocha Coffee.mp4",
             "clip": "",
-            "start": 7,
-            "end": 15,
-            "focus": 50,
+            "start": 13,
+            "end": 24,
+            "focus": 35,
+            "still": "hero-mocha",
             "button_label": "Shop all coffee",
             "button_link": "shopify://collections/all"
           }
@@ -23,6 +24,7 @@
             "start": 20,
             "end": 27,
             "focus": 70,
+            "still": "hero-filter",
             "button_label": "Shop filter coffee",
             "button_link": "/collections/pure-coffee/filter"
           }
@@ -35,6 +37,7 @@
             "start": 15.5,
             "end": 20,
             "focus": 40,
+            "still": "hero-packs",
             "button_label": "Our story",
             "button_link": "shopify://pages/about-us"
           }
@@ -47,6 +50,7 @@
             "start": 5.5,
             "end": 14,
             "focus": 70,
+            "still": "hero-iced",
             "button_label": "Shop bestsellers",
             "button_link": "shopify://collections/our-bestsellers"
           }

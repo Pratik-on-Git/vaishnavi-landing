@@ -30,6 +30,8 @@
         assign poster = ''
         if block.settings.image
           assign poster = block.settings.image | image_url: width: 1800
+        elsif block.settings.still != blank
+          assign poster = block.settings.still | append: '.jpg' | asset_url
         elsif block.settings.video
           assign poster = block.settings.video.preview_image | image_url: width: 1800
         elsif block.settings.video_url == blank and block.settings.clip != blank
@@ -123,6 +125,10 @@
     object-fit: cover;
     object-position: 50% var(--focus, 50%);
   }
+  /* The still shows until the video has reached its start point. */
+  .film__clip video:not(.is-ready) {
+    visibility: hidden;
+  }
   .film__shade {
     position: absolute;
     inset: 50% 0 0;
@@ -202,6 +208,12 @@
             video.addEventListener('timeupdate', () => {
               if (i === this.index && video.clip.end && video.currentTime >= video.clip.end - 1.25) this.advance();
             });
+            // Safari reports the new time before it paints that frame, so a playing clip waits a moment longer.
+            const reveal = () => {
+              const from = video.clip.start + (video.paused ? -0.1 : 0.3);
+              if (!video.seeking && video.readyState > 1 && video.currentTime >= from) video.classList.add('is-ready');
+            };
+            ['loadeddata', 'seeked', 'timeupdate'].forEach((name) => video.addEventListener(name, reveal));
             video.addEventListener('canplay', () => this.waiting === i && this.show(i));
           });
           this.observer = new IntersectionObserver(([entry]) => {
@@ -426,7 +438,37 @@
         {
           "type": "image_picker",
           "id": "image",
-          "label": "Still shown before the clip"
+          "label": "Still shown before the clip",
+          "info": "If empty, the video's own first frame is used."
+        },
+        {
+          "type": "select",
+          "id": "still",
+          "label": "Or a still from the theme",
+          "info": "Matches the start of the clip. Set it to None when you change the video or its start time.",
+          "options": [
+            {
+              "value": "",
+              "label": "None"
+            },
+            {
+              "value": "hero-mocha",
+              "label": "Mexican mocha"
+            },
+            {
+              "value": "hero-filter",
+              "label": "Filter coffee"
+            },
+            {
+              "value": "hero-packs",
+              "label": "Packs in the garden"
+            },
+            {
+              "value": "hero-iced",
+              "label": "Iced coffee"
+            }
+          ],
+          "default": ""
         },
         {
           "type": "header",
