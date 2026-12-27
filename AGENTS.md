@@ -48,6 +48,7 @@ If the `learn_shopify_api` tool named in Part 2 is not available, say so and val
 - Each hero clip has its own button, set in the clip's block, linking mainly to the shop or About us. The button changes with the clip and holds still while someone points at or focuses it.
 - Header search, account, wishlist and cart are icons, not text. The wishlist and cart icons show a count badge only when they hold items.
 - The wishlist is built into the theme, with no app. Product ids are kept in the visitor's `localStorage` (`vaishnavi-wishlist`, up to 50), so it does not follow a customer to another device.
+- The 25% off offer opens as a popup on a visitor's first visit, then stays available as the side tab.
 - The announcement is one static, centred line, not a scrolling loop.
 - Corners are lightly rounded.
 - The quality bar is an award-level editorial site: large type, strong photography, video and restrained motion.
@@ -140,6 +141,7 @@ Reuse these snippets before writing new markup:
 - **Local preview ports:** the owner often has `shopify theme dev` running on 9292. Use it, and do not stop it.
 - **Theme editor changes** are saved on Shopify, not in this folder. Pull the JSON files before editing templates or settings the owner may have changed.
 - **Page template names:** template assignments apply to every theme at once. The live theme already has `page.vaishnavi-story`, and the Cancellation Policy page is assigned `contact`, so do not reuse those names. About us uses `estate-story` and Contact us uses `estate-contact`; the live theme has neither, so it shows its default page template.
+- **Offer popup:** `offer-tab` opens by itself once per browser, a second after the first page loads. `localStorage` (`vaishnavi-offer-seen`) keeps a hash of the code and label, so clearing site data or changing either shows it again. It skips the cart page and waits while a drawer, menu or form field is in use. In the theme editor it opens only while its section is selected.
 - **Offer tab:** it is hidden on phones for product, cart and contact form pages so it does not cover controls.
 
 ## Checklist for a change

@@ -265,7 +265,8 @@
   }
   customElements.define('coffee-finder', CoffeeFinder);
 
-  /* ---------- Offer tab ---------- */
+  /* ---------- Offer popup and tab ---------- */
+  const OFFER_SEEN = 'vaishnavi-offer-seen';
   class OfferTab extends HTMLElement {
     connectedCallback() {
       const key = `offer:${this.dataset.key}`;
@@ -284,6 +285,65 @@
           /* The code stays visible, so it can be typed by hand. */
         }
       });
+      this.setupPopup();
+    }
+
+    disconnectedCallback() {
+      clearTimeout(this.timer);
+      this.events?.abort();
+    }
+
+    /* Opens once per browser. The offer's key is remembered, so a new offer shows again. */
+    setupPopup() {
+      this.dialog = this.querySelector('dialog');
+      this.events = new AbortController();
+      const { signal } = this.events;
+
+      if (window.Shopify?.designMode) {
+        // In the theme editor it opens only while its section is selected.
+        const isOurs = (event) => event.target.contains(this);
+        document.addEventListener('shopify:section:select', (e) => isOurs(e) && !this.dialog.open && this.dialog.showModal(), { signal });
+        document.addEventListener('shopify:section:deselect', (e) => isOurs(e) && this.dialog.close(), { signal });
+        return;
+      }
+      if (this.dataset.popupDelay === undefined || this.seen) return;
+      // Opening the offer from the tab counts as having seen it.
+      this.querySelector('[data-dialog-open]').addEventListener('click', () => this.remember(), { signal });
+      this.timer = setTimeout(() => this.openPopup(), Number(this.dataset.popupDelay) * 1000);
+    }
+
+    get seen() {
+      try {
+        return localStorage.getItem(OFFER_SEEN) === this.dataset.key;
+      } catch (e) {
+        return true; // Without storage it would open on every page, so leave it to the tab.
+      }
+    }
+
+    remember() {
+      try {
+        localStorage.setItem(OFFER_SEEN, this.dataset.key);
+      } catch (e) {
+        /* Not saved, so openPopup leaves it closed. */
+      }
+    }
+
+    openPopup() {
+      if (this.seen) return;
+      // Wait while the page is in the background, or the visitor is typing or using a drawer or menu.
+      const busy =
+        document.hidden ||
+        document.querySelector('dialog[open], details[data-dropdown][open]') ||
+        document.activeElement?.matches('input, textarea, select');
+      if (busy) {
+        this.timer = setTimeout(() => this.openPopup(), 1000);
+        return;
+      }
+      this.remember();
+      if (!this.seen) return;
+      this.dialog.showModal();
+      // Start on the popup itself, so no button looks selected before the visitor acts.
+      this.dialog.focus({ preventScroll: true });
     }
   }
   customElements.define('offer-tab', OfferTab);
