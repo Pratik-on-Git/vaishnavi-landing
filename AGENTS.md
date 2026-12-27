@@ -83,8 +83,8 @@ Theme settings become CSS variables in `snippets/css-variables.liquid`. Global c
 | Collection, search | `collection.json`, `search.json` | `main-collection`, `main-search`, sharing `snippets/shop-layout.liquid` and `facets.liquid` |
 | Product | `product.json` | `main-product` made of `_product-*` blocks, `product-recommendations` |
 | Cart | `cart.json` | `main-cart`; the drawer is `cart-drawer`. Both render `snippets/cart-contents.liquid` |
-| Story | `page.vaishnavi-story.json` | `cell-grid`, `timeline`, `comparison-table`, `split` |
-| Contact | `page.contact.json` | `contact-form`, `cell-grid` |
+| Story | `page.estate-story.json` | `cell-grid`, `timeline`, `comparison-table`, `split` |
+| Contact | `page.estate-contact.json` | `contact-form`, `cell-grid` |
 | Blog, article | `blog.json`, `article.json` | `main-blog`, `main-article`, `featured-blog` |
 | All pages | `header-group.json`, `footer-group.json` | `announcement-bar`, `header`, `footer`, `offer-tab` |
 
@@ -132,6 +132,7 @@ Reuse these snippets before writing new markup:
 - **Rate limits:** many quick page loads can return 429 or 502 errors. Wait and retry before treating a blank page as a bug.
 - **Local preview ports:** the owner often has `shopify theme dev` running on 9292. Use it, and do not stop it.
 - **Theme editor changes** are saved on Shopify, not in this folder. Pull the JSON files before editing templates or settings the owner may have changed.
+- **Page template names:** template assignments apply to every theme at once. The live theme already has `page.vaishnavi-story`, and the Cancellation Policy page is assigned `contact`, so do not reuse those names. About us uses `estate-story` and Contact us uses `estate-contact`; the live theme has neither, so it shows its default page template.
 - **Offer tab:** it is hidden on phones for product, cart and contact form pages so it does not cover controls.
 
 ## Checklist for a change
@@ -145,9 +146,9 @@ Reuse these snippets before writing new markup:
 
 ## Open items
 
-- `vaishnavi-story` and `contact` templates still need assigning to their pages in Shopify admin. Preview them with `?view=vaishnavi-story` and `?view=contact`.
-- Hero clip licences, the picker wage claim, the "within 1 working day" claim and the `GETME25` code need the owner's confirmation.
-- Not yet tested: full checkout, form submissions, customer account pages, the theme editor, Safari and Firefox.
+- The `custom.grind_type` product metafield has duplicate spellings ("Mokapot" and "Whole Bean") that show as separate filters. Standardise on "Moka Pot" and "Whole Beans".
+- Hero clip licences need the owner's confirmation. Do not add a claim about picker wages without a source from the owner.
+- Not yet tested: a paid order, a delivered contact message or newsletter sign-up (Shopify shows a captcha to automated browsers), pages behind customer sign-in, the theme editor, and Safari on a real Apple device. Main pages pass in Firefox and Playwright's WebKit.
 
 # Part 2: Shopify theme reference
 

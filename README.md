@@ -66,12 +66,13 @@ Fonts, colours, corners, logo size, motion and the free shipping amount are in *
 
 ## Before publishing
 
-- [ ] Assign the `vaishnavi-story` template to **About us** and `contact` to **Contact us** in Shopify admin. Until then both pages use the plain page layout.
+- [x] Assign the `estate-story` template to **About us** and `estate-contact` to **Contact us** in Shopify admin.
 - [ ] Confirm the hero clips in `assets/` are licensed for commercial use and for sharing in this repository.
-- [ ] Confirm the claims about picker wages and orders being ground within 1 working day.
-- [ ] Check that the `GETME25` offer code is active.
-- [ ] Merge duplicate product filter values, such as "Moka Pot" and "Mokapot".
-- [ ] Test a full checkout, the forms, customer account pages, the theme editor, Safari and Firefox.
+- [x] Check the claims. Grinding and dispatch within 1 working day matches the store's shipping policy. The picker wage claim had no source and was removed.
+- [x] Check that the `GETME25` offer code is active.
+- [ ] Merge duplicate values in the `custom.grind_type` product metafield: use "Moka Pot", not "Mokapot", and "Whole Beans", not "Whole Bean".
+- [x] Check the main pages in Firefox and WebKit (Safari's engine), and that cart, checkout and account sign-in open.
+- [ ] By hand: place a paid order, send the contact and newsletter forms, sign in to an account, try the theme editor, and check Safari on an iPhone or Mac.
 
 This repository is not connected to the live theme. Pushing here does not change the website.
 
