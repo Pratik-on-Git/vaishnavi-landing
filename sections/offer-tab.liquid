@@ -27,7 +27,16 @@
       <p class="t-display">{{ section.settings.heading | escape }}</p>
       <div class="t-body">{{ section.settings.text }}</div>
       {%- if section.settings.code != blank -%}
-        <button type="button" class="btn btn--block" data-offer-copy data-code="{{ section.settings.code | escape }}" data-copied="{{ 'offer.copied' | t }}">
+        {%- assign copy_class = '' -%}
+        {%- if section.settings.button_label != blank -%}
+          {%- comment -%} Shopify's own discount link: it saves the code to the visit, then opens the page. {%- endcomment -%}
+          {%- assign offer_link = section.settings.button_link | default: routes.all_products_collection_url -%}
+          {%- assign copy_class = 'btn--quiet' -%}
+          <a class="btn btn--block btn--arrow" href="/discount/{{ section.settings.code | strip | url_encode }}?redirect={{ offer_link | url_encode }}" rel="nofollow" data-offer-apply>
+            {{- section.settings.button_label | escape -}}
+          </a>
+        {%- endif -%}
+        <button type="button" class="btn btn--block {{ copy_class }}" data-offer-copy data-code="{{ section.settings.code | escape }}" data-copied="{{ 'offer.copied' | t }}">
           <strong>{{ section.settings.code | escape }}</strong>
           <span data-offer-copy-label aria-live="polite">{{ 'offer.copy' | t }}</span>
         </button>
@@ -43,6 +52,10 @@
     right: 0;
     z-index: 25;
     transform: translateY(-50%);
+  }
+  /* It would cover the order total. */
+  .template-cart .offer__tab {
+    display: none;
   }
   .offer__open {
     padding: 18px 13px;
@@ -104,13 +117,15 @@
     top: 8px;
     right: 8px;
   }
+  .offer__dialog > .btn + .btn {
+    margin-block-start: 10px;
+  }
   .offer__dialog > .offer__close + * {
     margin-block-start: 0;
   }
   @media (max-width: 749px) {
-    /* Never cover the buy and checkout buttons. */
+    /* Never cover the buy and send buttons. */
     .template-product .offer__tab,
-    .template-cart .offer__tab,
     body:has(.contact__form) .offer__tab {
       display: none;
     }
@@ -150,8 +165,10 @@
     { "type": "range", "id": "popup_delay", "label": "Delay before opening", "min": 0, "max": 15, "step": 1, "unit": "s", "default": 1 },
     { "type": "text", "id": "label", "label": "Tab label", "info": "Leave empty to hide the tab and the popup.", "default": "25% off" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "25% off your order" },
-    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Use this code at checkout on orders above ₹999.</p>" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>For orders of ₹1,000 or more, once per customer. The discount shows in your cart.</p>", "info": "Keep this in line with the rules of the discount code." },
     { "type": "text", "id": "code", "label": "Discount code", "info": "Create it first in Discounts.", "default": "GETME25" },
+    { "type": "text", "id": "button_label", "label": "Button label", "info": "The button applies the code automatically. Leave empty to show only the code.", "default": "Shop with 25% off" },
+    { "type": "url", "id": "button_link", "label": "Button link", "info": "Opens after the code is applied. If empty, it opens all products." },
     { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-3" }
   ],
   "presets": [{ "name": "Offer popup and tab" }],

@@ -142,7 +142,8 @@ Reuse these snippets before writing new markup:
 - **Theme editor changes** are saved on Shopify, not in this folder. Pull the JSON files before editing templates or settings the owner may have changed.
 - **Page template names:** template assignments apply to every theme at once. The live theme already has `page.vaishnavi-story`, and the Cancellation Policy page is assigned `contact`, so do not reuse those names. About us uses `estate-story` and Contact us uses `estate-contact`; the live theme has neither, so it shows its default page template.
 - **Offer popup:** `offer-tab` opens by itself once per browser, a second after the first page loads. `localStorage` (`vaishnavi-offer-seen`) keeps a hash of the code and label, so clearing site data or changing either shows it again. It skips the cart page and waits while a drawer, menu or form field is in use. In the theme editor it opens only while its section is selected.
-- **Offer tab:** it is hidden on phones for product, cart and contact form pages so it does not cover controls.
+- **Offer button:** it links to `/discount/GETME25?redirect=…`, so Shopify applies the code by itself once the cart qualifies. As of 27 December 2026 the code gives 25% off from ₹1,000, once per customer, on one-time purchases only, and cannot be combined with other discounts. Its 18 collections cover all 27 online products; add any new product to one of them. The popup text is typed by hand, so update it when the discount changes.
+- **Offer tab:** it is hidden on the cart page, and on phones also on product and contact form pages, so it does not cover controls.
 
 ## Checklist for a change
 

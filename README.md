@@ -56,7 +56,7 @@ The cart always looks empty at `127.0.0.1`. Test it on the shareable preview ins
 
 The **wishlist** is part of the theme and needs no app. Visitors save coffees with the heart, and the list stays in their own browser. Turn it off in **Theme settings > Wishlist**.
 
-The **25% off offer** opens as a popup on a visitor's first visit, then stays as a small tab. It shows again if they clear their site data or you change the code. Edit or switch it off in the theme editor under **Footer > Offer popup and tab**.
+The **25% off offer** opens as a popup on a visitor's first visit, then stays as a small tab. Its button applies the `GETME25` code automatically, and the discount appears in the cart from ₹1,000. It shows again if they clear their site data or you change the code. Edit or switch it off in the theme editor under **Footer > Offer popup and tab**.
 
 Other sections, such as Split hero, Coffee finder and Quotes and photos rail, are not used by default but can be added in the theme editor.
 
