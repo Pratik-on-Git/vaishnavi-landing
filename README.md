@@ -41,7 +41,7 @@ The cart always looks empty at `127.0.0.1`. Test it on the shareable preview ins
 
 ### Homepage sections, in order
 
-1. **Film hero**: a playlist of clips with large scrolling phrases
+1. **Film hero**: a playlist of the store's own videos from Shopify Files, with large scrolling phrases. Each clip has a start, stop and crop setting
 2. **Collection pills**: shortcuts with a video preview on hover
 3. **Product tabs**: bestsellers, pure coffee, blends, vegan and gifts
 4. **Statement and reel**: estate philosophy with photos and clips

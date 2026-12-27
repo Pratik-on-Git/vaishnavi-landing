@@ -3,34 +3,50 @@
     "hero": {
       "type": "hero-marquee",
       "blocks": {
-        "pour": {
+        "stir": {
           "type": "clip",
           "settings": {
-            "clip": "hero-pour",
+            "video": "shopify://files/videos/coffee-condensed-milk.mp4",
+            "clip": "",
+            "start": 7,
+            "end": 15,
+            "focus": 50,
             "button_label": "Shop all coffee",
             "button_link": "shopify://collections/all"
           }
         },
-        "beans": {
+        "filter": {
           "type": "clip",
           "settings": {
-            "clip": "hero-beans",
-            "button_label": "Our story",
-            "button_link": "shopify://pages/about-us"
-          }
-        },
-        "cherries": {
-          "type": "clip",
-          "settings": {
-            "clip": "hero-cherries",
+            "video": "shopify://files/videos/filter-coffee.mp4",
+            "clip": "",
+            "start": 20,
+            "end": 27,
+            "focus": 70,
             "button_label": "Shop filter coffee",
             "button_link": "/collections/pure-coffee/filter"
           }
         },
-        "roast": {
+        "packs": {
           "type": "clip",
           "settings": {
-            "clip": "hero-roast",
+            "video": "shopify://files/videos/vaishnavi-origin.mp4",
+            "clip": "",
+            "start": 15.5,
+            "end": 20,
+            "focus": 40,
+            "button_label": "Our story",
+            "button_link": "shopify://pages/about-us"
+          }
+        },
+        "iced": {
+          "type": "clip",
+          "settings": {
+            "video": "shopify://files/videos/vaishnavi-coffee.mp4",
+            "clip": "",
+            "start": 5.5,
+            "end": 14,
+            "focus": 70,
             "button_label": "Shop bestsellers",
             "button_link": "shopify://collections/our-bestsellers"
           }
@@ -55,10 +71,10 @@
         }
       },
       "block_order": [
-        "pour",
-        "beans",
-        "cherries",
-        "roast",
+        "stir",
+        "filter",
+        "packs",
+        "iced",
         "p1",
         "p2",
         "p3"
@@ -518,3 +534,4 @@
     "journal"
   ]
 }
+

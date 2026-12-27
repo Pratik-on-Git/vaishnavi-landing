@@ -20,6 +20,13 @@
           render 'clip-src', video: block.settings.video, video_url: block.settings.video_url, clip: block.settings.clip
         endcapture
         assign src = src | strip
+        assign range = ''
+        if block.settings.start > 0 or block.settings.end > 0
+          assign range = '#t=' | append: block.settings.start
+          if block.settings.end > block.settings.start
+            assign range = range | append: ',' | append: block.settings.end
+          endif
+        endif
         assign poster = ''
         if block.settings.image
           assign poster = block.settings.image | image_url: width: 1800
@@ -29,7 +36,7 @@
           assign poster = block.settings.clip | append: '.jpg' | asset_url
         endif
       -%}
-      <div class="film__clip{% if forloop.first %} is-active{% endif %}" data-clip {{ block.shopify_attributes }}>
+      <div class="film__clip{% if forloop.first %} is-active{% endif %}" data-clip style="--focus: {{ block.settings.focus | default: 50 }}%" {{ block.shopify_attributes }}>
         {%- if poster != blank -%}
           {%- if forloop.first -%}
             <img src="{{ poster }}" alt="" width="1280" height="720" fetchpriority="high">
@@ -38,7 +45,7 @@
           {%- endif -%}
         {%- endif -%}
         {%- if src != blank -%}
-          <video data-src="{{ src }}" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+          <video data-src="{{ src }}{{ range }}" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
         {%- endif -%}
       </div>
     {%- endfor -%}
@@ -114,6 +121,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: 50% var(--focus, 50%);
   }
   .film__shade {
     position: absolute;
@@ -184,7 +192,18 @@
           this.stopped =
             window.matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData === true;
           if (!this.videos.some(Boolean)) return;
-          this.videos.forEach((video, i) => video?.addEventListener('ended', () => i === this.index && this.advance()));
+          this.videos.forEach((video, i) => {
+            if (!video) return;
+            const [src, range = ''] = video.dataset.src.split('#t=');
+            const [start, end] = range.split(',').map(Number);
+            video.clip = { src, start: start || 0, end: end || 0 };
+            video.addEventListener('ended', () => i === this.index && this.advance());
+            // Leave a second early, so the fade is over before the next shot in the same video.
+            video.addEventListener('timeupdate', () => {
+              if (i === this.index && video.clip.end && video.currentTime >= video.clip.end - 1.25) this.advance();
+            });
+            video.addEventListener('canplay', () => this.waiting === i && this.show(i));
+          });
           this.observer = new IntersectionObserver(([entry]) => {
             this.inView = entry.isIntersecting;
             this.inView && !this.stopped ? this.play() : this.videos[this.index]?.pause();
@@ -197,11 +216,14 @@
         }
         disconnectedCallback() {
           this.observer?.disconnect();
+          clearTimeout(this.timer);
         }
         load(index) {
           const video = this.videos[index];
           if (video && !video.src) {
-            video.src = video.dataset.src;
+            const { src, start } = video.clip;
+            if (start) video.addEventListener('loadedmetadata', () => (video.currentTime = start), { once: true });
+            video.src = src;
             video.preload = 'auto';
           }
           return video;
@@ -210,7 +232,7 @@
           const video = this.load(this.index);
           if (video) {
             video.muted = true;
-            video.loop = this.clips.length === 1;
+            video.loop = this.clips.length === 1 && !video.clip.start && !video.clip.end;
             video.play().then(
               () => this.load((this.index + 1) % this.clips.length),
               () => {}
@@ -221,17 +243,37 @@
           const previous = this.videos[this.index];
           this.index = index;
           const video = this.load(index);
-          if (video) video.currentTime = 0;
+          this.waiting = null;
+          clearTimeout(this.timer);
+          // Jumping would throw away what is already loaded, so only do it when needed.
+          if (video && Math.abs(video.currentTime - video.clip.start) > 0.2) video.currentTime = video.clip.start;
           this.clips.forEach((clip, i) => clip.classList.toggle('is-active', i === index));
           this.ctas.forEach((cta, i) => cta.classList.toggle('is-active', i === index));
           if (!this.stopped) this.play();
-          if (previous && previous !== video) setTimeout(() => previous.pause(), 1000);
+          if (previous && previous !== video) {
+            setTimeout(() => {
+              if (previous === this.videos[this.index]) return;
+              previous.pause();
+              previous.currentTime = previous.clip.start; // Ready for its next turn.
+            }, 1000);
+          }
         }
         /* While someone points at or focuses the button, repeat the clip so the
            button does not change under them. */
         advance() {
           const busy = this.ctas[this.index]?.matches(':hover, :focus-within');
-          this.show(busy ? this.index : (this.index + 1) % this.clips.length);
+          const next = busy ? this.index : (this.index + 1) % this.clips.length;
+          const video = this.load(next);
+          if (next === this.index || !video || video.error || video.readyState > 2) return this.show(next);
+          // The next clip is still loading: hold the last frame until it can play.
+          if (this.waiting !== next) {
+            this.waiting = next;
+            // Some phones only load a video once it plays, so never wait long.
+            clearTimeout(this.timer);
+            this.timer = setTimeout(() => this.show(next), 2000);
+          }
+          const current = this.videos[this.index];
+          if (current.clip.end && current.currentTime >= current.clip.end - 0.3) current.pause();
         }
       }
     );
@@ -312,13 +354,14 @@
         {
           "type": "video",
           "id": "video",
-          "label": "Video"
+          "label": "Video",
+          "info": "Choose any video from Content › Files. It is used before the options below."
         },
         {
           "type": "text",
           "id": "video_url",
           "label": "Or a link to an .mp4 file",
-          "info": "Copy it from Content › Files. Add #t=2,8 to play only those seconds."
+          "info": "Copy it from Content › Files. "
         },
         {
           "type": "select",
@@ -347,6 +390,38 @@
             }
           ],
           "default": "hero-pour"
+        },
+        {
+          "type": "range",
+          "id": "start",
+          "label": "Start at",
+          "min": 0,
+          "max": 50,
+          "step": 0.5,
+          "unit": "s",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "end",
+          "label": "Stop at",
+          "info": "0 plays to the end of the video.",
+          "min": 0,
+          "max": 50,
+          "step": 0.5,
+          "unit": "s",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "focus",
+          "label": "Part to keep in view",
+          "info": "Tall videos are cropped on wide screens. 0 shows the top, 100 the bottom.",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "unit": "%",
+          "default": 50
         },
         {
           "type": "image_picker",
