@@ -5,7 +5,8 @@
       "settings": {
         "eyebrow": "Contact",
         "heading": "Drop us a line",
-        "text": "<p>Got a question? We've got you. Whether you're curious about our beans, need help with an order, or just want advice on which roast to try next, write to us. We're coffee people, and we love talking coffee.</p><p>Use the form or send us an email, and we'll get back to you as soon as we can - usually within one business day. No pressure, no complicated stuff. Just good coffee and real help when you need it.</p>"
+        "text": "<p>Got a question? We've got you. Whether you're curious about our beans, need help with an order, or just want advice on which roast to try next, write to us. We're coffee people, and we love talking coffee.</p><p>Use the form or send us an email, and we'll get back to you as soon as we can - usually within one business day. No pressure, no complicated stuff. Just good coffee and real help when you need it.</p>",
+        "spacing": "flush"
       }
     },
     "places": {

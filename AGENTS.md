@@ -51,6 +51,7 @@ If the `learn_shopify_api` tool named in Part 2 is not available, say so and val
 - The wishlist is built into the theme, with no app. Product ids are kept in the visitor's `localStorage` (`vaishnavi-wishlist`, up to 50), so it does not follow a customer to another device.
 - The 25% off offer opens as a popup on a visitor's first visit, then stays available as the side tab.
 - The announcement is one static, centred line, not a scrolling loop.
+- The space between sections is the same everywhere: 80px on computers and 56px on phones, set once in **Theme settings > Layout**.
 - Corners are lightly rounded.
 - The quality bar is an award-level editorial site: large type, strong photography, video and restrained motion.
 
@@ -73,6 +74,7 @@ Theme settings become CSS variables in `snippets/css-variables.liquid`. Global c
 | `scheme-3` | `#341706` | `#FFFFFF` | `#FFCF71` | Dark brown |
 | `scheme-4` | `#7B1526` | `#FFFFFF` | `#FFCF71` | Oxblood |
 
+- **Section spacing:** `section-style` gives each section a `spacing` of `theme` (shared size, `--section-space`), `flush` (no space above) or `custom` (its own `padding_top` and `padding_bottom`). Neighbours with the same colour scheme share one gap; the rule is generated per scheme in `css-variables.liquid`. Space under headings is `--heading-space`. Do not add padding, or a full-width border, to the outer top or bottom edge of a section: put it on an inner element, or the gaps stop matching.
 - **Type classes:** `t-hero`, `t-display-xl`, `t-display-lg`, `t-display`, `t-heading`, `t-subheading` use Ovo. `t-body-lg`, `t-body`, `t-ui`, `t-label`, `t-spec`, `t-caption` use Mulish.
 - Any new rule that sets `font-family: var(--font-display)` also needs `letter-spacing: var(--display-tracking)`. The header name is the one exception and has its own tighter value.
 - Ovo has no italic. `font-synthesis: none` on the heading classes keeps it upright on purpose.
@@ -118,7 +120,7 @@ Reuse these snippets before writing new markup:
 
 - Storefront text goes through `t` with keys in `locales/en.default.json`. Copy the owner should edit belongs in settings instead.
 - Schema labels are plain English in sentence case, written directly in the schema. No section or block uses the `t:` labels shown in Part 2, and `en.default.schema.json` is a leftover from the Skeleton Theme.
-- Give each reusable section a preset, a colour scheme and top and bottom padding settings.
+- Give each reusable section a preset, a colour scheme, and the `spacing`, `padding_top` and `padding_bottom` settings (copy them from `split.liquid`). Section wrappers must be the direct child of `.shopify-section`, or the shared gap doubles.
 - Put `{{ block.shopify_attributes }}` on each block's outer element so it can be selected in the editor.
 - Snippets start with a `{% doc %}` header. Styles sit in the file's `{% stylesheet %}` tag.
 - Videos are muted, have a pause control, and stop for visitors who prefer reduced motion. The homepage film hero has no pause button, by the owner's decision.

@@ -20,6 +20,10 @@
 </nav>
 
 {% stylesheet %}
+  /* Sits against the header, whatever space its section has above. */
+  .breadcrumb {
+    margin-block: calc(var(--pad-top, 0px) * -1) var(--section-space);
+  }
   .breadcrumb ol {
     display: flex;
     flex-wrap: wrap;

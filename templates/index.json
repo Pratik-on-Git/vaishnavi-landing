@@ -88,7 +88,8 @@
         "height": "screen",
         "speed": 50,
         "padding_top": 12,
-        "padding_bottom": 0
+        "padding_bottom": 0,
+        "spacing": "custom"
       }
     },
     "pills": {
@@ -205,10 +206,7 @@
         "medium_roast",
         "light_roast"
       ],
-      "settings": {
-        "padding_top": 48,
-        "padding_bottom": 48
-      }
+      "settings": {}
     },
     "favourites": {
       "type": "product-tabs",
@@ -264,9 +262,7 @@
         "detail": "roast",
         "origin": "Coorg",
         "badge_label": "Bestseller",
-        "badge_collection": "our-bestsellers",
-        "padding_top": 24,
-        "padding_bottom": 32
+        "badge_collection": "our-bestsellers"
       }
     },
     "philosophy": {
@@ -316,8 +312,7 @@
         "heading": "We believe coffee is an art form",
         "text": "<p>Set in the misty hills of Coorg since 1928, every cup of Vaishnavi Estate is the quiet sum of four generations - handcrafted beans, slow batch roasting, and an estate ritual that turns coffee into something closer to ceremony. Nothing here is rushed. Hand-picked at peak ripeness and naturally dried beneath native shade trees. Roasted in small batches and ground fresh only after you order.</p>",
         "link_label": "Learn more",
-        "link": "shopify://pages/our-history",
-        "padding_bottom": 64
+        "link": "shopify://pages/our-history"
       }
     },
     "promo": {
@@ -505,9 +500,7 @@
         "image_position": "right",
         "text_align": "center",
         "vertical_align": "center",
-        "text_first_mobile": true,
-        "padding_top": 0,
-        "padding_bottom": 0
+        "text_first_mobile": true
       }
     },
     "journal": {
@@ -538,4 +531,3 @@
     "journal"
   ]
 }
-

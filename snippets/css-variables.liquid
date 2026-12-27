@@ -96,6 +96,8 @@
     --page-width: {{ settings.page_width }};
     --page-margin: {{ settings.page_margin }}px;
     --grid-gap: {{ settings.grid_gap }}px;
+    --section-space: {{ settings.section_space }}px;
+    --heading-space: {{ settings.heading_space }}px;
 
     --radius-card: {{ settings.radius_card }}px;
     --radius-image: {{ settings.radius_card }}px;
@@ -109,6 +111,8 @@
   @media (max-width: 749px) {
     :root {
       --page-margin: {{ settings.page_margin | at_most: 16 }}px;
+      --section-space: {{ settings.section_space_mobile }}px;
+      --heading-space: {{ settings.heading_space | times: 0.7 | round }}px;
     }
   }
 
@@ -166,6 +170,11 @@
       --color-highlight: {{ scheme.settings.highlight }};
       --color-highlight-label: {{ scheme.settings.secondary_label }};
       --color-input-border: color-mix(in srgb, {{ scheme.settings.text }} 55%, transparent);
+    }
+    .shopify-section:has(> .color-{{ scheme.id }}:is(.section--space-theme, .section--space-flush))
+      + .shopify-section
+      > .color-{{ scheme.id }}.section--space-theme {
+      --pad-top: 0px;
     }
   {% endfor %}
 {% endstyle %}

@@ -86,7 +86,10 @@
     "motion_reveals": false,
     "motion_parallax": false,
     "logo_height": 42,
-    "social_whatsapp": "https://wa.me/918494907007"
+    "social_whatsapp": "https://wa.me/918494907007",
+    "section_space": 80,
+    "section_space_mobile": 56,
+    "heading_space": 40
   },
   "presets": {
     "Default": {

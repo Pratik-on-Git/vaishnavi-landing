@@ -29,7 +29,8 @@
         "eyebrow": "Heritage",
         "heading": "Four generations. One hillside.",
         "text": "<p>From a bullock cart in 1909 to your kitchen today - the same family, the same land, refined over a hundred years.</p>",
-        "columns": 2
+        "columns": 2,
+        "spacing": "flush"
       }
     },
     "timeline": {
@@ -422,4 +423,3 @@
     "shop"
   ]
 }
-

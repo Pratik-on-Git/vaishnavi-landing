@@ -80,7 +80,6 @@
     flex-direction: column;
     gap: 32px;
     max-width: calc(48rem + 2 * var(--page-margin));
-    padding-block: 48px 64px;
   }
   .main-article__header {
     display: flex;
@@ -145,8 +144,21 @@
       "default": "scheme-1"
     },
     {
+      "type": "select",
+      "id": "spacing",
+      "label": "Space above and below",
+      "info": "The shared size is in Theme settings > Layout.",
+      "options": [
+        { "value": "theme", "label": "Same as the rest of the site" },
+        { "value": "flush", "label": "No space above" },
+        { "value": "custom", "label": "Custom" }
+      ],
+      "default": "theme"
+    },
+    {
       "type": "range",
       "id": "padding_top",
+      "visible_if": "{{ section.settings.spacing == 'custom' }}",
       "label": "Top padding",
       "min": 0,
       "max": 160,
@@ -157,6 +169,7 @@
     {
       "type": "range",
       "id": "padding_bottom",
+      "visible_if": "{{ section.settings.spacing == 'custom' }}",
       "label": "Bottom padding",
       "min": 0,
       "max": 160,

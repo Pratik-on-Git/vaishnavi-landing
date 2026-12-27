@@ -46,7 +46,10 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    padding-block: 48px;
+    padding-block-end: var(--heading-space);
+  }
+  .section-head:last-child {
+    padding-block-end: 0;
   }
   .section-head--center {
     align-items: center;
@@ -67,10 +70,5 @@
   }
   .section-head__link {
     margin-block-start: 24px;
-  }
-  @media (min-width: 750px) {
-    .section-head {
-      padding-block: 64px;
-    }
   }
 {% endstylesheet %}

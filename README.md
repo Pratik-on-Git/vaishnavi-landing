@@ -66,6 +66,8 @@ Other sections, such as Split hero, Coffee finder and Quotes and photos rail, ar
 - **Colours:** white, dark brown `#341706`, oxblood `#7B1526`, pale tint `#F4ECEE`, and amber `#FFCF71` on dark backgrounds
 - **Shapes:** 12px corners on photos and cards, pill buttons, thin lines between cells
 
+**Space between sections** is set once in **Theme settings > Layout**, separately for computers and phones. To change one section only, open it and use **Space above and below**.
+
 Fonts, colours, corners, logo size, motion and the free shipping amount are in **Theme settings**. The menu, name and header height are in the **Header** section.
 
 ## Before publishing

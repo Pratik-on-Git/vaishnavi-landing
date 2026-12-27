@@ -131,8 +131,18 @@ table {
   position: relative;
   padding-block: var(--pad-top, 0px) var(--pad-bottom, 0px);
 }
+/* Theme spacing. Neighbours with the same color scheme share one gap: the
+   rule that removes the second one is in css-variables.liquid. */
+.section--space-theme,
+.section--space-flush {
+  --pad-top: var(--section-space);
+  --pad-bottom: var(--section-space);
+}
+.section--space-flush {
+  --pad-top: 0px;
+}
 @media (max-width: 749px) {
-  .section {
+  .section--space-custom {
     padding-block: calc(var(--pad-top, 0px) * 0.75) calc(var(--pad-bottom, 0px) * 0.75);
   }
 }
@@ -866,7 +876,7 @@ input[type='radio'] {
   justify-content: center;
   align-items: center;
   gap: 8px;
-  padding-block: 32px;
+  padding-block-start: 32px;
 }
 .pagination a,
 .pagination span {

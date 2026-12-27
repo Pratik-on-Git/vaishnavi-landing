@@ -79,8 +79,9 @@
   "name": "Customer addresses",
   "settings": [
     { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
-    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 160, "step": 10, "unit": "px", "default": 30 },
-    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 160, "step": 10, "unit": "px", "default": 80 }
+    { "type": "select", "id": "spacing", "label": "Space above and below", "info": "The shared size is in Theme settings > Layout.", "options": [{ "value": "theme", "label": "Same as the rest of the site" }, { "value": "flush", "label": "No space above" }, { "value": "custom", "label": "Custom" }], "default": "theme" },
+    { "type": "range", "id": "padding_top", "visible_if": "{{ section.settings.spacing == 'custom' }}", "label": "Top padding", "min": 0, "max": 160, "step": 10, "unit": "px", "default": 30 },
+    { "type": "range", "id": "padding_bottom", "visible_if": "{{ section.settings.spacing == 'custom' }}", "label": "Bottom padding", "min": 0, "max": 160, "step": 10, "unit": "px", "default": 80 }
   ]
 }
 {% endschema %}

@@ -32,15 +32,13 @@
 </section>
 
 {% stylesheet %}
-  .split {
-    border-block-end: 1px solid var(--color-line);
-  }
   .split__grid {
     display: grid;
     align-items: center;
+    row-gap: var(--heading-space);
   }
   .split__media {
-    padding: 12px;
+    padding-inline: 12px;
   }
   .split__content {
     display: flex;
@@ -50,7 +48,7 @@
     align-self: stretch;
     gap: 20px;
     min-width: 0;
-    padding: 48px 24px;
+    padding-inline: 24px;
   }
   .split__grid--center .split__content {
     align-items: center;
@@ -235,8 +233,21 @@
       "default": "scheme-1"
     },
     {
+      "type": "select",
+      "id": "spacing",
+      "label": "Space above and below",
+      "info": "The shared size is in Theme settings > Layout.",
+      "options": [
+        { "value": "theme", "label": "Same as the rest of the site" },
+        { "value": "flush", "label": "No space above" },
+        { "value": "custom", "label": "Custom" }
+      ],
+      "default": "theme"
+    },
+    {
       "type": "range",
       "id": "padding_top",
+      "visible_if": "{{ section.settings.spacing == 'custom' }}",
       "label": "Top padding",
       "min": 0,
       "max": 160,
@@ -247,6 +258,7 @@
     {
       "type": "range",
       "id": "padding_bottom",
+      "visible_if": "{{ section.settings.spacing == 'custom' }}",
       "label": "Bottom padding",
       "min": 0,
       "max": 160,
