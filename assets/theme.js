@@ -156,6 +156,7 @@
       const style = document.documentElement.style;
       style.setProperty('--announcement-height', `${announcement}px`);
       style.setProperty('--header-height', `${header}px`);
+      style.setProperty('--bars-height', `${measure('.announcement-section') + header}px`);
       style.setProperty('--sticky-top', `${announcement + (document.querySelector('.header--sticky') ? header : 0)}px`);
     };
     const bars = new ResizeObserver(setHeights);

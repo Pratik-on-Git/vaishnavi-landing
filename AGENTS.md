@@ -44,6 +44,8 @@ If the `learn_shopify_api` tool named in Part 2 is not available, say so and val
 - Fonts are **Ovo** (headings) and **Mulish** (everything else). Heading letter spacing is tight.
 - The header shows "Vaishnavi Estate" in normal capitals with no line below it, at a medium height. 80px was too tall and 56px too slim.
 - Navigation uses the store's own `main-menu`: Home, Buy, About, Contact us. Do not replace it with the Next.js site's menu.
+- The homepage film hero fills the first screen: announcement, header and film together are exactly one viewport high (`--bars-height` is set in `theme.js`).
+- Each hero clip has its own button, set in the clip's block, linking mainly to the shop or About us. The button changes with the clip and holds still while someone points at or focuses it.
 - Header search, account, wishlist and cart are icons, not text. The wishlist and cart icons show a count badge only when they hold items.
 - The wishlist is built into the theme, with no app. Product ids are kept in the visitor's `localStorage` (`vaishnavi-wishlist`, up to 50), so it does not follow a customer to another device.
 - The announcement is one static, centred line, not a scrolling loop.
@@ -116,7 +118,7 @@ Reuse these snippets before writing new markup:
 - Give each reusable section a preset, a colour scheme and top and bottom padding settings.
 - Put `{{ block.shopify_attributes }}` on each block's outer element so it can be selected in the editor.
 - Snippets start with a `{% doc %}` header. Styles sit in the file's `{% stylesheet %}` tag.
-- Videos are muted, have a pause control, and stop for visitors who prefer reduced motion.
+- Videos are muted, have a pause control, and stop for visitors who prefer reduced motion. The homepage film hero has no pause button, by the owner's decision.
 - Interactive controls need a visible focus style and an accessible name.
 - When changing a theme setting, update its default in `settings_schema.json` as well as `settings_data.json`.
 

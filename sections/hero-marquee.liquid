@@ -45,25 +45,27 @@
 
     <div class="film__shade" aria-hidden="true"></div>
 
-    {%- if phrases.size > 0 -%}
-      <div class="film__phrases">
-        {% render 'marquee', items: phrases, size: 'hero', duration: section.settings.speed, repeat: 2 %}
-      </div>
-    {%- endif -%}
-
-    {%- if clips.size > 0 -%}
-      <button
-        type="button"
-        class="video-toggle video-toggle--bottom"
-        data-film-toggle
-        data-label-play="{{ 'accessibility.play_video' | t }}"
-        data-label-pause="{{ 'accessibility.pause_video' | t }}"
-        aria-label="{{ 'accessibility.pause_video' | t }}"
-      >
-        {%- render 'icon', name: 'pause', class: 'icon--small' -%}
-        {%- render 'icon', name: 'play', class: 'icon--small' -%}
-      </button>
-    {%- endif -%}
+    <div class="film__foot">
+      {%- if clips.size > 0 -%}
+        <div class="film__ctas">
+          {%- for block in clips -%}
+            {%- comment -%} Always printed, so buttons and clips stay in step. {%- endcomment -%}
+            <div class="film__cta{% if forloop.first %} is-active{% endif %}" data-cta>
+              {%- if block.settings.button_label != blank and block.settings.button_link != blank -%}
+                <a class="btn btn--secondary btn--arrow" href="{{ block.settings.button_link }}">
+                  {{- block.settings.button_label | escape -}}
+                </a>
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+      {%- if phrases.size > 0 -%}
+        <div class="film__phrases">
+          {% render 'marquee', items: phrases, size: 'hero', duration: section.settings.speed, repeat: 2 %}
+        </div>
+      {%- endif -%}
+    </div>
   </film-playlist>
 </section>
 
@@ -89,11 +91,13 @@
       aspect-ratio: 16 / 8;
     }
   }
-  /* Fills the first screen below the header instead of keeping its shape */
+  /* Fills the first screen: the visible height minus the announcement and
+     header, the space above the film, and the same margin below it */
   .film__frame--screen {
     aspect-ratio: auto;
-    height: calc(100svh - var(--sticky-top, 114px) - 24px);
-    min-height: 420px;
+    height: calc(100vh - var(--bars-height, 102px) - var(--pad-top, 0px) - 12px);
+    height: calc(100svh - var(--bars-height, 102px) - var(--pad-top, 0px) - 12px);
+    min-height: 320px;
   }
   .film__clip {
     position: absolute;
@@ -116,25 +120,53 @@
     inset: 50% 0 0;
     background: linear-gradient(to top, rgb(52 23 6 / 0.7), transparent);
   }
-  .film__phrases {
+  .film__foot {
     position: absolute;
     inset: auto 0 0;
+    display: grid;
+    gap: 10px;
+  }
+  /* Buttons share one spot and swap together with the clips */
+  .film__ctas {
+    display: grid;
+    justify-items: start;
+    padding-inline: 20px;
+  }
+  .film__cta {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.4s ease, transform 0.4s ease, visibility 0s 0.4s;
+  }
+  .film__cta.is-active {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.6s ease 0.4s, transform 0.6s ease 0.4s, visibility 0s 0.4s;
+  }
+  .film__phrases {
+    min-width: 0;
     color: var(--color-heading);
   }
-  /* On phones the pause button moves up, clear of the phrases. */
-  @media (max-width: 639px) {
-    .film__frame .video-toggle {
-      inset: 6px 6px auto auto;
-    }
-  }
-  @media (min-width: 640px) {
-    .film__phrases {
-      bottom: 8px;
-    }
-  }
   @media (min-width: 750px) {
-    .film__phrases {
-      bottom: 16px;
+    .film__foot {
+      bottom: 18px;
+      gap: 10px;
+    }
+    .film__ctas {
+      padding-inline: 32px;
+    }
+  }
+  /* Clear of the offer tab, which sits at the bottom left up to this width */
+  @media (max-width: 749px) {
+    .film__frame--screen .film__foot {
+      bottom: 52px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .film__cta {
+      transform: none;
     }
   }
 {% endstylesheet %}
@@ -147,26 +179,17 @@
         connectedCallback() {
           this.clips = [...this.querySelectorAll('[data-clip]')];
           this.videos = this.clips.map((clip) => clip.querySelector('video'));
-          this.toggle = this.querySelector('[data-film-toggle]');
-          this.marquee = this.querySelector('.marquee');
+          this.ctas = [...this.querySelectorAll('[data-cta]')];
           this.index = 0;
           this.stopped =
             window.matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData === true;
-          if (!this.videos.some(Boolean)) {
-            this.toggle?.remove();
-            return;
-          }
+          if (!this.videos.some(Boolean)) return;
           this.videos.forEach((video, i) => video?.addEventListener('ended', () => i === this.index && this.advance()));
-          this.toggle?.addEventListener('click', () => {
-            this.stopped = !this.stopped;
-            this.stopped ? this.pause() : this.play();
-          });
           this.observer = new IntersectionObserver(([entry]) => {
             this.inView = entry.isIntersecting;
             this.inView && !this.stopped ? this.play() : this.videos[this.index]?.pause();
           });
           this.observer.observe(this);
-          this.sync();
           this.addEventListener('shopify:block:select', (event) => {
             const index = this.clips.indexOf(event.target);
             if (index >= 0) this.show(index);
@@ -193,11 +216,6 @@
               () => {}
             );
           }
-          this.sync();
-        }
-        pause() {
-          this.videos[this.index]?.pause();
-          this.sync();
         }
         show(index) {
           const previous = this.videos[this.index];
@@ -205,18 +223,15 @@
           const video = this.load(index);
           if (video) video.currentTime = 0;
           this.clips.forEach((clip, i) => clip.classList.toggle('is-active', i === index));
+          this.ctas.forEach((cta, i) => cta.classList.toggle('is-active', i === index));
           if (!this.stopped) this.play();
           if (previous && previous !== video) setTimeout(() => previous.pause(), 1000);
         }
+        /* While someone points at or focuses the button, repeat the clip so the
+           button does not change under them. */
         advance() {
-          this.show((this.index + 1) % this.clips.length);
-        }
-        /* One button stops everything that moves: the film and the phrases. */
-        sync() {
-          this.marquee?.classList.toggle('is-paused', this.stopped);
-          if (!this.toggle) return;
-          this.toggle.classList.toggle('is-paused', this.stopped);
-          this.toggle.setAttribute('aria-label', this.stopped ? this.toggle.dataset.labelPlay : this.toggle.dataset.labelPause);
+          const busy = this.ctas[this.index]?.matches(':hover, :focus-within');
+          this.show(busy ? this.index : (this.index + 1) % this.clips.length);
         }
       }
     );
@@ -249,7 +264,7 @@
           "label": "Fill the first screen"
         }
       ],
-      "default": "wide"
+      "default": "screen"
     },
     {
       "type": "range",
@@ -320,11 +335,11 @@
             },
             {
               "value": "hero-beans",
-              "label": "Falling beans"
+              "label": "Picked cherries"
             },
             {
               "value": "hero-cherries",
-              "label": "Coffee cherries"
+              "label": "Pour-over filter"
             },
             {
               "value": "hero-roast",
@@ -337,6 +352,21 @@
           "type": "image_picker",
           "id": "image",
           "label": "Still shown before the clip"
+        },
+        {
+          "type": "header",
+          "content": "Button while this clip plays"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Label",
+          "info": "Leave empty for no button."
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Link"
         }
       ]
     },

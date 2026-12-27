@@ -6,25 +6,33 @@
         "pour": {
           "type": "clip",
           "settings": {
-            "clip": "hero-pour"
+            "clip": "hero-pour",
+            "button_label": "Shop all coffee",
+            "button_link": "shopify://collections/all"
           }
         },
         "beans": {
           "type": "clip",
           "settings": {
-            "clip": "hero-beans"
+            "clip": "hero-beans",
+            "button_label": "Our story",
+            "button_link": "shopify://pages/about-us"
           }
         },
         "cherries": {
           "type": "clip",
           "settings": {
-            "clip": "hero-cherries"
+            "clip": "hero-cherries",
+            "button_label": "Shop filter coffee",
+            "button_link": "/collections/pure-coffee/filter"
           }
         },
         "roast": {
           "type": "clip",
           "settings": {
-            "clip": "hero-roast"
+            "clip": "hero-roast",
+            "button_label": "Shop bestsellers",
+            "button_link": "shopify://collections/our-bestsellers"
           }
         },
         "p1": {
@@ -57,7 +65,7 @@
       ],
       "settings": {
         "title": "Vaishnavi Estate - Strong Coffee · Bold · Pure",
-        "height": "wide",
+        "height": "screen",
         "speed": 50,
         "padding_top": 12,
         "padding_bottom": 0
