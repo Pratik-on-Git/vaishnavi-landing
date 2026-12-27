@@ -1,161 +1,84 @@
-<h1 align="center" style="position: relative;">
-  <br>
-    <img src="./assets/shoppy-x-ray.svg" alt="logo" width="200">
-  <br>
-  Shopify Skeleton Theme
-</h1>
+# vaishnavi-landing
 
-A minimal, carefully structured Shopify theme designed to help you quickly get started. Designed with modularity, maintainability, and Shopify's best practices in mind.
+Shopify theme for [Vaishnavi Estate](https://vaishnaviestate.com), a family coffee estate in Coorg, Karnataka, growing single-origin Robusta since 1928.
 
-<p align="center">
-  <a href="./LICENSE.md"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License"></a>
-  <a href="./actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Shopify/skeleton-theme/actions/workflows/ci.yml/badge.svg"></a>
-</p>
+It is a custom Online Store 2.0 theme with no build step: Liquid, plain CSS and small custom elements. Every page is made of sections and blocks that can be added, moved and edited in Shopify's theme editor.
 
 ## Getting started
 
-### Prerequisites
+You need the [Shopify CLI](https://shopify.dev/docs/api/shopify-cli) and a staff account with the **Themes** permission on the store.
 
-Before starting, ensure you have the latest Shopify CLI installed:
-
-- [Shopify CLI](https://shopify.dev/docs/api/shopify-cli) – helps you download, upload, preview themes, and streamline your workflows
-
-If you use VS Code:
-
-- [Shopify Liquid VS Code Extension](https://shopify.dev/docs/storefronts/themes/tools/shopify-liquid-vscode) – provides syntax highlighting, linting, inline documentation, and auto-completion specifically designed for Liquid templates
-
-### Clone
-
-Clone this repository using Git or Shopify CLI:
-
-```bash
-git clone git@github.com:Shopify/skeleton-theme.git
-# or
-shopify theme init
+```powershell
+git clone https://github.com/Pratik-on-Git/vaishnavi-landing.git
+cd vaishnavi-landing
+shopify theme dev --store vaishnavi-estate.myshopify.com
 ```
 
-### Preview
+Open http://127.0.0.1:9292. The command uploads to a private development theme and reloads the page when a file is saved. The live theme is not touched. Products, menus, photos and articles come from the real store.
 
-Preview this theme using Shopify CLI:
+In the terminal, press `t` to open the local preview, `p` for the shareable preview and `e` for the theme editor.
 
-```bash
-shopify theme dev
-```
+| Command | What it does |
+|---|---|
+| `shopify theme dev` | Local preview with reloading |
+| `shopify theme check` | Checks Liquid, JSON and translations |
+| `shopify theme list` | Lists the store's themes and their ids |
+| `shopify theme pull --theme <id> --only "templates/*.json" --only "config/*.json" --only "sections/*.json"` | Copies changes made in the theme editor into this folder. It overwrites local versions, so commit first |
 
-## Theme architecture
+The cart always looks empty at `127.0.0.1`. Test it on the shareable preview instead.
 
-```bash
-.
-├── assets          # Stores static assets (CSS, JS, images, fonts, etc.)
-├── blocks          # Reusable, nestable, customizable UI components
-├── config          # Global theme settings and customization options
-├── layout          # Top-level wrappers for pages (layout templates)
-├── locales         # Translation files for theme internationalization
-├── sections        # Modular full-width page components
-├── snippets        # Reusable Liquid code or HTML fragments
-└── templates       # Templates combining sections to define page structures
-```
+## Structure
 
-To learn more, refer to the [theme architecture documentation](https://shopify.dev/docs/storefronts/themes/architecture).
+| Folder | Contents |
+|---|---|
+| `sections/` | Page sections, plus the header and footer groups |
+| `blocks/` | Reusable blocks: heading, text, button, image, video, group and more. Names starting with `_` belong to a specific parent |
+| `snippets/` | Shared markup: product card, marquee, section heading, cart lines, filters |
+| `templates/` | Which sections appear on each page |
+| `assets/` | `critical.css`, `theme.js`, `motion.js`, Lenis smooth scrolling and the hero clips |
+| `config/` | Theme settings and their saved values |
+| `locales/` | Interface text |
 
-### Templates
+### Homepage sections, in order
 
-[Templates](https://shopify.dev/docs/storefronts/themes/architecture/templates#template-types) control what's rendered on each type of page in a theme.
+1. **Film hero**: a playlist of clips with large scrolling phrases
+2. **Collection pills**: shortcuts with a video preview on hover
+3. **Statement and reel**: estate philosophy with photos and clips
+4. **Product row**: bestsellers
+5. **Promo tiles**: filter and espresso
+6. **Product row**: blends
+7. **Statement carousel**: about the estate
+8. **Product table**: a price list
+9. **Product spotlight**: brew of the month
+10. **Product row**: gift sets
+11. **Image with text**: brew guides
+12. **Blog posts**: latest from the journal
 
-The Skeleton Theme scaffolds [JSON templates](https://shopify.dev/docs/storefronts/themes/architecture/templates/json-templates) to make it easy for merchants to customize their store.
+Other sections, such as Split hero, Coffee finder and Quotes and photos rail, are not used by default but can be added in the theme editor.
 
-None of the template types are required, and not all of them are included in the Skeleton Theme. Refer to the [template types reference](https://shopify.dev/docs/storefronts/themes/architecture/templates#template-types) for a full list.
+## Design
 
-### Sections
+- **Fonts:** Ovo for headings and Mulish for everything else, loaded from Google Fonts
+- **Colours:** white, dark brown `#341706`, oxblood `#7B1526`, pale tint `#F4ECEE`, and amber `#FFCF71` on dark backgrounds
+- **Shapes:** 12px corners on photos and cards, pill buttons, thin lines between cells
 
-[Sections](https://shopify.dev/docs/storefronts/themes/architecture/sections) are Liquid files that allow you to create reusable modules of content that can be customized by merchants. They can also include blocks which allow merchants to add, remove, and reorder content within a section.
+Fonts, colours, corners, logo size, motion and the free shipping amount are in **Theme settings**. The menu, name and header height are in the **Header** section.
 
-Sections are made customizable by including a `{% schema %}` in the body. For more information, refer to the [section schema documentation](https://shopify.dev/docs/storefronts/themes/architecture/sections/section-schema).
+## Before publishing
 
-### Blocks
+- [ ] Assign the `vaishnavi-story` template to **About us** and `contact` to **Contact us** in Shopify admin. Until then both pages use the plain page layout.
+- [ ] Confirm the hero clips in `assets/` are licensed for commercial use and for sharing in this repository.
+- [ ] Confirm the claims about picker wages and orders being ground within 1 working day.
+- [ ] Check that the `GETME25` offer code is active.
+- [ ] Merge duplicate product filter values, such as "Moka Pot" and "Mokapot".
+- [ ] Test a full checkout, the forms, customer account pages, the theme editor, Safari and Firefox.
 
-[Blocks](https://shopify.dev/docs/storefronts/themes/architecture/blocks) let developers create flexible layouts by breaking down sections into smaller, reusable pieces of Liquid. Each block has its own set of settings, and can be added, removed, and reordered within a section.
-
-Blocks are made customizable by including a `{% schema %}` in the body. For more information, refer to the [block schema documentation](https://shopify.dev/docs/storefronts/themes/architecture/blocks/theme-blocks/schema).
-
-## Schemas
-
-When developing components defined by schema settings, we recommend these guidelines to simplify your code:
-
-- **Single property settings**: For settings that correspond to a single CSS property, use CSS variables:
-
-  ```liquid
-  <div class="collection" style="--gap: {{ block.settings.gap }}px">
-    ...
-  </div>
-
-  {% stylesheet %}
-    .collection {
-      gap: var(--gap);
-    }
-  {% endstylesheet %}
-
-  {% schema %}
-  {
-    "settings": [{
-      "type": "range",
-      "label": "gap",
-      "id": "gap",
-      "min": 0,
-      "max": 100,
-      "unit": "px",
-      "default": 0,
-    }]
-  }
-  {% endschema %}
-  ```
-
-- **Multiple property settings**: For settings that control multiple CSS properties, use CSS classes:
-
-  ```liquid
-  <div class="collection {{ block.settings.layout }}">
-    ...
-  </div>
-
-  {% stylesheet %}
-    .collection--full-width {
-      /* multiple styles */
-    }
-    .collection--narrow {
-      /* multiple styles */
-    }
-  {% endstylesheet %}
-
-  {% schema %}
-  {
-    "settings": [{
-      "type": "select",
-      "id": "layout",
-      "label": "layout",
-      "values": [
-        { "value": "collection--full-width", "label": "t:options.full" },
-        { "value": "collection--narrow", "label": "t:options.narrow" }
-      ]
-    }]
-  }
-  {% endschema %}
-  ```
-
-## CSS & JavaScript
-
-For CSS and JavaScript, we recommend using the [`{% stylesheet %}`](https://shopify.dev/docs/api/liquid/tags#stylesheet) and [`{% javascript %}`](https://shopify.dev/docs/api/liquid/tags/javascript) tags. They can be included multiple times, but the code will only appear once.
-
-### `critical.css`
-
-The Skeleton Theme explicitly separates essential CSS necessary for every page into a dedicated `critical.css` file.
+This repository is not connected to the live theme. Pushing here does not change the website.
 
 ## Contributing
 
-We're excited for your contributions to the Skeleton Theme! This repository aims to remain as lean, lightweight, and fundamental as possible, and we kindly ask your contributions to align with this intention.
+Read [AGENTS.md](AGENTS.md) for conventions and known pitfalls. It is written for both people and AI coding tools. Run `shopify theme check` before committing; there should be no errors.
 
-Visit our [CONTRIBUTING.md](./CONTRIBUTING.md) for a detailed overview of our process, guidelines, and recommendations.
+## Credits
 
-## License
-
-Skeleton Theme is open-sourced under the [MIT](./LICENSE.md) License.
-# vaishnavi-landing
+Built from Shopify's [Skeleton Theme](https://github.com/Shopify/skeleton-theme). See [LICENSE.md](LICENSE.md) for its terms. Smooth scrolling uses [Lenis](https://github.com/darkroomengineering/lenis) (MIT).

@@ -11,3 +11,12 @@
 #
 # Ignore templates and sections with a regular expression:
 #   /(templates|sections)/.*\.json/
+
+# Repository documents. Not part of the storefront, and AGENTS.md is over
+# the 50 KB upload limit for theme files.
+AGENTS.md
+CLAUDE.md
+README.md
+CODE_OF_CONDUCT.md
+CONTRIBUTING.md
+LICENSE.md

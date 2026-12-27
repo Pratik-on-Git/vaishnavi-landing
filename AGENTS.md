@@ -1,5 +1,156 @@
 # AGENTS.md
 
+Guidance for AI agents and developers working on the Vaishnavi Estate theme.
+
+- **Part 1** describes this project. Where it conflicts with Part 2, Part 1 wins.
+- **Part 2** is Shopify's general theme reference, from the Skeleton Theme.
+
+`CLAUDE.md` imports this file. Edit only this one, and update Part 1 in the same change whenever a decision, section, setting or convention it describes changes.
+
+# Part 1: This project
+
+## Overview
+
+A custom Online Store 2.0 theme for Vaishnavi Estate (https://vaishnaviestate.com), a family coffee estate in Coorg that grows Robusta. There is no build step or package manager. The owner edits the store in the theme editor, so **everything visible must stay editable as sections, blocks or settings**.
+
+| | |
+|---|---|
+| Store | `vaishnavi-estate.myshopify.com` |
+| Repository | `Pratik-on-Git/vaishnavi-landing`, branch `main` |
+| Live theme | `VaishnaviEstate_Active`, synced from a different GitHub repository |
+| Design source | The owner's Next.js site, in a sibling `Vaishnavi-Estate` folder that is not in this repository. Reference only: never edit it or use its `.env.local` |
+
+## Safety rules
+
+- Never push to, publish over or edit the live theme. Work through `shopify theme dev`, which uses a hidden development theme.
+- Commit or push only when asked. Check whether the repository is public before pushing media or anything private, and check `git config user.email` before committing.
+- Never commit tokens, `.env` files or customer data.
+- Do not invent reviews, ratings, statistics or claims. No genuine customer reviews have been supplied.
+- When reference copy conflicts with the store, the store is right. Free shipping starts at ₹600, not the ₹1,500 in the Next.js site. Coffee is dry processed without water, so do not say it is pulped.
+
+## Commands
+
+```powershell
+shopify theme dev --store vaishnavi-estate.myshopify.com   # http://127.0.0.1:9292
+shopify theme check                                        # must report 0 errors
+shopify theme list                                         # current theme ids
+```
+
+If the `learn_shopify_api` tool named in Part 2 is not available, say so and validate with `shopify theme check`.
+
+## Decisions made by the owner
+
+- Match the Next.js design while keeping Shopify's section and block editing intact.
+- Fonts are **Ovo** (headings) and **Mulish** (everything else). Heading letter spacing is tight.
+- The header shows "Vaishnavi Estate" in normal capitals with no line below it, at a medium height. 80px was too tall and 56px too slim.
+- Navigation uses the store's own `main-menu`: Home, Buy, About, Contact us. Do not replace it with the Next.js site's menu.
+- The announcement is one static, centred line, not a scrolling loop.
+- Corners are lightly rounded.
+- The quality bar is an award-level editorial site: large type, strong photography, video and restrained motion.
+
+## Design system
+
+Theme settings become CSS variables in `snippets/css-variables.liquid`. Global classes are in `assets/critical.css`. Use both instead of hard-coded values.
+
+| Setting | Value |
+|---|---|
+| Headings | Ovo 400 at 90% scale, -4% letter spacing |
+| Body, labels, prices | Mulish |
+| Corners | 12px cards and inputs, 50px buttons |
+| Header | 68px high, 42px logo |
+| Motion | Lenis smooth scrolling on; scroll reveals and parallax off |
+
+| Colour scheme | Background | Text | Accent | Use |
+|---|---|---|---|---|
+| `scheme-1` | `#FFFFFF` | `#341706` | `#7B1526` | Default |
+| `scheme-2` | `#F4ECEE` | `#341706` | `#7B1526` | Pale tint |
+| `scheme-3` | `#341706` | `#FFFFFF` | `#FFCF71` | Dark brown |
+| `scheme-4` | `#7B1526` | `#FFFFFF` | `#FFCF71` | Oxblood |
+
+- **Type classes:** `t-hero`, `t-display-xl`, `t-display-lg`, `t-display`, `t-heading`, `t-subheading` use Ovo. `t-body-lg`, `t-body`, `t-ui`, `t-label`, `t-spec`, `t-caption` use Mulish.
+- Any new rule that sets `font-family: var(--font-display)` also needs `letter-spacing: var(--display-tracking)`. The header name is the one exception and has its own tighter value.
+- Ovo has no italic. `font-synthesis: none` on the heading classes keeps it upright on purpose.
+- **Components:** `btn` (`--outline`, `--secondary`, `--arrow`, `--block`, `--small`), `link-arrow`, `pill`, `badge`, `eyebrow`, `media`, `rule-top`, `rule-bottom`, `on-media`.
+- Amber is for dark backgrounds and fills only. It is unreadable as text on white.
+- `.grid` draws hairlines between cells and has no gap. Set `--cols`, `--cols-tablet` and `--cols-mobile`, and use it full width rather than inside `.container`.
+- Main breakpoints are 640, 750 and 990px. `.grid` changes columns at 640 and 990px.
+
+## Where things are
+
+| Page | Template | Sections |
+|---|---|---|
+| Home | `index.json` | `hero-marquee`, `collection-pills`, `estate-reel`, `featured-collection` ×3, `promo-tiles`, `statement-carousel`, `product-table`, `product-spotlight`, `split`, `featured-blog` |
+| Collection, search | `collection.json`, `search.json` | `main-collection`, `main-search`, sharing `snippets/shop-layout.liquid` and `facets.liquid` |
+| Product | `product.json` | `main-product` made of `_product-*` blocks, `product-recommendations` |
+| Cart | `cart.json` | `main-cart`; the drawer is `cart-drawer`. Both render `snippets/cart-contents.liquid` |
+| Story | `page.vaishnavi-story.json` | `cell-grid`, `timeline`, `comparison-table`, `split` |
+| Contact | `page.contact.json` | `contact-form`, `cell-grid` |
+| Blog, article | `blog.json`, `article.json` | `main-blog`, `main-article`, `featured-blog` |
+| All pages | `header-group.json`, `footer-group.json` | `announcement-bar`, `header`, `footer`, `offer-tab` |
+
+Sections kept for the editor but unused by the default templates: `hero`, `split-hero`, `media-banner`, `media-tiles`, `collection-feature`, `collection-list`, `story-rail`, `coffee-finder`, `logo-list`, `content`, `featured-product`. Do not delete them as dead code.
+
+Reuse these snippets before writing new markup:
+
+| Snippet | Purpose |
+|---|---|
+| `section-style` | Section class, colour scheme and padding |
+| `section-head` | Small label, heading, count, text and link |
+| `marquee` | Scrolling bands |
+| `media-layer` | Background photo or looping video with a pause button |
+| `clip-src` | Resolves a clip: uploaded video, then .mp4 link, then built-in theme clip |
+| `product-card`, `article-card`, `collection-card` | Cards |
+| `carousel-controls` | Dots and arrows inside `<scroll-carousel>` |
+| `image`, `icon`, `price`, `breadcrumb`, `pagination` | Basics |
+
+`assets/theme.js` holds the shared custom elements: cart, product form, variants, galleries, search, filters and carousels. `assets/motion.js` holds background video, reveals and parallax. Behaviour used by one section belongs in its `{% javascript %}` tag, as in `hero-marquee` and `collection-pills`.
+
+## Conventions
+
+- Storefront text goes through `t` with keys in `locales/en.default.json`. Copy the owner should edit belongs in settings instead.
+- Schema labels are plain English in sentence case, written directly in the schema. No section or block uses the `t:` labels shown in Part 2, and `en.default.schema.json` is a leftover from the Skeleton Theme.
+- Give each reusable section a preset, a colour scheme and top and bottom padding settings.
+- Put `{{ block.shopify_attributes }}` on each block's outer element so it can be selected in the editor.
+- Snippets start with a `{% doc %}` header. Styles sit in the file's `{% stylesheet %}` tag.
+- Videos are muted, have a pause control, and stop for visitors who prefer reduced motion.
+- Interactive controls need a visible focus style and an accessible name.
+- When changing a theme setting, update its default in `settings_schema.json` as well as `settings_data.json`.
+
+## Store data
+
+- **Useful collections:** `our-bestsellers`, `pure-coffee`, `blended-coffee`, `gifting-options`, `vegan-coffee`. The journal is the blog `news`.
+- There are no collections for brew methods or roasts. Link to tag pages instead, such as `/collections/pure-coffee/espresso`, `/filter`, `/french-press`, `/mokapot`, `/aeropress`, `/whole-beans`, `/dark`, `/medium` and `/light`.
+- **Optional product metafields:** `custom.region`, `custom.roast_level`, `custom.tasting_notes`, and `custom.roastness`, `custom.acidity`, `custom.complexity` (numbers from 1 to 5).
+- Filters come from the Search & Discovery app. No price filter is set up.
+
+## Known pitfalls
+
+- **Upload order:** if a template uploads before the section it uses, Shopify rejects it. Save the template again. `theme check` can pass while an upload fails, so also open the page.
+- **Repository documents** such as `AGENTS.md` are listed in `.shopifyignore`. The Shopify CLI would otherwise upload `AGENTS.md` with the theme, and it is over the 50 KB limit. Restart `shopify theme dev` after changing `.shopifyignore`.
+- **Duplicate option values** in a `select` setting stop the whole file from uploading.
+- **Local preview limits:** the cart always looks empty, video seeking does not work, and live search and recommendations can fail to load. Test these on the shareable preview.
+- **Rate limits:** many quick page loads can return 429 or 502 errors. Wait and retry before treating a blank page as a bug.
+- **Local preview ports:** the owner often has `shopify theme dev` running on 9292. Use it, and do not stop it.
+- **Theme editor changes** are saved on Shopify, not in this folder. Pull the JSON files before editing templates or settings the owner may have changed.
+- **Offer tab:** it is hidden on phones for product, cart and contact form pages so it does not cover controls.
+
+## Checklist for a change
+
+1. `shopify theme check` reports 0 errors.
+2. The page loads with no upload error, Liquid error or console error.
+3. It looks right at about 390, 1100 and 1440px wide, with no sideways scrolling.
+4. Changed interactions work with a mouse, touch and keyboard.
+5. New settings and blocks appear and work in the theme editor.
+6. This file and `README.md` are still accurate.
+
+## Open items
+
+- `vaishnavi-story` and `contact` templates still need assigning to their pages in Shopify admin. Preview them with `?view=vaishnavi-story` and `?view=contact`.
+- Hero clip licences, the picker wage claim, the "within 1 working day" claim and the `GETME25` code need the owner's confirmation.
+- Not yet tested: full checkout, form submissions, customer account pages, the theme editor, Safari and Firefox.
+
+# Part 2: Shopify theme reference
+
 🚨 MANDATORY: YOU MUST CALL "learn_shopify_api" ONCE WHEN WORKING WITH LIQUID THEMES.
 
 Use the [Shopify AI Toolkit](https://shopify.dev/docs/apps/build/ai-toolkit) for all Shopify API and platform work. If missing, install it in the agent host per that page (or `npx skills add Shopify/shopify-ai-toolkit --list` for skill-compatible hosts).
