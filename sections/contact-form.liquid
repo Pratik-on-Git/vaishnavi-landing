@@ -1,0 +1,162 @@
+<section {% render 'section-style', section: section, class: 'contact' %}>
+  {%- if page and section.index == 1 -%}
+    {% render 'breadcrumb', current: page.title %}
+  {%- endif -%}
+  <div class="contact__grid">
+    <div class="contact__intro">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="t-label eyebrow">{{ section.settings.eyebrow }}</p>
+      {%- endif -%}
+      {%- if section.index == 1 -%}
+        <h1 class="t-display-xl">{{ section.settings.heading }}</h1>
+      {%- else -%}
+        <h2 class="t-display-xl">{{ section.settings.heading }}</h2>
+      {%- endif -%}
+      {%- if section.settings.text != blank -%}
+        <div class="rte t-body">{{ section.settings.text }}</div>
+      {%- endif -%}
+    </div>
+
+    {%- form 'contact', id: 'ContactForm', class: 'contact__form' -%}
+      {%- if form.posted_successfully? -%}
+        <p class="t-body t-accent" role="status" tabindex="-1" autofocus>{{ 'contact.success' | t }}</p>
+      {%- elsif form.errors -%}
+        <div class="form-message form-message--error" role="alert">{{ form.errors | default_errors }}</div>
+      {%- endif -%}
+
+      <div class="contact__row">
+        <label class="field">
+          <span class="field__label">{{ 'contact.name' | t }}</span>
+          <input class="input" type="text" name="contact[name]" autocomplete="name" value="{{ form.name }}">
+        </label>
+        <label class="field">
+          <span class="field__label">{{ 'contact.email' | t }} *</span>
+          <input class="input" type="email" name="contact[email]" autocomplete="email" required value="{{ form.email }}">
+        </label>
+      </div>
+      <label class="field">
+        <span class="field__label">{{ 'contact.phone' | t }}</span>
+        <input class="input" type="tel" name="contact[phone]" autocomplete="tel" value="{{ form.phone }}">
+      </label>
+      <label class="field">
+        <span class="field__label">{{ 'contact.message' | t }} *</span>
+        <textarea class="textarea" name="contact[body]" rows="8" required>{{ form.body }}</textarea>
+      </label>
+      <button type="submit" class="btn btn--block">{{ 'contact.send' | t }}</button>
+    {%- endform -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .contact {
+    border-block-end: 1px solid var(--color-line);
+  }
+  .contact__grid {
+    display: grid;
+  }
+  .contact__intro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    padding: 48px var(--page-margin);
+    text-align: center;
+  }
+  .contact__intro .rte {
+    max-width: 34rem;
+  }
+  .contact__form {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 32px var(--page-margin) 48px;
+    border-block-start: 1px solid var(--color-line);
+  }
+  .contact__row {
+    display: grid;
+    gap: 24px;
+  }
+  @media (min-width: 750px) {
+    .contact__row {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (min-width: 990px) {
+    .contact__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .contact__intro {
+      padding: 64px;
+    }
+    .contact__form {
+      padding: 64px 40px;
+      border-block-start: 0;
+      border-inline-start: 1px solid var(--color-line);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Contact form",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Small label",
+      "default": "Contact"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Write to the estate"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Wholesale, office coffee, exports or a question about your order: write to us here.</p>"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 10,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 10,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Contact form",
+      "category": "Forms"
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  }
+}
+{% endschema %}

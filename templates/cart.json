@@ -1,0 +1,22 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-cart",
+      "settings": {}
+    },
+    "picks": {
+      "type": "featured-collection",
+      "settings": {
+        "collection": "our-bestsellers",
+        "heading": "Goes Well With",
+        "link_label": "Shop all",
+        "limit": 6,
+        "eyebrow": "Bestsellers"
+      }
+    }
+  },
+  "order": [
+    "main",
+    "picks"
+  ]
+}

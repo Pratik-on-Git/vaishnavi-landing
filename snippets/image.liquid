@@ -1,0 +1,60 @@
+{% doc %}
+  Renders a responsive image inside a rounded `.media` frame, or a
+  placeholder illustration when no image is set.
+
+  @param {image} [image] - The image to render
+  @param {string} [ratio] - CSS aspect-ratio, e.g. '4 / 5'. Defaults to the image's own ratio.
+  @param {string} [sizes] - The `sizes` attribute. Defaults to '100vw'.
+  @param {string} [fit] - 'cover' or 'contain'
+  @param {string} [class] - Extra classes for the frame
+  @param {string} [placeholder] - Placeholder name, e.g. 'lifestyle-1'
+  @param {boolean} [eager] - Load eagerly with high priority (above the fold)
+  @param {string} [alt] - Alt text override
+
+  @example
+  {% render 'image', image: section.settings.image, ratio: '4 / 5', sizes: '(min-width: 750px) 50vw, 100vw' %}
+{% enddoc %}
+
+{%- liquid
+  if ratio == blank and image
+    assign ratio = image.aspect_ratio | append: ''
+  endif
+  assign ratio = ratio | default: '4 / 5'
+  assign sizes = sizes | default: '100vw'
+  assign alt_text = alt | default: image.alt | escape
+  if image.presentation.focal_point
+    assign focal = image.presentation.focal_point
+  endif
+-%}
+
+<div
+  class="media media--fill {{ class }}"
+  style="--ratio: {{ ratio }};{% if fit %} --fit: {{ fit }};{% endif %}{% if focal %} --focal: {{ focal }};{% endif %}"
+>
+  {%- if image -%}
+    {%- if eager -%}
+      {{
+        image
+        | image_url: width: 2400
+        | image_tag:
+          widths: '375, 550, 750, 1100, 1500, 1800, 2400',
+          sizes: sizes,
+          alt: alt_text,
+          loading: 'eager',
+          fetchpriority: 'high'
+      }}
+    {%- else -%}
+      {{
+        image
+        | image_url: width: 2400
+        | image_tag:
+          widths: '375, 550, 750, 1100, 1500, 1800, 2400',
+          sizes: sizes,
+          alt: alt_text,
+          loading: 'lazy'
+      }}
+    {%- endif -%}
+  {%- else -%}
+    {{ placeholder | default: 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+  {%- endif -%}
+</div>

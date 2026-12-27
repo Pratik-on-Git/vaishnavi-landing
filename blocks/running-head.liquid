@@ -1,0 +1,47 @@
+{% doc %}
+  Small uppercase label over a hairline rule, with an optional arrow link
+  on the right — like a magazine running head.
+
+  @example
+  {% content_for 'block', type: 'running-head', id: 'running-head' %}
+{% enddoc %}
+
+<div class="block-running-head" {{ block.shopify_attributes }}>
+  {% render 'running-head',
+    label: block.settings.label,
+    link_label: block.settings.link_label,
+    link_url: block.settings.link
+  %}
+</div>
+
+{% stylesheet %}
+  .block-running-head {
+    width: 100%;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Running head",
+  "tag": null,
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "label",
+      "label": "Label",
+      "default": "Coorg, Karnataka · Since 1928"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link label"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    }
+  ],
+  "presets": [{ "name": "Running head", "category": "Text" }]
+}
+{% endschema %}

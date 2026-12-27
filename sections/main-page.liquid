@@ -1,0 +1,71 @@
+<section {% render 'section-style', section: section, class: 'main-page' %}>
+  {% render 'breadcrumb', current: page.title %}
+  <div class="container main-page__inner">
+    <header>
+      <p class="t-label eyebrow">{{ shop.name | escape }}</p>
+      <h1 class="t-display-xl">{{ page.title | escape }}</h1>
+    </header>
+    {%- if page.content != blank -%}
+      <div class="rte t-body main-page__content">{{ page.content }}</div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .main-page__inner {
+    display: grid;
+    gap: 32px;
+    max-width: calc(48rem + 2 * var(--page-margin));
+    padding-block: 48px 64px;
+  }
+  .main-page__inner > * {
+    min-width: 0;
+  }
+  .main-page__inner h1 {
+    margin-block-start: 16px;
+  }
+  .main-page__content {
+    padding-block-start: 32px;
+    border-block-start: 1px solid var(--color-line);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Page",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 10,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 10,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  }
+}
+{% endschema %}

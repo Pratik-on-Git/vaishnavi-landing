@@ -1,0 +1,138 @@
+<section {% render 'section-style', section: section, class: 'media-tiles' %}>
+  <div class="media-tiles__grid">
+    {%- for block in section.blocks -%}
+      {%- liquid
+        assign parallax = 0
+        if section.settings.parallax
+          assign parallax = 0.12
+        endif
+      -%}
+      <div class="media-tiles__tile on-media" data-parallax-frame {{ block.shopify_attributes }}>
+        {% render 'media-layer',
+          image: block.settings.image,
+          video: block.settings.video,
+          video_url: block.settings.video_url,
+          sizes: '(min-width: 750px) 50vw, 100vw',
+          parallax: parallax,
+          focus: block.settings.focus,
+          placeholder: 'lifestyle-2',
+          control: 'top'
+        %}
+        <div class="media-tiles__text">
+          <h2 class="t-display">{{ block.settings.heading }}</h2>
+          <div class="media-tiles__aside t-body">
+            {{ block.settings.text }}
+            {%- if block.settings.link_label != blank and block.settings.link != blank -%}
+              <a class="media-tiles__link" href="{{ block.settings.link }}">{{ block.settings.link_label | escape }}</a>
+            {%- endif -%}
+          </div>
+        </div>
+      </div>
+    {%- endfor -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .media-tiles__grid {
+    display: grid;
+  }
+  .media-tiles__tile {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: 118vw;
+    overflow: hidden;
+  }
+  .media-tiles__tile::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(to top, rgb(52 23 6 / 0.86), rgb(52 23 6 / 0.5) 32%, transparent 62%);
+  }
+  .media-tiles__text {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: 16px;
+    width: 100%;
+    padding: 28px var(--page-margin);
+  }
+  .media-tiles__aside {
+    display: grid;
+    justify-items: start;
+    gap: 14px;
+    max-width: 38ch;
+  }
+  .media-tiles__link {
+    padding-block: 6px;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.35em;
+  }
+  .media-tiles__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .media-tiles__link:hover {
+    text-decoration-thickness: 2px;
+  }
+  @media (min-width: 750px) {
+    .media-tiles__grid {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+    }
+    .media-tiles__tile {
+      min-height: max(88svh, 54vw);
+    }
+  }
+  @media (min-width: 1100px) {
+    .media-tiles__text {
+      grid-template-columns: 1fr minmax(0, 340px);
+      align-items: end;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Side-by-side tiles",
+  "max_blocks": 3,
+  "blocks": [
+    {
+      "type": "tile",
+      "name": "Tile",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Photo" },
+    { "type": "video", "id": "video", "label": "Video", "info": "Plays silently on a loop. Replaces the photo once it starts." },
+    { "type": "text", "id": "video_url", "label": "Or direct link to an .mp4", "info": "Copy it from Content › Files." },
+        {
+          "type": "select", "id": "focus", "label": "Keep in frame",
+          "options": [
+            { "value": "", "label": "The photo's focal point" },
+            { "value": "50% 0%", "label": "Top" },
+            { "value": "50% 20%", "label": "Upper part" },
+            { "value": "50% 100%", "label": "Bottom" }
+          ],
+          "default": ""
+        },
+        { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Our story" },
+        { "type": "richtext", "id": "text", "label": "Text" },
+        { "type": "text", "id": "link_label", "label": "Link label", "default": "Read more" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "settings": [
+    { "type": "checkbox", "id": "parallax", "label": "Parallax", "default": true },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-3" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 160, "step": 10, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 160, "step": 10, "unit": "px", "default": 0 }
+  ],
+  "presets": [{ "name": "Side-by-side tiles", "category": "Storytelling", "blocks": [{ "type": "tile" }, { "type": "tile" }] }],
+  "disabled_on": { "groups": ["header", "footer"] }
+}
+{% endschema %}

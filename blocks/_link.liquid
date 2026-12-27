@@ -1,0 +1,22 @@
+{% doc %}
+  One link inside a "Links" block.
+
+  @example
+  {% content_for 'block', type: '_link', id: 'link' %}
+{% enddoc %}
+
+<li {{ block.shopify_attributes }}>
+  <a href="{{ block.settings.link | default: routes.root_url }}">{{ block.settings.label | escape }}</a>
+</li>
+
+{% schema %}
+{
+  "name": "Link",
+  "tag": null,
+  "settings": [
+    { "type": "text", "id": "label", "label": "Label", "default": "Link" },
+    { "type": "url", "id": "link", "label": "Link" }
+  ],
+  "presets": [{ "name": "Link" }]
+}
+{% endschema %}

@@ -1,0 +1,88 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "title": {
+          "type": "_product-title",
+          "settings": {
+            "size": "t-display-xl"
+          }
+        },
+        "price": {
+          "type": "_product-price",
+          "settings": {}
+        },
+        "picker": {
+          "type": "_product-variant-picker",
+          "settings": {}
+        },
+        "buy": {
+          "type": "_product-buy-buttons",
+          "settings": {
+            "style": "outline",
+            "show_quantity": false
+          }
+        },
+        "description": {
+          "type": "_product-description",
+          "settings": {
+            "size": "t-body"
+          }
+        },
+        "best": {
+          "type": "_product-spec",
+          "settings": {
+            "label": "Best for",
+            "source": "brew"
+          }
+        },
+        "roast": {
+          "type": "_product-spec",
+          "settings": {
+            "label": "Roast",
+            "source": "roast"
+          }
+        },
+        "grown": {
+          "type": "_product-spec",
+          "settings": {
+            "label": "Grown",
+            "source": "text",
+            "value": "Pollibetta, Coorg, under silver oak and native canopy"
+          }
+        },
+        "ground": {
+          "type": "_product-spec",
+          "settings": {
+            "label": "Roasted and ground",
+            "source": "text",
+            "value": "After you order, within 1 working day"
+          }
+        }
+      },
+      "block_order": [
+        "title",
+        "price",
+        "picker",
+        "buy",
+        "description",
+        "best",
+        "roast",
+        "grown",
+        "ground"
+      ],
+      "settings": {
+        "band": "Ground after you order"
+      }
+    },
+    "recommendations": {
+      "type": "product-recommendations",
+      "settings": {}
+    }
+  },
+  "order": [
+    "main",
+    "recommendations"
+  ]
+}

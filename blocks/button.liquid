@@ -1,0 +1,94 @@
+{% doc %}
+  Pill button (filled, outlined or amber) or an arrow link.
+
+  @example
+  {% content_for 'block', type: 'button', id: 'button' %}
+{% enddoc %}
+
+{%- liquid
+  case block.settings.style
+    when 'arrow'
+      assign classes = 'link-arrow'
+    when 'arrow_body'
+      assign classes = 'link-arrow'
+    when 'outline'
+      assign classes = 'btn btn--outline'
+    when 'outline_arrow'
+      assign classes = 'btn btn--outline btn--arrow'
+    when 'secondary'
+      assign classes = 'btn btn--secondary'
+    else
+      assign classes = 'btn'
+  endcase
+  if block.settings.full_width
+    assign classes = classes | append: ' btn--block'
+  endif
+-%}
+
+{%- if block.settings.label != blank -%}
+  <a
+    class="block-button {{ classes }}"
+    {% if block.settings.link != blank %}
+      href="{{ block.settings.link }}"
+    {% else %}
+      role="link" aria-disabled="true"
+    {% endif %}
+    {% if block.settings.new_tab %}
+      target="_blank" rel="noopener"
+    {% endif %}
+    {{ block.shopify_attributes }}
+  >
+    {{- block.settings.label | escape -}}
+  </a>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Button",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Label",
+      "default": "Shop coffee"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link",
+      "default": "/collections/all"
+    },
+    {
+      "type": "select",
+      "id": "style",
+      "label": "Style",
+      "options": [
+        { "value": "filled", "label": "Filled" },
+        { "value": "outline", "label": "Outlined" },
+        { "value": "outline_arrow", "label": "Outlined with arrow" },
+        { "value": "secondary", "label": "Amber" },
+        { "value": "arrow_body", "label": "Arrow link" },
+        { "value": "arrow", "label": "Small arrow link" }
+      ],
+      "default": "outline_arrow"
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Full width",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "new_tab",
+      "label": "Open in a new tab",
+      "default": false
+    }
+  ],
+  "presets": [
+    { "name": "Button", "category": "Links" },
+    { "name": "Arrow link", "category": "Links", "settings": { "style": "arrow_body", "label": "Read our story" } }
+  ]
+}
+{% endschema %}

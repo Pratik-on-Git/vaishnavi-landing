@@ -1,0 +1,230 @@
+{% comment %}
+  Frosted panel over a photo. Visitors pick how they brew and how dark they
+  like it, and the button goes straight to that coffee. Options are read
+  from product titles written as "Brew method | Roast · anything".
+{% endcomment %}
+
+{%- liquid
+  assign source = section.settings.collection
+  assign brews = ''
+  assign roasts = ''
+  for product in source.products limit: 50
+    if product.title contains ' | '
+      assign brew = product.title | split: ' | ' | first | remove: ' Coffee' | strip
+      assign roast = product.title | split: ' | ' | last | split: ' · ' | first | strip
+      if product.available
+        assign brews = brews | append: brew | append: '||'
+        assign roasts = roasts | append: roast | append: '||'
+      endif
+    endif
+  endfor
+  assign brews = brews | split: '||' | uniq
+  assign roasts = roasts | split: '||' | uniq
+  assign parallax = 0
+  if section.settings.parallax
+    assign parallax = 0.15
+  endif
+-%}
+
+<section {% render 'section-style', section: section, class: 'finder' %}>
+  <div class="finder__frame" data-parallax-frame>
+    {% render 'media-layer', image: section.settings.image, parallax: parallax, placeholder: 'lifestyle-2' %}
+    <div class="finder__panel color-{{ section.settings.color_scheme.id }}">
+      <div class="finder__text">
+        <h2 class="t-display-lg">{{ section.settings.heading }}</h2>
+        {%- if section.settings.text != blank -%}
+          <div class="t-body finder__intro">{{ section.settings.text }}</div>
+        {%- endif -%}
+        {%- if brews.size > 0 and roasts.size > 0 -%}
+          <coffee-finder class="finder__form">
+            <script type="application/json">
+              [
+                {%- assign first = true -%}
+                {%- for product in source.products limit: 50 -%}
+                  {%- if product.available and product.title contains ' | ' -%}
+                    {%- liquid
+                      assign brew = product.title | split: ' | ' | first | remove: ' Coffee' | strip
+                      assign roast = product.title | split: ' | ' | last | split: ' · ' | first | strip
+                      assign price = product.price_min | money | strip_html
+                    -%}
+                    {%- unless first -%},{%- endunless -%}
+                    {"brew":{{ brew | json }},"roast":{{ roast | json }},"url":{{ product.url | json }},"price":{{ price | json }}}
+                    {%- assign first = false -%}
+                  {%- endif -%}
+                {%- endfor -%}
+              ]
+            </script>
+            <label class="finder__field">
+              <span>{{ 'finder.brew' | t }}</span>
+              <select class="finder__select" data-finder-brew>
+                {%- for brew in brews -%}<option value="{{ brew | escape }}">{{ brew | escape }}</option>{%- endfor -%}
+              </select>
+            </label>
+            <label class="finder__field">
+              <span>{{ 'finder.roast' | t }}</span>
+              <select class="finder__select" data-finder-roast>
+                {%- for roast in roasts -%}<option value="{{ roast | escape }}">{{ roast | escape }}</option>{%- endfor -%}
+              </select>
+            </label>
+            <a class="btn finder__go" href="{{ source.url }}" data-finder-link>{{ section.settings.button_label | escape }}</a>
+            <p class="t-body finder__result" data-finder-result aria-live="polite"></p>
+          </coffee-finder>
+        {%- else -%}
+          <a class="btn btn--outline finder__go" href="{{ source.url | default: routes.all_products_collection_url }}">{{ section.settings.button_label | escape }}</a>
+        {%- endif -%}
+      </div>
+      <div class="finder__collage" aria-hidden="true">
+        {%- for i in (1..4) -%}
+          {%- liquid
+            assign key = 'photo_' | append: i
+            assign photo = section.settings[key]
+            assign drift = i | modulo: 2 | times: 0.12 | minus: 0.06
+          -%}
+          <div class="finder__photo finder__photo--{{ i }}" data-parallax="{{ drift }}">
+            {% render 'image', image: photo, ratio: 'auto', sizes: '(min-width: 990px) 18vw, 40vw', placeholder: 'lifestyle-1', alt: '' %}
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .finder__frame {
+    position: relative;
+    padding: clamp(20px, 5vw, 90px) clamp(12px, 12vw, 230px);
+    overflow: hidden;
+  }
+  .finder__panel {
+    position: relative;
+    display: grid;
+    gap: 40px;
+    padding: clamp(22px, 4.4vw, 86px);
+    border: 1px solid rgb(255 249 242 / 0.6);
+    border-radius: var(--radius-card);
+    background: color-mix(in srgb, var(--color-bg) 82%, transparent);
+    backdrop-filter: blur(22px) saturate(1.2);
+    color: var(--color-text);
+  }
+  .finder__text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 22px;
+    min-width: 0;
+  }
+  .finder__intro {
+    max-width: 42ch;
+  }
+  .finder__form {
+    display: grid;
+    gap: 14px;
+    width: 100%;
+    max-width: 520px;
+    margin-block-start: 14px;
+  }
+  /* The two choices read as a sentence, set large. */
+  .finder__field {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 14px;
+    border-block-end: 1px solid var(--color-input-border);
+  }
+  .finder__field > span {
+    flex: none;
+  }
+  .finder__select {
+    flex: 1;
+    min-width: 0;
+    min-height: 52px;
+    border: 0;
+    padding: 6px 28px 6px 0;
+    appearance: none;
+    background: linear-gradient(45deg, transparent 50%, currentColor 50%) calc(100% - 9px) 55% / 6px 6px no-repeat,
+      linear-gradient(135deg, currentColor 50%, transparent 50%) calc(100% - 3px) 55% / 6px 6px no-repeat;
+    color: var(--color-accent-text);
+    font-family: var(--font-display);
+    letter-spacing: var(--display-tracking);
+    font-weight: var(--font-display-weight);
+    font-variation-settings: var(--font-display-variation);
+    font-size: clamp(1.375rem, 1.8vw, 1.875rem);
+    cursor: pointer;
+  }
+  .finder__select option {
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-size: 1rem;
+  }
+  .finder__go {
+    justify-self: start;
+    margin-block-start: 14px;
+  }
+  .finder__result {
+    min-height: 1.6em;
+  }
+  .finder__collage {
+    position: relative;
+    aspect-ratio: 1.08;
+    align-self: center;
+  }
+  .finder__photo {
+    position: absolute;
+    aspect-ratio: 4 / 5;
+  }
+  .finder__photo .media {
+    height: 100%;
+    border-radius: var(--radius-card);
+  }
+  .finder__photo--1 {
+    top: 0;
+    left: 16%;
+    width: 34%;
+  }
+  .finder__photo--2 {
+    top: 12%;
+    right: 0;
+    width: 46%;
+  }
+  .finder__photo--3 {
+    bottom: 2%;
+    left: 0;
+    width: 31%;
+  }
+  .finder__photo--4 {
+    bottom: 0;
+    left: 29%;
+    z-index: 1;
+    width: 33%;
+  }
+  @media (min-width: 990px) {
+    .finder__panel {
+      grid-template-columns: 1fr 1.05fr;
+      align-items: center;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Coffee finder",
+  "settings": [
+    { "type": "collection", "id": "collection", "label": "Coffees to match", "info": "Reads product titles written as “Filter Coffee | Dark Roast · …”. Other titles are skipped." },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Find your perfect cup" },
+    { "type": "richtext", "id": "text", "label": "Text" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Show my coffee" },
+    { "type": "image_picker", "id": "image", "label": "Background photo" },
+    { "type": "header", "content": "Photo collage" },
+    { "type": "image_picker", "id": "photo_1", "label": "Photo 1" },
+    { "type": "image_picker", "id": "photo_2", "label": "Photo 2" },
+    { "type": "image_picker", "id": "photo_3", "label": "Photo 3" },
+    { "type": "image_picker", "id": "photo_4", "label": "Photo 4" },
+    { "type": "checkbox", "id": "parallax", "label": "Parallax", "default": true },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 160, "step": 10, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 160, "step": 10, "unit": "px", "default": 0 }
+  ],
+  "presets": [{ "name": "Coffee finder", "category": "Products" }],
+  "disabled_on": { "groups": ["header", "footer"] }
+}
+{% endschema %}

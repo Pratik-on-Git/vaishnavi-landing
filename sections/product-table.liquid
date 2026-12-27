@@ -1,0 +1,242 @@
+{% comment %}
+  Products as a price list: title, region, best for and price.
+  "Best for" is read from the product's tags.
+{% endcomment %}
+
+{%- liquid
+  assign source = section.settings.collection
+  if source == blank
+    assign source = collections.all
+  endif
+  assign picks = section.settings.products
+  assign limit = section.settings.limit
+  assign list = source.products
+  if picks.count > 0
+    assign list = picks
+  endif
+  assign count = list.size | at_most: limit
+  assign methods = section.settings.methods | split: ','
+-%}
+
+<section {% render 'section-style', section: section, class: 'product-table' %}>
+  {% render 'section-head',
+    eyebrow: section.settings.eyebrow,
+    title: section.settings.heading,
+    count: count,
+    link_label: section.settings.link_label,
+    link_url: section.settings.link
+  %}
+  <div class="product-table__scroll" tabindex="0" role="region" aria-label="{{ section.settings.heading | strip_html | escape }}">
+    <table class="t-spec">
+      <thead>
+        <tr>
+          <th scope="col"><span aria-hidden="true">&uarr;&ensp;</span>{{ 'products.title_column' | t }}</th>
+          <th scope="col">{{ section.settings.region_label | escape }}</th>
+          <th scope="col">{{ 'products.best_for' | t }}</th>
+          <th scope="col" class="product-table__price">{{ 'products.price_column' | t }}</th>
+          <th scope="col"><span class="visually-hidden">{{ 'products.add_to_cart' | t }}</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {%- for product in list limit: limit -%}
+          {%- liquid
+            assign best_for = ''
+            assign tags = product.tags | join: ',' | downcase | split: ','
+            for method in methods
+              assign needle = method | strip | downcase
+              if tags contains needle
+                assign best_for = method | strip
+                break
+              endif
+            endfor
+          -%}
+          <tr>
+            <th scope="row"><a href="{{ product.url }}">{{ product.title | escape }}</a></th>
+            <td>{{ product.metafields.custom.region.value | default: section.settings.region | default: '—' | escape }}</td>
+            <td>{{ best_for | default: '—' | escape }}</td>
+            <td class="product-table__price">{% render 'price', product: product %}</td>
+            <td class="product-table__add">
+              {%- if product.available and product.has_only_default_variant and product.requires_selling_plan == false -%}
+                <product-form>
+                  {%- form 'product', product, novalidate: 'novalidate' -%}
+                    <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+                    <button type="submit" name="add" aria-label="{{ 'products.add_to_cart' | t }}: {{ product.title | escape }}">+</button>
+                  {%- endform -%}
+                </product-form>
+              {%- else -%}
+                <a href="{{ product.url }}" aria-label="{{ 'products.choose_options' | t }}: {{ product.title | escape }}">+</a>
+              {%- endif -%}
+            </td>
+          </tr>
+        {%- endfor -%}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% stylesheet %}
+  .product-table__scroll {
+    position: relative;
+    overflow-x: auto;
+    border-block-start: 1px solid var(--color-line);
+  }
+  .product-table table {
+    min-width: 40rem;
+    text-align: start;
+  }
+  .product-table tr {
+    border-block-end: 1px solid var(--color-line);
+    transition: background-color 0.15s ease;
+  }
+  .product-table tbody tr:hover {
+    background: var(--color-wash);
+  }
+  .product-table :is(th, td) {
+    padding: 16px;
+    font-weight: 400;
+    text-align: start;
+  }
+  .product-table :is(th, td):first-child {
+    padding-inline-start: var(--page-margin);
+  }
+  .product-table thead th {
+    text-transform: uppercase;
+  }
+  .product-table :is(th, td).product-table__price {
+    text-align: end;
+    white-space: nowrap;
+  }
+  .product-table .price {
+    font-size: inherit;
+    letter-spacing: inherit;
+  }
+  .product-table tbody th a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .product-table td.product-table__add {
+    width: 60px;
+    padding-block: 0;
+    text-align: end;
+  }
+  .product-table__add :is(a, button) {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-inline-end: -16px;
+    color: var(--color-accent-text);
+    font-size: 1rem;
+  }
+  .product-table__add :is(a, button):hover {
+    opacity: 0.6;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Product table",
+  "settings": [
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "product_list",
+      "id": "products",
+      "label": "Or pick products by hand",
+      "limit": 12
+    },
+    {
+      "type": "range",
+      "id": "limit",
+      "label": "Number of products",
+      "min": 2,
+      "max": 16,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "inline_richtext",
+      "id": "eyebrow",
+      "label": "Small label",
+      "default": "Single origin"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Straight from the Source"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link label"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    },
+    {
+      "type": "text",
+      "id": "region_label",
+      "label": "Region column title",
+      "default": "Region"
+    },
+    {
+      "type": "text",
+      "id": "region",
+      "label": "Region",
+      "info": "Shown for every product. A product metafield named custom.region replaces it.",
+      "default": "Coorg"
+    },
+    {
+      "type": "text",
+      "id": "methods",
+      "label": "Brew methods",
+      "info": "Product tags to show under “Best for”, separated by commas.",
+      "default": "Espresso, Filter, Aeropress, Mokapot, French Press, Whole Beans"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product table",
+      "category": "Products"
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  }
+}
+{% endschema %}

@@ -1,0 +1,107 @@
+{% comment %}
+  Full-bleed photo or video that drifts as the page scrolls. Works bare, as
+  a pause between sections, or with a line of text on top.
+{% endcomment %}
+
+{%- liquid
+  assign parallax = 0
+  if section.settings.parallax
+    assign parallax = 0.18
+  endif
+-%}
+
+<section {% render 'section-style', section: section, class: 'media-banner' %}>
+  <div class="media-banner__frame media-banner__frame--{{ section.settings.height }} on-media" data-parallax-frame>
+    {% render 'media-layer',
+      image: section.settings.image,
+      video: section.settings.video,
+      video_url: section.settings.video_url,
+      parallax: parallax,
+      placeholder: 'lifestyle-2'
+    %}
+    <div class="container media-banner__content media-banner__content--{{ section.settings.position }}">
+      {% content_for 'blocks' %}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .media-banner__frame {
+    position: relative;
+    display: flex;
+    min-height: 100svh;
+    overflow: hidden;
+  }
+  .media-banner__frame--medium {
+    min-height: 70svh;
+  }
+  .media-banner__frame:has(.media-banner__content > *)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(to top, rgb(52 23 6 / 0.75), rgb(52 23 6 / 0.3) 55%, rgb(52 23 6 / 0.35));
+  }
+  .media-banner__content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 20px;
+    padding-block: 110px 32px;
+    pointer-events: none;
+  }
+  .media-banner__content > * {
+    pointer-events: auto;
+  }
+  .media-banner__content--center {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  @media (max-width: 749px) {
+    .media-banner__frame {
+      min-height: 80svh;
+    }
+    .media-banner__frame--medium {
+      min-height: 60svh;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Photo or video banner",
+  "blocks": [{ "type": "@theme" }, { "type": "@app" }],
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Photo", "info": "2400px wide or more." },
+    { "type": "video", "id": "video", "label": "Video", "info": "Plays silently on a loop. Replaces the photo once it starts." },
+    { "type": "text", "id": "video_url", "label": "Or direct link to an .mp4", "info": "Copy it from Content › Files." },
+    {
+      "type": "select", "id": "height", "label": "Height",
+      "options": [
+        { "value": "full", "label": "Full screen" },
+        { "value": "medium", "label": "Medium" }
+      ],
+      "default": "full"
+    },
+    {
+      "type": "select", "id": "position", "label": "Text position",
+      "options": [
+        { "value": "bottom", "label": "Bottom left" },
+        { "value": "center", "label": "Center" }
+      ],
+      "default": "bottom"
+    },
+    { "type": "checkbox", "id": "parallax", "label": "Parallax", "default": true },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 160, "step": 10, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 160, "step": 10, "unit": "px", "default": 0 }
+  ],
+  "presets": [{ "name": "Photo or video banner", "category": "Banners" }],
+  "disabled_on": { "groups": ["header", "footer"] }
+}
+{% endschema %}

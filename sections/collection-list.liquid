@@ -1,0 +1,87 @@
+<section {% render 'section-style', section: section, class: 'collection-list' %}>
+  <div class="container stack" style="--stack-gap: 30px;">
+    {%- if section.settings.label != blank -%}
+      {% render 'running-head',
+        label: section.settings.label,
+        tag: 'h2',
+        link_label: section.settings.link_label,
+        link_url: routes.collections_url
+      %}
+    {%- endif -%}
+
+    <ul class="grid" role="list" style="--cols: {{ section.settings.columns }}; --cols-tablet: 2; --cols-mobile: 1;">
+      {%- for collection in section.settings.collections -%}
+        <li>{% render 'collection-card', collection: collection %}</li>
+      {%- else -%}
+        {%- for i in (1..3) -%}
+          <li>{% render 'collection-card', placeholder_index: i %}</li>
+        {%- endfor -%}
+      {%- endfor -%}
+    </ul>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Collection list",
+  "settings": [
+    {
+      "type": "collection_list",
+      "id": "collections",
+      "label": "Collections",
+      "limit": 8
+    },
+    {
+      "type": "inline_richtext",
+      "id": "label",
+      "label": "Running head label",
+      "default": "Shop by roast"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Arrow link label",
+      "default": "All collections"
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "Columns on desktop",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 10,
+      "unit": "px",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 10,
+      "unit": "px",
+      "default": 50
+    }
+  ],
+  "presets": [{ "name": "Collection list", "category": "Collections" }],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
+}
+{% endschema %}

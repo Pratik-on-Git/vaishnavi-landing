@@ -1,0 +1,144 @@
+{% doc %}
+  Layout container for other blocks: a column or a row, optionally on the
+  soft-grey card surface. Rows stack on mobile.
+
+  @example
+  {% content_for 'block', type: 'group', id: 'group' %}
+{% enddoc %}
+
+<div
+  class="block-group block-group--{{ block.settings.direction }}{% if block.settings.surface %} block-group--surface{% endif %}{% if block.settings.stack_mobile %} block-group--stack{% endif %}"
+  style="
+    --gap: {{ block.settings.gap }}px;
+    --align: {{ block.settings.align }};
+    --justify: {{ block.settings.justify }};
+    --pad: {{ block.settings.padding }}px;
+  "
+  {{ block.shopify_attributes }}
+>
+  {% content_for 'blocks' %}
+</div>
+
+{% stylesheet %}
+  .block-group {
+    display: flex;
+    gap: var(--gap);
+    padding: var(--pad);
+    width: 100%;
+    min-width: 0;
+  }
+  .block-group--column {
+    flex-direction: column;
+    align-items: var(--align);
+    justify-content: var(--justify);
+  }
+  .block-group--row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: var(--align);
+    justify-content: var(--justify);
+  }
+  .block-group--row > * {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .block-group--row > :is(.block-button, .link-arrow, .btn) {
+    flex: 0 0 auto;
+  }
+  .block-group--surface {
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    padding: max(var(--pad), 30px);
+  }
+  @media (max-width: 749px) {
+    .block-group--row.block-group--stack {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .block-group--row.block-group--stack > :is(.block-button, .link-arrow, .btn) {
+      align-self: flex-start;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Group",
+  "tag": null,
+  "blocks": [{ "type": "@theme" }, { "type": "@app" }],
+  "settings": [
+    {
+      "type": "select",
+      "id": "direction",
+      "label": "Direction",
+      "options": [
+        { "value": "column", "label": "Column" },
+        { "value": "row", "label": "Row" }
+      ],
+      "default": "column"
+    },
+    {
+      "type": "checkbox",
+      "id": "stack_mobile",
+      "label": "Stack on mobile",
+      "visible_if": "{{ block.settings.direction == 'row' }}",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "align",
+      "label": "Cross-axis alignment",
+      "options": [
+        { "value": "flex-start", "label": "Start" },
+        { "value": "center", "label": "Center" },
+        { "value": "flex-end", "label": "End" },
+        { "value": "stretch", "label": "Stretch" }
+      ],
+      "default": "flex-start"
+    },
+    {
+      "type": "select",
+      "id": "justify",
+      "label": "Main-axis alignment",
+      "options": [
+        { "value": "flex-start", "label": "Start" },
+        { "value": "center", "label": "Center" },
+        { "value": "flex-end", "label": "End" },
+        { "value": "space-between", "label": "Space between" }
+      ],
+      "default": "flex-start"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Gap",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding",
+      "label": "Padding",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "checkbox",
+      "id": "surface",
+      "label": "Show on card surface",
+      "default": false
+    }
+  ],
+  "presets": [
+    { "name": "Column", "category": "Layout", "settings": { "direction": "column" } },
+    { "name": "Row", "category": "Layout", "settings": { "direction": "row", "gap": 10 } },
+    { "name": "Card", "category": "Layout", "settings": { "direction": "column", "surface": true } }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,62 @@
+{% doc %}
+  Fields for a customer address form (new or edit).
+
+  @param {object} form - The customer_address form object
+  @param {string} id - Unique suffix for element ids
+
+  @example
+  {% render 'address-form', form: form, id: 'new' %}
+{% enddoc %}
+
+<div class="contact__row">
+  <label class="field">
+    <span class="field__label">{{ 'customer.first_name' | t }}</span>
+    <input class="input" type="text" name="address[first_name]" value="{{ form.first_name }}" autocomplete="given-name">
+  </label>
+  <label class="field">
+    <span class="field__label">{{ 'customer.last_name' | t }}</span>
+    <input class="input" type="text" name="address[last_name]" value="{{ form.last_name }}" autocomplete="family-name">
+  </label>
+</div>
+<label class="field">
+  <span class="field__label">{{ 'customer.address.company' | t }}</span>
+  <input class="input" type="text" name="address[company]" value="{{ form.company }}" autocomplete="organization">
+</label>
+<label class="field">
+  <span class="field__label">{{ 'customer.address.address1' | t }}</span>
+  <input class="input" type="text" name="address[address1]" value="{{ form.address1 }}" autocomplete="address-line1">
+</label>
+<label class="field">
+  <span class="field__label">{{ 'customer.address.address2' | t }}</span>
+  <input class="input" type="text" name="address[address2]" value="{{ form.address2 }}" autocomplete="address-line2">
+</label>
+<div class="contact__row">
+  <label class="field">
+    <span class="field__label">{{ 'customer.address.city' | t }}</span>
+    <input class="input" type="text" name="address[city]" value="{{ form.city }}" autocomplete="address-level2">
+  </label>
+  <label class="field">
+    <span class="field__label">{{ 'customer.address.zip' | t }}</span>
+    <input class="input" type="text" name="address[zip]" value="{{ form.zip }}" autocomplete="postal-code">
+  </label>
+</div>
+<div class="contact__row">
+  <label class="field">
+    <span class="field__label">{{ 'customer.address.country' | t }}</span>
+    <select class="select" id="AddressCountry-{{ id }}" name="address[country]" data-default="{{ form.country }}" autocomplete="country">
+      {{ all_country_option_tags }}
+    </select>
+  </label>
+  <label class="field" id="AddressProvinceWrap-{{ id }}">
+    <span class="field__label">{{ 'customer.address.province' | t }}</span>
+    <select class="select" id="AddressProvince-{{ id }}" name="address[province]" data-default="{{ form.province }}" autocomplete="address-level1"></select>
+  </label>
+</div>
+<label class="field">
+  <span class="field__label">{{ 'customer.address.phone' | t }}</span>
+  <input class="input" type="tel" name="address[phone]" value="{{ form.phone }}" autocomplete="tel">
+</label>
+<label class="facet__option">
+  {{ form.set_as_default_checkbox }}
+  <span>{{ 'customer.address.set_default' | t }}</span>
+</label>

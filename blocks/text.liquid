@@ -1,0 +1,90 @@
+{% doc %}
+  Rich text paragraph in the body sans.
+
+  @example
+  {% content_for 'block', type: 'text', id: 'text' %}
+{% enddoc %}
+
+<div
+  class="block-text rte {{ block.settings.size }} block-text--{{ block.settings.color }}"
+  style="--align: {{ block.settings.alignment }}; --max-width: {{ block.settings.max_width }};"
+  {{ block.shopify_attributes }}
+>
+  {{ block.settings.text }}
+</div>
+
+{% stylesheet %}
+  .block-text {
+    width: 100%;
+    max-width: var(--max-width);
+    text-align: var(--align);
+  }
+  .block-text[style*='--align: center'] {
+    margin-inline: auto;
+  }
+  .block-text[style*='--align: right'] {
+    margin-inline-start: auto;
+  }
+  .block-text--muted {
+    color: var(--color-muted);
+  }
+  .block-text--accent {
+    color: var(--color-accent-text);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Text",
+  "tag": null,
+  "settings": [
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Single-origin Robusta, shade-grown in the misty hills of Coorg. Harvested, roasted and shipped to you fresh.</p>"
+    },
+    {
+      "type": "select",
+      "id": "size",
+      "label": "Size",
+      "options": [
+        { "value": "t-body-lg", "label": "Large" },
+        { "value": "t-body", "label": "Regular" },
+        { "value": "t-caption", "label": "Small capitals" }
+      ],
+      "default": "t-body"
+    },
+    {
+      "type": "select",
+      "id": "color",
+      "label": "Color",
+      "options": [
+        { "value": "default", "label": "Text" },
+        { "value": "muted", "label": "Muted" },
+        { "value": "accent", "label": "Accent" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "text_alignment",
+      "id": "alignment",
+      "label": "Alignment",
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "max_width",
+      "label": "Maximum width",
+      "options": [
+        { "value": "480px", "label": "Narrow" },
+        { "value": "640px", "label": "Medium" },
+        { "value": "56rem", "label": "Wide" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "640px"
+    }
+  ],
+  "presets": [{ "name": "Text", "category": "Text" }]
+}
+{% endschema %}

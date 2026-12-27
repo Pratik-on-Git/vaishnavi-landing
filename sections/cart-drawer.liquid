@@ -1,0 +1,32 @@
+{% comment %}
+  Slide-out cart. Rendered statically from layout/theme.liquid (id: cart-drawer)
+  and re-rendered through the Section Rendering API after add/change.
+{% endcomment %}
+
+<cart-drawer>
+  <dialog id="CartDrawer" class="drawer color-{{ section.settings.color_scheme.id | default: 'scheme-1' }}" aria-labelledby="CartDrawerTitle">
+    <div class="drawer__inner">
+      <div class="drawer__header">
+        <h2 id="CartDrawerTitle" class="t-label eyebrow">{%- capture count -%}<span data-cart-count>{{ cart.item_count }}</span>{%- endcapture -%}{{ 'cart.lines_title_html' | t: count: count }}</h2>
+        <button type="button" class="icon-btn" data-dialog-close aria-label="{{ 'accessibility.close' | t }}">
+          {%- render 'icon', name: 'close' -%}
+        </button>
+      </div>
+      {% render 'cart-contents', section_id: section.id, variant: 'drawer' %}
+    </div>
+  </dialog>
+</cart-drawer>
+
+{% schema %}
+{
+  "name": "Cart drawer",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    }
+  ]
+}
+{% endschema %}

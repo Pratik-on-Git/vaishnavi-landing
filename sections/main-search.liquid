@@ -1,0 +1,151 @@
+{% paginate search.results by 24 %}
+  <section {% render 'section-style', section: section, class: 'main-search' %}>
+    <div class="container main-search__head">
+      <h1 class="t-label eyebrow">{{ 'header.search' | t }}</h1>
+      <form action="{{ routes.search_url }}" method="get" role="search" class="main-search__form">
+        <label class="visually-hidden" for="MainSearchInput">{{ 'search.placeholder' | t }}</label>
+        <input
+          id="MainSearchInput"
+          class="t-display-xl"
+          type="search"
+          name="q"
+          value="{{ search.terms | escape }}"
+          placeholder="{{ 'search.placeholder' | t }}"
+        >
+        <input type="hidden" name="options[prefix]" value="last">
+        <button type="submit" class="icon-btn" aria-label="{{ 'search.submit' | t }}">{%- render 'icon', name: 'search' -%}</button>
+      </form>
+      {%- if search.performed -%}
+        <p class="t-spec" role="status">
+          {%- if search.results_count == 0 -%}
+            {{ 'search.no_results_html' | t: terms: search.terms }}
+          {%- else -%}
+            {{ 'search.results_for_html' | t: terms: search.terms, count: search.results_count }}
+          {%- endif -%}
+        </p>
+      {%- endif -%}
+    </div>
+
+    {%- if search.performed and search.results_count > 0 -%}
+      {%- liquid
+        assign products = search.results | where: 'object_type', 'product'
+        assign pages_found = search.results | where: 'object_type', 'page'
+        assign articles_found = search.results | where: 'object_type', 'article'
+        assign texts = pages_found | concat: articles_found
+      -%}
+      {%- if products.size > 0 or search.filters.size > 0 -%}
+        {% render 'shop-layout',
+          results: search,
+          items: products,
+          paginate: paginate,
+          url: routes.search_url,
+          terms: search.terms,
+          show_filters: true,
+          show_sort: true
+        %}
+      {%- endif -%}
+      {%- if texts.size > 0 -%}
+        <ul class="main-search__texts rule-top" role="list">
+          {%- for item in texts -%}
+            <li>
+              <a href="{{ item.url }}" class="main-search__text container">
+                {%- assign type_key = 'search.types.' | append: item.object_type -%}
+                <span class="t-caption t-accent">{{ type_key | t }}</span>
+                <span class="t-heading">{{ item.title | escape }}</span>
+                <span>{{ item.content | strip_html | truncatewords: 30 }}</span>
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
+        {%- if products.size == 0 -%}
+          {% render 'pagination', paginate: paginate %}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endif -%}
+  </section>
+{% endpaginate %}
+
+{% stylesheet %}
+  .main-search__head {
+    display: grid;
+    gap: 16px;
+    padding-block: 48px 32px;
+  }
+  .main-search__form {
+    display: flex;
+    align-items: center;
+    border-block-end: 1px solid var(--color-line);
+  }
+  .main-search__form:focus-within {
+    border-color: var(--color-accent-text);
+  }
+  .main-search__form input[type='search'] {
+    flex: 1;
+    min-width: 0;
+    padding-block: 12px;
+    border: 0;
+    background: transparent;
+  }
+  .main-search__form input:focus {
+    outline: none;
+  }
+  .main-search__form input::placeholder {
+    color: color-mix(in srgb, var(--color-accent-text) 60%, var(--color-bg));
+    opacity: 1;
+  }
+  .main-search__texts li {
+    border-block-end: 1px solid var(--color-line);
+    transition: background-color 0.15s ease;
+  }
+  .main-search__texts li:hover {
+    background: var(--color-wash);
+  }
+  .main-search__text {
+    display: grid;
+    gap: 8px;
+    padding-block: 24px;
+  }
+  .main-search__text > :last-child {
+    max-width: 62ch;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Search results",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  }
+}
+{% endschema %}

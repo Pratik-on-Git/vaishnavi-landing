@@ -1,0 +1,39 @@
+<section {% render 'section-style', section: section, class: 'main-cart' %}>
+  {%- capture count -%}<span data-cart-count>{{ cart.item_count }}</span>{%- endcapture -%}
+  {%- assign eyebrow = 'cart.lines_title_html' | t: count: count -%}
+  {%- assign title = 'cart.title' | t -%}
+  {% render 'section-head', eyebrow: eyebrow, title: title, tag: 'h1', align: 'left' %}
+  <div class="main-cart__contents rule-top rule-bottom">
+    <div class="container">{% render 'cart-contents', section_id: section.id, variant: 'page' %}</div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .main-cart__contents .cart-contents {
+    padding-block: 32px 48px;
+  }
+  @media (min-width: 990px) {
+    .main-cart__contents .cart-contents:has(.cart-contents__footer) {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      align-items: start;
+      gap: 64px;
+    }
+    .main-cart__contents .cart-contents__footer {
+      position: sticky;
+      top: calc(var(--sticky-top, 72px) + 24px);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Cart",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 160, "step": 10, "unit": "px", "default": 30 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 160, "step": 10, "unit": "px", "default": 80 }
+  ],
+  "disabled_on": { "groups": ["header", "footer"] }
+}
+{% endschema %}

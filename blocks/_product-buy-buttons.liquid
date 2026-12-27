@@ -1,0 +1,187 @@
+{% doc %}
+  Quantity, subscription options (when the product has selling plans),
+  add-to-cart and optional accelerated checkout buttons.
+
+  @example
+  {% content_for 'block', type: '_product-buy-buttons', id: 'buy-buttons' %}
+{% enddoc %}
+
+{%- liquid
+  assign p = closest.product
+  assign current_variant = p.selected_or_first_available_variant
+  assign form_id = 'ProductForm-' | append: block.id
+  assign min_qty = current_variant.quantity_rule.min | default: 1
+-%}
+
+<product-form class="buy-buttons" {{ block.shopify_attributes }}>
+  {%- form 'product', p, id: form_id, novalidate: 'novalidate', class: 'buy-buttons__form' -%}
+    <input type="hidden" name="id" value="{{ current_variant.id }}">
+
+    {%- if p.selling_plan_groups.size > 0 -%}
+      <fieldset class="purchase-options">
+        <legend class="t-label">{{ 'products.purchase_options' | t }}</legend>
+        {%- unless p.requires_selling_plan -%}
+          <label class="purchase-option">
+            <input type="radio" name="selling_plan" value="" checked>
+            <span>{{ 'products.one_time_purchase' | t }}</span>
+          </label>
+        {%- endunless -%}
+        {%- for group in p.selling_plan_groups -%}
+          {%- for plan in group.selling_plans -%}
+            <label class="purchase-option">
+              <input
+                type="radio"
+                name="selling_plan"
+                value="{{ plan.id }}"
+                {% if p.requires_selling_plan and forloop.parentloop.first and forloop.first %}checked{% endif %}
+              >
+              <span>
+                {{ plan.name | escape }}
+                {%- for adjustment in plan.price_adjustments -%}
+                  {%- if adjustment.value_type == 'percentage' and adjustment.value > 0 -%}
+                    <span class="badge">{{ 'products.save_percent' | t: percent: adjustment.value }}</span>
+                  {%- endif -%}
+                {%- endfor -%}
+              </span>
+            </label>
+          {%- endfor -%}
+        {%- endfor -%}
+      </fieldset>
+    {%- endif -%}
+
+    <div class="buy-buttons__row">
+      {%- if block.settings.show_quantity -%}
+        <quantity-input class="qty">
+          <button type="button" data-step="-1" aria-label="{{ 'products.decrease_quantity' | t }}">
+            {%- render 'icon', name: 'minus', class: 'icon--small' -%}
+          </button>
+          <input
+            type="number"
+            name="quantity"
+            value="{{ min_qty }}"
+            min="{{ min_qty }}"
+            {% if current_variant.quantity_rule.max %}max="{{ current_variant.quantity_rule.max }}"{% endif %}
+            step="{{ current_variant.quantity_rule.increment | default: 1 }}"
+            aria-label="{{ 'products.quantity' | t }}"
+          >
+          <button type="button" data-step="1" aria-label="{{ 'products.increase_quantity' | t }}">
+            {%- render 'icon', name: 'plus', class: 'icon--small' -%}
+          </button>
+        </quantity-input>
+      {%- endif -%}
+
+      <button
+        type="submit"
+        name="add"
+        class="btn {% if block.settings.style == 'outline' %}btn--outline {% endif %}btn--arrow buy-buttons__add"
+        {% unless current_variant.available %}
+          disabled aria-disabled="true"
+        {% endunless %}
+      >
+        <span class="btn__label">
+          {%- if current_variant.available -%}
+            {{ 'products.add_to_cart' | t }}
+          {%- else -%}
+            {{ 'products.sold_out' | t }}
+          {%- endif -%}
+        </span>
+        <span class="spinner" aria-hidden="true"></span>
+      </button>
+    </div>
+
+    <p class="form-message form-message--error" role="alert" data-form-error hidden></p>
+
+    {%- if block.settings.show_dynamic_checkout -%}
+      <div class="buy-buttons__dynamic">{{ form | payment_button }}</div>
+    {%- endif -%}
+  {%- endform -%}
+</product-form>
+
+{% stylesheet %}
+  .buy-buttons {
+    display: block;
+    width: 100%;
+  }
+  .buy-buttons__form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .buy-buttons__row {
+    display: flex;
+    gap: 10px;
+  }
+  .buy-buttons__add {
+    flex: 1;
+  }
+  .buy-buttons__row .qty {
+    height: auto;
+    min-height: 48px;
+  }
+  .purchase-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .purchase-options legend {
+    margin-block-end: 10px;
+  }
+  .purchase-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    cursor: pointer;
+  }
+  .purchase-option:has(input:checked) {
+    border-color: var(--color-accent);
+  }
+  .purchase-option input {
+    accent-color: var(--color-accent);
+  }
+  .purchase-option .badge {
+    margin-inline-start: 8px;
+  }
+  .buy-buttons__dynamic .shopify-payment-button__button {
+    border-radius: var(--radius-button);
+    min-height: 52px;
+    overflow: hidden;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Buy buttons",
+  "tag": null,
+  "settings": [
+    {
+      "type": "select",
+      "id": "style",
+      "label": "Button style",
+      "options": [
+        { "value": "outline", "label": "Outlined" },
+        { "value": "filled", "label": "Filled" }
+      ],
+      "default": "outline"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quantity",
+      "label": "Show quantity selector",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dynamic_checkout",
+      "label": "Show accelerated checkout buttons",
+      "info": "Buttons such as Shop Pay or Google Pay. Their look is set by the payment provider.",
+      "default": false
+    }
+  ]
+}
+{% endschema %}

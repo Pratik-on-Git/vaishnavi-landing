@@ -1,0 +1,160 @@
+{
+  "type": "footer",
+  "name": "Footer",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "blocks": {
+        "footer-signup": {
+          "type": "email-signup",
+          "static": true,
+          "settings": {
+            "placeholder": "Email address",
+            "button_label": "Subscribe"
+          }
+        },
+        "logo": {
+          "type": "logo",
+          "settings": {
+            "height": 96
+          }
+        },
+        "about": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Grown, roasted and packed by us in Coorg, Karnataka. Estate-owned since 1928.</p>",
+            "size": "t-body",
+            "max_width": "none"
+          }
+        },
+        "shop": {
+          "type": "links",
+          "settings": {
+            "heading": "Shop"
+          },
+          "blocks": {
+            "l0": {
+              "type": "_link",
+              "settings": {
+                "label": "All",
+                "link": "shopify://collections/all"
+              }
+            },
+            "l1": {
+              "type": "_link",
+              "settings": {
+                "label": "Bestsellers",
+                "link": "shopify://collections/our-bestsellers"
+              }
+            },
+            "l2": {
+              "type": "_link",
+              "settings": {
+                "label": "Filter",
+                "link": "/collections/pure-coffee/filter"
+              }
+            },
+            "l3": {
+              "type": "_link",
+              "settings": {
+                "label": "Espresso",
+                "link": "/collections/pure-coffee/espresso"
+              }
+            },
+            "l4": {
+              "type": "_link",
+              "settings": {
+                "label": "Gift sets",
+                "link": "shopify://collections/gifting-options"
+              }
+            }
+          },
+          "block_order": [
+            "l0",
+            "l1",
+            "l2",
+            "l3",
+            "l4"
+          ]
+        },
+        "more": {
+          "type": "links",
+          "settings": {
+            "heading": "More"
+          },
+          "blocks": {
+            "l0": {
+              "type": "_link",
+              "settings": {
+                "label": "Our story",
+                "link": "shopify://pages/our-history"
+              }
+            },
+            "l1": {
+              "type": "_link",
+              "settings": {
+                "label": "Blog",
+                "link": "shopify://blogs/news"
+              }
+            },
+            "l2": {
+              "type": "_link",
+              "settings": {
+                "label": "Contact",
+                "link": "shopify://pages/contact-us"
+              }
+            },
+            "l3": {
+              "type": "_link",
+              "settings": {
+                "label": "Wholesale",
+                "link": "shopify://pages/b2b-coffee-buyers"
+              }
+            },
+            "l4": {
+              "type": "_link",
+              "settings": {
+                "label": "Exports",
+                "link": "shopify://pages/coffee-export"
+              }
+            }
+          },
+          "block_order": [
+            "l0",
+            "l1",
+            "l2",
+            "l3",
+            "l4"
+          ]
+        }
+      },
+      "block_order": [
+        "logo",
+        "about",
+        "shop",
+        "more"
+      ],
+      "settings": {
+        "ticker": "Shipping's on us for orders over ₹600",
+        "signup_heading": "Join the club",
+        "signup_text": "Receive special offers and first look at new roasts.",
+        "columns": 4,
+        "mini_menu": "footer",
+        "show_social": true,
+        "email": "care@vaishnaviestate.com",
+        "show_localization": true,
+        "show_payment_icons": false,
+        "statement": "Elegance in Every Roast. Coffee Grown Four Generations in Coorg.",
+        "color_scheme": "scheme-1"
+      }
+    },
+    "offer": {
+      "type": "offer-tab",
+      "settings": {}
+    }
+  },
+  "order": [
+    "footer",
+    "offer"
+  ]
+}

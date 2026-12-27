@@ -1,0 +1,67 @@
+{% doc %}
+  Social profile links from Theme settings › Social media.
+
+  @example
+  {% content_for 'block', type: 'social-links', id: 'social-links' %}
+{% enddoc %}
+
+{%- liquid
+  assign networks = 'instagram,facebook,youtube,x,linkedin,whatsapp' | split: ','
+-%}
+
+<div class="block-social" {{ block.shopify_attributes }}>
+  {%- if block.settings.heading != blank -%}
+    <p class="t-label block-social__heading">{{ block.settings.heading }}</p>
+  {%- endif -%}
+  <ul role="list" class="block-social__list">
+    {%- for network in networks -%}
+      {%- assign key = 'social_' | append: network -%}
+      {%- assign url = settings[key] -%}
+      {%- assign label_key = 'social.' | append: network -%}
+      {%- if url != blank -%}
+        <li>
+          <a class="icon-btn" href="{{ url }}" target="_blank" rel="noopener" aria-label="{{ label_key | t }}">
+            {%- render 'icon', name: network -%}
+          </a>
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+  </ul>
+  {%- if request.design_mode -%}
+    {%- assign has_any = false -%}
+    {%- for network in networks -%}
+      {%- assign key = 'social_' | append: network -%}
+      {%- if settings[key] != blank -%}{%- assign has_any = true -%}{%- endif -%}
+    {%- endfor -%}
+    {%- unless has_any -%}
+      <p class="t-caption t-muted">Add your profiles in Theme settings › Social media.</p>
+    {%- endunless -%}
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .block-social__heading {
+    margin-block-end: 8px;
+  }
+  .block-social__list {
+    display: flex;
+    flex-wrap: wrap;
+    margin-inline-start: -10px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Social links",
+  "tag": null,
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Label",
+      "default": "Follow the estate"
+    }
+  ],
+  "presets": [{ "name": "Social links", "category": "Links" }]
+}
+{% endschema %}

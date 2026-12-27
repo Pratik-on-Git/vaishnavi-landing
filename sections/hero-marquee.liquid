@@ -1,0 +1,390 @@
+{% comment %}
+  Opening film: a rounded frame that plays a list of clips one after another,
+  each fading into the next, with giant phrases scrolling across the lower
+  third. Clips and phrases are blocks.
+{% endcomment %}
+
+{%- liquid
+  assign clips = section.blocks | where: 'type', 'clip'
+  assign phrase_blocks = section.blocks | where: 'type', 'phrase'
+  assign phrases = phrase_blocks | map: 'settings' | map: 'text'
+-%}
+
+<section {% render 'section-style', section: section, class: 'film' %}>
+  <h1 class="visually-hidden">{{ section.settings.title | default: shop.name | escape }}</h1>
+
+  <film-playlist class="film__frame on-media film__frame--{{ section.settings.height }}">
+    {%- for block in clips -%}
+      {%- liquid
+        capture src
+          render 'clip-src', video: block.settings.video, video_url: block.settings.video_url, clip: block.settings.clip
+        endcapture
+        assign src = src | strip
+        assign poster = ''
+        if block.settings.image
+          assign poster = block.settings.image | image_url: width: 1800
+        elsif block.settings.video
+          assign poster = block.settings.video.preview_image | image_url: width: 1800
+        elsif block.settings.video_url == blank and block.settings.clip != blank
+          assign poster = block.settings.clip | append: '.jpg' | asset_url
+        endif
+      -%}
+      <div class="film__clip{% if forloop.first %} is-active{% endif %}" data-clip {{ block.shopify_attributes }}>
+        {%- if poster != blank -%}
+          {%- if forloop.first -%}
+            <img src="{{ poster }}" alt="" width="1280" height="720" fetchpriority="high">
+          {%- else -%}
+            <img src="{{ poster }}" alt="" width="1280" height="720" loading="lazy">
+          {%- endif -%}
+        {%- endif -%}
+        {%- if src != blank -%}
+          <video data-src="{{ src }}" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+        {%- endif -%}
+      </div>
+    {%- endfor -%}
+
+    <div class="film__shade" aria-hidden="true"></div>
+
+    {%- if phrases.size > 0 -%}
+      <div class="film__phrases">
+        {% render 'marquee', items: phrases, size: 'hero', duration: section.settings.speed, repeat: 2 %}
+      </div>
+    {%- endif -%}
+
+    {%- if clips.size > 0 -%}
+      <button
+        type="button"
+        class="video-toggle video-toggle--bottom"
+        data-film-toggle
+        data-label-play="{{ 'accessibility.play_video' | t }}"
+        data-label-pause="{{ 'accessibility.pause_video' | t }}"
+        aria-label="{{ 'accessibility.pause_video' | t }}"
+      >
+        {%- render 'icon', name: 'pause', class: 'icon--small' -%}
+        {%- render 'icon', name: 'play', class: 'icon--small' -%}
+      </button>
+    {%- endif -%}
+  </film-playlist>
+</section>
+
+{% stylesheet %}
+  .film {
+    padding-inline: var(--page-margin);
+  }
+  .film__frame {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-image);
+    background: #341706;
+  }
+  @media (min-width: 640px) {
+    .film__frame {
+      aspect-ratio: 16 / 10;
+    }
+  }
+  @media (min-width: 990px) {
+    .film__frame {
+      aspect-ratio: 16 / 8;
+    }
+  }
+  /* Fills the first screen below the header instead of keeping its shape */
+  .film__frame--screen {
+    aspect-ratio: auto;
+    height: calc(100svh - var(--sticky-top, 114px) - 24px);
+    min-height: 420px;
+  }
+  .film__clip {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1s ease-in-out;
+  }
+  .film__clip.is-active {
+    opacity: 1;
+  }
+  .film__clip > * {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .film__shade {
+    position: absolute;
+    inset: 50% 0 0;
+    background: linear-gradient(to top, rgb(52 23 6 / 0.7), transparent);
+  }
+  .film__phrases {
+    position: absolute;
+    inset: auto 0 0;
+    color: var(--color-heading);
+  }
+  /* On phones the pause button moves up, clear of the phrases. */
+  @media (max-width: 639px) {
+    .film__frame .video-toggle {
+      inset: 6px 6px auto auto;
+    }
+  }
+  @media (min-width: 640px) {
+    .film__phrases {
+      bottom: 8px;
+    }
+  }
+  @media (min-width: 750px) {
+    .film__phrases {
+      bottom: 16px;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('film-playlist')) {
+    customElements.define(
+      'film-playlist',
+      class extends HTMLElement {
+        connectedCallback() {
+          this.clips = [...this.querySelectorAll('[data-clip]')];
+          this.videos = this.clips.map((clip) => clip.querySelector('video'));
+          this.toggle = this.querySelector('[data-film-toggle]');
+          this.marquee = this.querySelector('.marquee');
+          this.index = 0;
+          this.stopped =
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData === true;
+          if (!this.videos.some(Boolean)) {
+            this.toggle?.remove();
+            return;
+          }
+          this.videos.forEach((video, i) => video?.addEventListener('ended', () => i === this.index && this.advance()));
+          this.toggle?.addEventListener('click', () => {
+            this.stopped = !this.stopped;
+            this.stopped ? this.pause() : this.play();
+          });
+          this.observer = new IntersectionObserver(([entry]) => {
+            this.inView = entry.isIntersecting;
+            this.inView && !this.stopped ? this.play() : this.videos[this.index]?.pause();
+          });
+          this.observer.observe(this);
+          this.sync();
+          this.addEventListener('shopify:block:select', (event) => {
+            const index = this.clips.indexOf(event.target);
+            if (index >= 0) this.show(index);
+          });
+        }
+        disconnectedCallback() {
+          this.observer?.disconnect();
+        }
+        load(index) {
+          const video = this.videos[index];
+          if (video && !video.src) {
+            video.src = video.dataset.src;
+            video.preload = 'auto';
+          }
+          return video;
+        }
+        play() {
+          const video = this.load(this.index);
+          if (video) {
+            video.muted = true;
+            video.loop = this.clips.length === 1;
+            video.play().then(
+              () => this.load((this.index + 1) % this.clips.length),
+              () => {}
+            );
+          }
+          this.sync();
+        }
+        pause() {
+          this.videos[this.index]?.pause();
+          this.sync();
+        }
+        show(index) {
+          const previous = this.videos[this.index];
+          this.index = index;
+          const video = this.load(index);
+          if (video) video.currentTime = 0;
+          this.clips.forEach((clip, i) => clip.classList.toggle('is-active', i === index));
+          if (!this.stopped) this.play();
+          if (previous && previous !== video) setTimeout(() => previous.pause(), 1000);
+        }
+        advance() {
+          this.show((this.index + 1) % this.clips.length);
+        }
+        /* One button stops everything that moves: the film and the phrases. */
+        sync() {
+          this.marquee?.classList.toggle('is-paused', this.stopped);
+          if (!this.toggle) return;
+          this.toggle.classList.toggle('is-paused', this.stopped);
+          this.toggle.setAttribute('aria-label', this.stopped ? this.toggle.dataset.labelPlay : this.toggle.dataset.labelPause);
+        }
+      }
+    );
+  }
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Film hero",
+  "max_blocks": 14,
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Page title for search engines",
+      "info": "Not visible on the page.",
+      "default": "Vaishnavi Estate - Strong Coffee · Bold · Pure"
+    },
+    {
+      "type": "select",
+      "id": "height",
+      "label": "Height",
+      "options": [
+        {
+          "value": "wide",
+          "label": "Wide film"
+        },
+        {
+          "value": "screen",
+          "label": "Fill the first screen"
+        }
+      ],
+      "default": "wide"
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "label": "Seconds per phrase loop",
+      "min": 20,
+      "max": 120,
+      "step": 5,
+      "unit": "s",
+      "default": 50
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "clip",
+      "name": "Clip",
+      "limit": 8,
+      "settings": [
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Video"
+        },
+        {
+          "type": "text",
+          "id": "video_url",
+          "label": "Or a link to an .mp4 file",
+          "info": "Copy it from Content › Files. Add #t=2,8 to play only those seconds."
+        },
+        {
+          "type": "select",
+          "id": "clip",
+          "label": "Or a clip from the theme",
+          "options": [
+            {
+              "value": "",
+              "label": "None"
+            },
+            {
+              "value": "hero-pour",
+              "label": "Espresso pouring"
+            },
+            {
+              "value": "hero-beans",
+              "label": "Falling beans"
+            },
+            {
+              "value": "hero-cherries",
+              "label": "Coffee cherries"
+            },
+            {
+              "value": "hero-roast",
+              "label": "Roasted beans"
+            }
+          ],
+          "default": "hero-pour"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Still shown before the clip"
+        }
+      ]
+    },
+    {
+      "type": "phrase",
+      "name": "Phrase",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "Legacy in Every Sip."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Film hero",
+      "category": "Banners",
+      "blocks": [
+        {
+          "type": "clip"
+        },
+        {
+          "type": "clip",
+          "settings": {
+            "clip": "hero-beans"
+          }
+        },
+        {
+          "type": "phrase"
+        },
+        {
+          "type": "phrase",
+          "settings": {
+            "text": "Elegance in Every Roast."
+          }
+        }
+      ]
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  }
+}
+{% endschema %}

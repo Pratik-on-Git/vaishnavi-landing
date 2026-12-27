@@ -1,0 +1,175 @@
+<article {% render 'section-style', section: section, class: 'main-article' %}>
+  <div class="container main-article__inner">
+    <header class="main-article__header">
+      <p class="t-label eyebrow"><a href="{{ blog.url }}">{{ blog.title | escape }}</a></p>
+      <h1 class="t-display-xl">{{ article.title | escape }}</h1>
+      <p class="t-spec">
+        {{- article.published_at | time_tag: '%-d %B %Y' -}}
+        {%- if section.settings.show_author %} · {{ 'blog.by_author' | t: author: article.author }}{% endif -%}
+      </p>
+    </header>
+
+    {%- if article.image -%}
+      {% render 'image', image: article.image, ratio: '16 / 9', sizes: '(min-width: 800px) 768px, 100vw', eager: true %}
+    {%- endif -%}
+
+    <div class="rte t-body main-article__content">
+      {{ article.content }}
+    </div>
+
+    {%- if article.tags.size > 0 -%}
+      <div class="main-article__tags">
+        {%- for tag in article.tags -%}
+          <a class="badge badge--outline" href="{{ blog.url }}/tagged/{{ tag | handleize }}">{{ tag | escape }}</a>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    <p><a class="link-arrow" href="{{ blog.url }}">{{ 'blog.all_posts' | t }}</a></p>
+    {%- if blog.comments_enabled? -%}
+      <div class="main-article__comments">
+        {%- if article.comments_count > 0 -%}
+          <h2 class="t-label">{{ 'blog.comments' | t: count: article.comments_count }}</h2>
+          {% paginate article.comments by 20 %}
+            <ul role="list" class="main-article__comment-list">
+              {%- for comment in article.comments -%}
+                <li class="main-article__comment">
+                  <div class="rte t-body">{{ comment.content }}</div>
+                  <p class="t-caption t-muted">{{ comment.author | escape }} · {{ comment.created_at | time_tag: '%-d %B %Y' }}</p>
+                </li>
+              {%- endfor -%}
+            </ul>
+            {% render 'pagination', paginate: paginate %}
+          {% endpaginate %}
+        {%- endif -%}
+
+        {%- form 'new_comment', article, class: 'main-article__form' -%}
+          <h2 class="t-display">{{ 'blog.leave_comment' | t }}</h2>
+          {%- if form.posted_successfully? -%}
+            <p class="t-accent" role="status">
+              {%- if blog.moderated? -%}{{ 'blog.comment_moderated' | t }}{%- else -%}{{ 'blog.comment_posted' | t }}{%- endif -%}
+            </p>
+          {%- endif -%}
+          {%- if form.errors -%}
+            <div class="form-message form-message--error" role="alert">{{ form.errors | default_errors }}</div>
+          {%- endif -%}
+          <div class="contact__row">
+            <label class="field">
+              <span class="field__label">{{ 'contact.name' | t }}</span>
+              <input class="input" type="text" name="comment[author]" required value="{{ form.author }}" autocomplete="name">
+            </label>
+            <label class="field">
+              <span class="field__label">{{ 'contact.email' | t }}</span>
+              <input class="input" type="email" name="comment[email]" required value="{{ form.email }}" autocomplete="email">
+            </label>
+          </div>
+          <label class="field">
+            <span class="field__label">{{ 'blog.comment' | t }}</span>
+            <textarea class="textarea" name="comment[body]" required>{{ form.body }}</textarea>
+          </label>
+          <button type="submit" class="btn">{{ 'blog.post_comment' | t }}</button>
+        {%- endform -%}
+      </div>
+    {%- endif -%}
+  </div>
+</article>
+
+{% stylesheet %}
+  .main-article__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    max-width: calc(48rem + 2 * var(--page-margin));
+    padding-block: 48px 64px;
+  }
+  .main-article__header {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .main-article__content {
+    padding-block-start: 32px;
+    border-block-start: 1px solid var(--color-line);
+  }
+  .main-article__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .main-article__comments,
+  .main-article__form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .main-article__comment-list {
+    display: grid;
+  }
+  .main-article__comment {
+    display: grid;
+    gap: 8px;
+    padding-block: 20px;
+    border-block-end: 1px solid var(--color-line);
+  }
+  .main-article__form {
+    margin-block-start: 20px;
+  }
+  .main-article__form .contact__row {
+    display: grid;
+    gap: 16px;
+  }
+  .main-article__form .btn {
+    align-self: flex-start;
+  }
+  @media (min-width: 750px) {
+    .main-article__form .contact__row {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Blog post",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_author",
+      "label": "Show author",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 10,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 10,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  }
+}
+{% endschema %}

@@ -1,0 +1,425 @@
+{
+  "sections": {
+    "masthead": {
+      "type": "cell-grid",
+      "blocks": {
+        "b1": {
+          "type": "cell",
+          "settings": {
+            "image": "shopify://shop_images/genericwithblackcoffee.jpg",
+            "title": "",
+            "text": ""
+          }
+        },
+        "b2": {
+          "type": "cell",
+          "settings": {
+            "image": "shopify://shop_images/vc_mobile-homebanner_two.jpg",
+            "title": "",
+            "text": ""
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2"
+      ],
+      "settings": {
+        "breadcrumb": true,
+        "eyebrow": "Heritage",
+        "heading": "Four generations. One hillside.",
+        "text": "<p>From a bullock cart in 1909 to your kitchen today - the same family, the same land, refined over a hundred years.</p>",
+        "columns": 2
+      }
+    },
+    "timeline": {
+      "type": "timeline",
+      "blocks": {
+        "b1": {
+          "type": "entry",
+          "settings": {
+            "year": "1909",
+            "title": "Spice trader beginnings",
+            "text": "<p>P. Kunhikannan begins trading spices across Coorg, hauling pepper and cardamom on bullock carts through the Western Ghats to Kerala's markets.</p>"
+          }
+        },
+        "b2": {
+          "type": "entry",
+          "settings": {
+            "year": "1928",
+            "title": "Purchased a 200-acre estate",
+            "text": "<p>After two decades of trading, Kunhikannan buys a 200-acre estate in Perumbubetta, Pollibetta - the land that still grows our coffee today.</p>"
+          }
+        },
+        "b3": {
+          "type": "entry",
+          "settings": {
+            "year": "1956",
+            "title": "Built Coorg's first cinema",
+            "text": "<p>Shanta Picture Palace opens in Virajpet - the first permanent movie theatre in the district. Coffee, community, cinema.</p>"
+          }
+        },
+        "b4": {
+          "type": "entry",
+          "settings": {
+            "year": "1985",
+            "title": "Vaishnavi Estate is formed",
+            "text": "<p>C.P. Prakash, the youngest of six sons, formally establishes Vaishnavi Estate as we know it today - a working plantation rooted in family.</p>"
+          }
+        },
+        "b5": {
+          "type": "entry",
+          "settings": {
+            "year": "2020",
+            "title": "Direct to your cup",
+            "text": "<p>Through the pandemic, the next generation begins shipping our coffee straight from the estate to homes across India. No middlemen, just us.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5"
+      ],
+      "settings": {
+        "eyebrow": "",
+        "heading": ""
+      }
+    },
+    "robusta": {
+      "type": "cell-grid",
+      "blocks": {
+        "b1": {
+          "type": "cell",
+          "settings": {
+            "figure": "2.7x",
+            "title": "More caffeine than Arabica",
+            "note": "Higher natural caffeine for a real lift",
+            "text": ""
+          }
+        },
+        "b2": {
+          "type": "cell",
+          "settings": {
+            "figure": "66%",
+            "title": "Of India's coffee is Robusta",
+            "note": "And we still call Arabica premium",
+            "text": ""
+          }
+        },
+        "b3": {
+          "type": "cell",
+          "settings": {
+            "figure": "70%",
+            "title": "Less pesticide needed",
+            "note": "Naturally hardy. Naturally sustainable",
+            "text": ""
+          }
+        },
+        "b4": {
+          "type": "cell",
+          "settings": {
+            "figure": "0L",
+            "title": "Water used in processing",
+            "note": "Natural dry process - every bean",
+            "text": ""
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4"
+      ],
+      "settings": {
+        "eyebrow": "Why Robusta",
+        "heading": "Why should Robusta play second fiddle?",
+        "text": "<p>Two-thirds of India's coffee is Robusta - and yet the world keeps calling it the lesser bean. We've spent four generations proving otherwise.</p>",
+        "columns": 4
+      }
+    },
+    "compare": {
+      "type": "comparison-table",
+      "blocks": {
+        "b1": {
+          "type": "row",
+          "settings": {
+            "trait": "Caffeine",
+            "first": "1.2%",
+            "second": "2.7%"
+          }
+        },
+        "b2": {
+          "type": "row",
+          "settings": {
+            "trait": "Body and crema",
+            "first": "Light",
+            "second": "Bold, thick crema"
+          }
+        },
+        "b3": {
+          "type": "row",
+          "settings": {
+            "trait": "With milk",
+            "first": "Disappears",
+            "second": "Stands up"
+          }
+        },
+        "b4": {
+          "type": "row",
+          "settings": {
+            "trait": "Pesticide use",
+            "first": "Higher",
+            "second": "Naturally resistant"
+          }
+        },
+        "b5": {
+          "type": "row",
+          "settings": {
+            "trait": "Indian-grown",
+            "first": "1/3 of crop",
+            "second": "2/3 of crop"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5"
+      ],
+      "settings": {
+        "trait": "Trait",
+        "first": "Arabica",
+        "second": "Robusta"
+      }
+    },
+    "farm": {
+      "type": "cell-grid",
+      "blocks": {
+        "b1": {
+          "type": "cell",
+          "settings": {
+            "title": "Shade Grown",
+            "text": "<p>Our coffee grows under silver oak and native canopy - slower ripening, deeper flavour, healthier soil.</p>"
+          }
+        },
+        "b2": {
+          "type": "cell",
+          "settings": {
+            "title": "Hand Harvested",
+            "text": "<p>Cherries are picked one by one, only at peak ripeness, by the same families who've worked this land for generations.</p>"
+          }
+        },
+        "b3": {
+          "type": "cell",
+          "settings": {
+            "title": "Natural, Water-Free",
+            "text": "<p>We dry our cherries under the Coorg sun - zero water in processing, even during the rains.</p>"
+          }
+        },
+        "b4": {
+          "type": "cell",
+          "settings": {
+            "title": "German Roasted",
+            "text": "<p>Roasted on world-leading Probat machines, profile by profile, batch by batch - never compromised.</p>"
+          }
+        },
+        "b5": {
+          "type": "cell",
+          "settings": {
+            "title": "Ground After You Order",
+            "text": "<p>Whole beans rest until your order arrives - only then do we grind, pack and ship. Fresh, every time.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5"
+      ],
+      "settings": {
+        "eyebrow": "Farm to Cup",
+        "heading": "Five steps. No shortcuts.",
+        "columns": 5,
+        "numbered": true
+      }
+    },
+    "land": {
+      "type": "cell-grid",
+      "blocks": {
+        "b1": {
+          "type": "cell",
+          "settings": {
+            "title": "Less pesticide",
+            "text": "<p>Robusta is naturally hardy - we use a fraction of what other varieties demand.</p>"
+          }
+        },
+        "b2": {
+          "type": "cell",
+          "settings": {
+            "title": "Water conservation",
+            "text": "<p>Natural dry processing means zero water used to pulp our beans.</p>"
+          }
+        },
+        "b3": {
+          "type": "cell",
+          "settings": {
+            "title": "Biodiversity",
+            "text": "<p>Shade-grown under native canopy. Home to birds, civets and giant squirrels.</p>"
+          }
+        },
+        "b4": {
+          "type": "cell",
+          "settings": {
+            "title": "Local employment",
+            "text": "<p>Hired, trained and supported from villages around the estate - for generations.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4"
+      ],
+      "settings": {
+        "eyebrow": "Sustainability",
+        "heading": "We farm like the land has to last another hundred years.",
+        "text": "<p>Because it does. Our great-grandfather planted on this hillside in 1928 - and our grandchildren will pick from the same trees.</p>",
+        "columns": 4,
+        "color_scheme": "scheme-3"
+      }
+    },
+    "family": {
+      "type": "cell-grid",
+      "blocks": {
+        "b1": {
+          "type": "cell",
+          "settings": {
+            "figure": "1st",
+            "label": "1st Generation · Founder",
+            "title": "P. Kunhikannan",
+            "note": "",
+            "text": "<p>Spice trader turned planter. Bought his first coffee estate in 1928.</p>"
+          }
+        },
+        "b2": {
+          "type": "cell",
+          "settings": {
+            "figure": "2nd",
+            "label": "2nd Generation",
+            "title": "C.P. Prakash",
+            "note": "BA, LLB",
+            "text": "<p>Lawyer, builder, and the one who gave Vaishnavi Estate its name - in 1985.</p>"
+          }
+        },
+        "b3": {
+          "type": "cell",
+          "settings": {
+            "figure": "3rd",
+            "label": "3rd Generation",
+            "title": "Mridhul Prakash",
+            "note": "BE (Computer Science), MBA (US)",
+            "text": "<p>Brought the family coffee direct to your cup. Runs the estate and homestay with a dedicated team.</p>"
+          }
+        },
+        "b4": {
+          "type": "cell",
+          "settings": {
+            "figure": "4th",
+            "label": "4th Generation",
+            "title": "Neel M Prakash",
+            "note": "BS (Business) - Miami U (Oxford)",
+            "text": "<p>Growing up with the plantation. Already in the cherry rows. Helping build the future one cup at a time.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4"
+      ],
+      "settings": {
+        "eyebrow": "The Family",
+        "heading": "Coffee runs in the blood.",
+        "footnote": "Blood type: Robusta+",
+        "columns": 4
+      }
+    },
+    "note": {
+      "type": "cell-grid",
+      "settings": {
+        "eyebrow": "A note from the family",
+        "heading": "We've literally lived and breathed coffee.",
+        "text": "<p>We've drunk our own beans for as long as we can remember. And we wanted to share what we love, directly with you - no middlemen, no shortcuts.</p><p>Hope you enjoy our coffee. If you do, please tell a friend and come back for more. If for any reason you don't - we'll make it right.</p><p><em>Mridhul Prakash</em></p><p>Designated Partner · Vaishnavi Coffees LLP</p>"
+      }
+    },
+    "shop": {
+      "type": "split",
+      "blocks": {
+        "e": {
+          "type": "heading",
+          "settings": {
+            "heading": "Single Origin · Robusta",
+            "size": "t-label",
+            "tag": "p"
+          }
+        },
+        "h": {
+          "type": "heading",
+          "settings": {
+            "heading": "Taste coffee with real roots.",
+            "size": "t-display-xl",
+            "tag": "h2"
+          }
+        },
+        "t": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Roasted to your preference, ground after you order, packed the same day. Shipped fresh from the estate to your door anywhere in India.</p>"
+          }
+        },
+        "b": {
+          "type": "button",
+          "settings": {
+            "label": "Shop the estate",
+            "link": "shopify://collections/all",
+            "style": "outline_arrow"
+          }
+        }
+      },
+      "block_order": [
+        "e",
+        "h",
+        "t",
+        "b"
+      ],
+      "settings": {
+        "image": "shopify://shop_images/E.jpg",
+        "image_ratio": "4 / 5",
+        "image_position": "left",
+        "vertical_align": "center"
+      }
+    }
+  },
+  "order": [
+    "masthead",
+    "timeline",
+    "robusta",
+    "compare",
+    "farm",
+    "land",
+    "family",
+    "note",
+    "shop"
+  ]
+}
+

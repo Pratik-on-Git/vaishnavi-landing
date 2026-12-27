@@ -1,0 +1,140 @@
+{%- if section.settings.label != blank -%}
+  {%- assign scheme = section.settings.color_scheme.id | default: 'scheme-3' -%}
+  <offer-tab class="offer color-{{ scheme }}" data-key="{{ section.settings.code | append: section.settings.label | md5 }}">
+    <div class="offer__tab" data-offer-tab>
+      <button
+        type="button"
+        class="offer__open"
+        data-dialog-open="OfferDialog"
+        aria-controls="OfferDialog"
+        aria-expanded="false"
+        aria-label="{{ 'offer.open' | t: label: section.settings.label }}"
+      >
+        {{- section.settings.label | escape -}}
+      </button>
+      <button type="button" class="offer__dismiss" data-offer-dismiss aria-label="{{ 'offer.dismiss' | t }}">
+        {%- render 'icon', name: 'close', class: 'icon--small' -%}
+      </button>
+    </div>
+    <dialog id="OfferDialog" class="offer__dialog modal color-{{ scheme }}" aria-label="{{ section.settings.heading | escape }}">
+      <button type="button" class="icon-btn offer__close" data-dialog-close aria-label="{{ 'accessibility.close' | t }}">
+        {%- render 'icon', name: 'close' -%}
+      </button>
+      <p class="t-display">{{ section.settings.heading | escape }}</p>
+      <div class="t-body">{{ section.settings.text }}</div>
+      {%- if section.settings.code != blank -%}
+        <button type="button" class="btn btn--block" data-offer-copy data-code="{{ section.settings.code | escape }}" data-copied="{{ 'offer.copied' | t }}">
+          <strong>{{ section.settings.code | escape }}</strong>
+          <span data-offer-copy-label aria-live="polite">{{ 'offer.copy' | t }}</span>
+        </button>
+      {%- endif -%}
+    </dialog>
+  </offer-tab>
+{%- endif -%}
+
+{% stylesheet %}
+  .offer__tab {
+    position: fixed;
+    top: 50%;
+    right: 0;
+    z-index: 25;
+    transform: translateY(-50%);
+  }
+  .offer__open {
+    padding: 18px 13px;
+    border: 1px solid var(--color-line);
+    border-inline-end: 0;
+    border-radius: var(--radius-card) 0 0 var(--radius-card);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: var(--text-ui);
+    text-transform: uppercase;
+    writing-mode: vertical-rl;
+    transition: padding 0.3s var(--ease-out);
+  }
+  .offer__open:hover {
+    padding-inline-end: 20px;
+  }
+  .offer__dismiss {
+    position: absolute;
+    right: 6px;
+    bottom: -40px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--color-line);
+    border-radius: 50%;
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  .offer__dialog {
+    width: min(440px, 100vw - 40px);
+    margin: auto;
+    padding: 40px 32px 32px;
+    border: 0;
+    border-radius: var(--radius-card);
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  .offer__dialog > * + * {
+    margin-block-start: 18px;
+  }
+  .offer__close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+  }
+  .offer__dialog > .offer__close + * {
+    margin-block-start: 0;
+  }
+  @media (max-width: 749px) {
+    /* Never cover the buy and checkout buttons. */
+    .template-product .offer__tab,
+    .template-cart .offer__tab,
+    body:has(.contact__form) .offer__tab {
+      display: none;
+    }
+    .offer__tab {
+      top: auto;
+      right: auto;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      left: 12px;
+      transform: none;
+    }
+    body:not(.template-product, .template-cart, :has(.contact__form)) .offer__tab {
+      display: flex;
+    }
+    .offer__open {
+      min-height: 44px;
+      padding: 8px 14px;
+      border: 1px solid var(--color-line);
+      border-radius: var(--radius-card) 0 0 var(--radius-card);
+      font-size: 0.75rem;
+      writing-mode: horizontal-tb;
+    }
+    .offer__dismiss {
+      position: static;
+      width: 44px;
+      height: 44px;
+      margin-inline-start: -1px;
+      border-radius: 0 var(--radius-card) var(--radius-card) 0;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Offer tab",
+  "settings": [
+    { "type": "text", "id": "label", "label": "Tab label", "info": "Leave empty to hide the tab.", "default": "25% off" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "25% off your order" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Use this code at checkout on orders above ₹999.</p>" },
+    { "type": "text", "id": "code", "label": "Discount code", "info": "Create it first in Discounts.", "default": "GETME25" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-3" }
+  ],
+  "presets": [{ "name": "Offer tab" }],
+  "enabled_on": { "groups": ["footer"] }
+}
+{% endschema %}

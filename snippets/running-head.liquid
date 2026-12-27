@@ -1,0 +1,20 @@
+{% doc %}
+  Magazine-style running head: a small uppercase label over a hairline
+  rule, with an optional right-aligned arrow link.
+
+  @param {string} [label] - The label text
+  @param {string} [link_label] - Text for the arrow link
+  @param {string} [link_url] - Destination for the arrow link
+  @param {string} [tag] - Element for the label. Defaults to 'p'.
+
+  @example
+  {% render 'running-head', label: 'Our coffee', link_label: 'Shop all', link_url: routes.all_products_collection_url %}
+{% enddoc %}
+
+{%- assign tag = tag | default: 'p' -%}
+<div class="running-head">
+  <{{ tag }} class="running-head__label t-label">{{ label }}</{{ tag }}>
+  {%- if link_label != blank and link_url != blank -%}
+    <a class="link-arrow" href="{{ link_url }}">{{ link_label }}</a>
+  {%- endif -%}
+</div>

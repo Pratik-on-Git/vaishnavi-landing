@@ -1,0 +1,69 @@
+{% doc %}
+  Journal article tile.
+
+  @param {article} article - The article
+  @param {boolean} [show_excerpt] - Show the excerpt
+  @param {boolean} [eager] - Load the photo first
+
+  @example
+  {% render 'article-card', article: article %}
+{% enddoc %}
+
+<article class="article-card">
+  <a href="{{ article.url }}" class="article-card__link">
+    {% render 'image',
+      image: article.image,
+      ratio: '4 / 3',
+      sizes: '(min-width: 990px) 33vw, (min-width: 640px) 50vw, 100vw',
+      placeholder: 'lifestyle-2',
+      eager: eager
+    %}
+    <p class="t-label">{{ article.published_at | time_tag: '%-d %B %Y' }}</p>
+    <h3 class="t-heading">{{ article.title | escape }}</h3>
+    {%- if show_excerpt -%}
+      <p class="article-card__excerpt">{{ article.excerpt_or_content | strip_html | truncatewords: 40 }}</p>
+    {%- endif -%}
+    <span class="link-arrow">{{ 'blog.read_more' | t }}</span>
+  </a>
+</article>
+
+{% stylesheet %}
+  .article-card {
+    height: 100%;
+    padding: 12px;
+  }
+  .article-card__link {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    height: 100%;
+  }
+  .article-card__link > .media {
+    width: 100%;
+  }
+  .article-card__link > .t-label {
+    margin-block-start: 16px;
+  }
+  .article-card__link > .t-heading {
+    margin-block-start: 8px;
+  }
+  .article-card__excerpt {
+    display: -webkit-box;
+    margin-block-start: 12px;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+  .article-card__link > .link-arrow {
+    margin-block-start: 16px;
+  }
+  .article-card .media img {
+    transition: transform 0.5s var(--ease-out);
+  }
+  .article-card__link:hover .media img {
+    transform: scale(1.03);
+  }
+  .article-card__link:focus-visible {
+    outline-offset: 4px;
+  }
+{% endstylesheet %}

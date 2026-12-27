@@ -1,0 +1,85 @@
+{
+  "type": "header",
+  "name": "Header",
+  "sections": {
+    "announcement": {
+      "type": "announcement-bar",
+      "settings": {
+        "text": "Freshly ground on order · Free shipping across India on orders above ₹600",
+        "scroll": false,
+        "speed": 60,
+        "sticky": true,
+        "dismissible": false,
+        "color_scheme": "scheme-3"
+      }
+    },
+    "header": {
+      "type": "header",
+      "blocks": {
+        "s_espresso": {
+          "type": "shortcut",
+          "settings": {
+            "label": "Espresso",
+            "link": "/collections/pure-coffee/espresso"
+          }
+        },
+        "s_filter": {
+          "type": "shortcut",
+          "settings": {
+            "label": "Filter",
+            "link": "/collections/pure-coffee/filter"
+          }
+        },
+        "s_french_press": {
+          "type": "shortcut",
+          "settings": {
+            "label": "French press",
+            "link": "/collections/pure-coffee/french-press"
+          }
+        },
+        "s_whole_beans": {
+          "type": "shortcut",
+          "settings": {
+            "label": "Whole beans",
+            "link": "/collections/pure-coffee/whole-beans"
+          }
+        },
+        "s_mokapot": {
+          "type": "shortcut",
+          "settings": {
+            "label": "Moka pot",
+            "link": "/collections/pure-coffee/mokapot"
+          }
+        },
+        "s_aeropress": {
+          "type": "shortcut",
+          "settings": {
+            "label": "Aeropress",
+            "link": "/collections/pure-coffee/aeropress"
+          }
+        }
+      },
+      "settings": {
+        "menu": "main-menu",
+        "wordmark": "Vaishnavi",
+        "wordmark_second": "Estate",
+        "tagline": "",
+        "height": 68,
+        "sticky": true,
+        "color_scheme": "scheme-1"
+      },
+      "block_order": [
+        "s_espresso",
+        "s_filter",
+        "s_french_press",
+        "s_whole_beans",
+        "s_mokapot",
+        "s_aeropress"
+      ]
+    }
+  },
+  "order": [
+    "announcement",
+    "header"
+  ]
+}

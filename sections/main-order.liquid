@@ -1,0 +1,83 @@
+<section {% render 'section-style', section: section, class: 'account' %}>
+  <div class="container account__inner">
+    <div class="account__panel">
+      {%- liquid
+        assign label = order.created_at | time_tag: '%d.%m.%Y'
+        assign back = 'customer.order.back' | t
+        assign cancelled_on = order.cancelled_at | date: '%d.%m.%Y'
+      -%}
+      {% render 'running-head', label: label, link_label: back, link_url: routes.account_url %}
+      <h1 class="t-display">{{ 'customer.order.title' | t: name: order.name }}</h1>
+      {%- if order.cancelled -%}
+        <p class="t-accent">{{ 'customer.order.cancelled' | t: date: cancelled_on }}</p>
+      {%- endif -%}
+    </div>
+
+    <table class="account__table t-body">
+      <thead>
+        <tr>
+          <th scope="col" class="t-label">{{ 'customer.order.product' | t }}</th>
+          <th scope="col" class="t-label">{{ 'customer.order.price' | t }}</th>
+          <th scope="col" class="t-label">{{ 'cart.quantity' | t }}</th>
+          <th scope="col" class="t-label">{{ 'customer.order.total' | t }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {%- for line in order.line_items -%}
+          <tr>
+            <td data-label="{{ 'customer.order.product' | t }}">
+              <a class="link" href="{{ line.product.url | default: '#' }}">{{ line.title | escape }}</a>
+              {%- if line.fulfillment -%}
+                <br><span class="t-caption t-muted">{{ line.fulfillment.created_at | time_tag: '%d.%m.%Y' }}
+                {%- if line.fulfillment.tracking_url %} · <a class="link" href="{{ line.fulfillment.tracking_url }}">{{ 'customer.order.track' | t }}</a>{% endif -%}
+                </span>
+              {%- endif -%}
+            </td>
+            <td data-label="{{ 'customer.order.price' | t }}">{{ line.final_price | money }}</td>
+            <td data-label="{{ 'cart.quantity' | t }}">{{ line.quantity }}</td>
+            <td data-label="{{ 'customer.order.total' | t }}">{{ line.final_line_price | money }}</td>
+          </tr>
+        {%- endfor -%}
+      </tbody>
+      <tfoot>
+        <tr><td colspan="3">{{ 'cart.subtotal' | t }}</td><td>{{ order.line_items_subtotal_price | money }}</td></tr>
+        {%- for discount in order.cart_level_discount_applications -%}
+          <tr><td colspan="3">{{ discount.title | escape }}</td><td>−{{ discount.total_allocated_amount | money }}</td></tr>
+        {%- endfor -%}
+        {%- for shipping_method in order.shipping_methods -%}
+          <tr><td colspan="3">{{ shipping_method.title | escape }}</td><td>{{ shipping_method.price | money }}</td></tr>
+        {%- endfor -%}
+        {%- for tax_line in order.tax_lines -%}
+          <tr><td colspan="3">{{ tax_line.title | escape }} ({{ tax_line.rate_percentage }}%)</td><td>{{ tax_line.price | money }}</td></tr>
+        {%- endfor -%}
+        <tr class="t-body"><td colspan="3">{{ 'customer.order.total' | t }}</td><td>{{ order.total_net_amount | money_with_currency }}</td></tr>
+      </tfoot>
+    </table>
+
+    <div class="grid" style="--cols: 2; --cols-tablet: 2; --cols-mobile: 1;">
+      {%- if order.billing_address -%}
+        <div class="account__panel">
+          <h2 class="t-label">{{ 'customer.order.billing' | t }}</h2>
+          <address class="t-body" style="font-style: normal;">{{ order.billing_address | format_address }}</address>
+        </div>
+      {%- endif -%}
+      {%- if order.shipping_address -%}
+        <div class="account__panel">
+          <h2 class="t-label">{{ 'customer.order.shipping' | t }}</h2>
+          <address class="t-body" style="font-style: normal;">{{ order.shipping_address | format_address }}</address>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Customer order",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 160, "step": 10, "unit": "px", "default": 30 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 160, "step": 10, "unit": "px", "default": 80 }
+  ]
+}
+{% endschema %}

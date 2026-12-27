@@ -1,0 +1,48 @@
+{% doc %}
+  Collection tile: rounded photo with the title in the display serif and
+  an arrow link underneath.
+
+  @param {collection} [collection] - The collection. Placeholder when blank.
+  @param {number} [placeholder_index] - Placeholder illustration index
+
+  @example
+  {% render 'collection-card', collection: collection %}
+{% enddoc %}
+
+<article class="collection-card">
+  {%- if collection -%}
+    {%- assign image = collection.featured_image | default: collection.products.first.featured_image -%}
+    <a href="{{ collection.url }}" class="collection-card__link">
+      {% render 'image', image: image, ratio: '4 / 3', sizes: '(min-width: 750px) 33vw, 85vw', placeholder: 'collection-1' %}
+      <h3 class="collection-card__title t-heading">{{ collection.title | escape }}</h3>
+      <span class="link-arrow">{{ 'collections.products_count' | t: count: collection.products_count }}</span>
+    </a>
+  {%- else -%}
+    {%- assign ph = placeholder_index | default: 1 | modulo: 6 | plus: 1 -%}
+    <div class="collection-card__link">
+      <div class="media" style="--ratio: 4 / 3;">{{ 'collection-' | append: ph | placeholder_svg_tag: 'placeholder-svg' }}</div>
+      <h3 class="collection-card__title t-heading">{{ 'collections.placeholder_title' | t }}</h3>
+    </div>
+  {%- endif -%}
+</article>
+
+{% stylesheet %}
+  .collection-card {
+    height: 100%;
+    padding: 12px;
+  }
+  .collection-card__link {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .collection-card__title {
+    margin-block-start: 8px;
+  }
+  .collection-card .media img {
+    transition: transform 0.6s ease;
+  }
+  .collection-card__link:hover .media img {
+    transform: scale(1.03);
+  }
+{% endstylesheet %}

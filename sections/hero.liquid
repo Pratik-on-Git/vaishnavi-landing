@@ -1,0 +1,185 @@
+{% comment %}
+  Full-screen opening: photo or silent video with parallax, a giant headline
+  bottom left and a short note bottom right. The header sits on top of it.
+{% endcomment %}
+
+{%- liquid
+  assign eager = false
+  if section.index <= 2
+    assign eager = true
+  endif
+  assign parallax = 0
+  if section.settings.parallax
+    assign parallax = 0.12
+  endif
+  assign mobile_image = section.settings.image_mobile | default: section.settings.image
+-%}
+
+<section {% render 'section-style', section: section, class: 'hero' %}>
+  <div class="hero__frame hero__frame--{{ section.settings.height }} on-media" data-parallax-frame>
+    <div class="hero__image hero__image--desktop">
+      {% render 'media-layer',
+        image: section.settings.image,
+        video: section.settings.video,
+        video_url: section.settings.video_url,
+        parallax: parallax,
+        eager: eager,
+        placeholder: 'lifestyle-1',
+        control: 'top'
+      %}
+    </div>
+    <div class="hero__image hero__image--mobile">
+      {% render 'media-layer',
+        image: mobile_image,
+        video: section.settings.video_mobile,
+        video_url: section.settings.video_mobile_url,
+        parallax: parallax,
+        eager: eager,
+        placeholder: 'lifestyle-1',
+        control: 'top'
+      %}
+    </div>
+    <div class="container hero__container">
+      <div class="hero__block">
+        {% content_for 'blocks' %}
+      </div>
+      {%- if section.settings.note != blank -%}
+        <div class="hero__note t-body">{{ section.settings.note }}</div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .hero__frame {
+    position: relative;
+    display: flex;
+    min-height: var(--hero-height, 100svh);
+    overflow: hidden;
+  }
+  .hero__frame--small {
+    --hero-height: 60svh;
+  }
+  .hero__frame--medium {
+    --hero-height: 80svh;
+  }
+  .hero__frame--large {
+    --hero-height: calc(100svh - var(--announcement-height, 0px));
+  }
+  .hero__image {
+    position: absolute;
+    inset: 0;
+  }
+  .hero__image::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(to bottom, rgb(52 23 6 / 0.5), transparent 22%),
+      linear-gradient(to top, rgb(52 23 6 / 0.82), rgb(52 23 6 / 0.35) 42%, transparent 72%);
+  }
+  .hero__image--mobile {
+    display: none;
+  }
+  .hero .video-toggle--top {
+    top: calc(var(--header-height, 72px) + 8px);
+  }
+  .hero__container {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 40px;
+    padding-block: calc(var(--header-height, 72px) + 24px) 28px;
+  }
+  .hero__block {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    max-width: 1500px;
+  }
+  .hero__block > .block-heading {
+    flex: 0 0 100%;
+  }
+  .hero__block > .t-display-xl {
+    margin-block-end: 18px;
+  }
+  .hero__note {
+    flex: 0 0 min(400px, 26vw);
+    padding-block-end: 2px;
+  }
+  .js-motion .hero__image .media-layer {
+    animation: hero-settle 2.2s var(--ease-out) both;
+  }
+  @keyframes hero-settle {
+    from {
+      transform: scale(1.12);
+    }
+  }
+  @media (max-width: 989px) {
+    .hero__container {
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-end;
+      gap: 24px;
+    }
+    .hero__note {
+      flex: none;
+      max-width: 34ch;
+    }
+  }
+  @media (max-width: 749px) {
+    .hero__image--desktop {
+      display: none;
+    }
+    .hero__image--mobile {
+      display: block;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Hero",
+  "blocks": [{ "type": "@theme" }, { "type": "@app" }],
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Photo", "info": "2400px wide or more. Set a focal point on the image to control cropping." },
+    { "type": "video", "id": "video", "label": "Video", "info": "Plays silently on a loop. Replaces the photo once it starts." },
+    { "type": "text", "id": "video_url", "label": "Or direct link to an .mp4", "info": "Copy it from Content › Files." },
+    { "type": "header", "content": "Mobile" },
+    { "type": "image_picker", "id": "image_mobile", "label": "Mobile photo" },
+    { "type": "video", "id": "video_mobile", "label": "Mobile video" },
+    { "type": "text", "id": "video_mobile_url", "label": "Or direct link to an .mp4" },
+    { "type": "header", "content": "Layout" },
+    { "type": "richtext", "id": "note", "label": "Note, bottom right" },
+    {
+      "type": "select", "id": "height", "label": "Height",
+      "options": [
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Full screen" }
+      ],
+      "default": "large"
+    },
+    { "type": "checkbox", "id": "parallax", "label": "Parallax", "default": true },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 160, "step": 10, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 160, "step": 10, "unit": "px", "default": 0 }
+  ],
+  "presets": [
+    {
+      "name": "Hero",
+      "category": "Banners",
+      "blocks": {
+        "heading": { "type": "heading", "settings": { "heading": "Coffee grown four generations deep", "size": "t-display-xl", "max_width": "12ch" } },
+        "button": { "type": "button" }
+      },
+      "block_order": ["heading", "button"]
+    }
+  ],
+  "disabled_on": { "groups": ["header", "footer"] }
+}
+{% endschema %}

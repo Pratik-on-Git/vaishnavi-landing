@@ -1,0 +1,321 @@
+{% doc %}
+  Shared layout of collection and search pages: a sticky bar with the result
+  range, collection shortcuts and sorting, a filter sidebar, and the products.
+
+  @param {object} results - The collection or search object
+  @param {product[]} items - Products of this page
+  @param {object} paginate - The paginate object
+  @param {string} url - Address without any filters
+  @param {string} [terms] - Search terms, on the search page
+  @param {string} [pills] - Rendered shortcut pills
+  @param {number} [columns] - Desktop columns
+  @param {string} [columns_mobile] - Mobile columns
+  @param {boolean} [show_filters] - Show the filters
+  @param {boolean} [show_sort] - Show sorting
+
+  @example
+  {% render 'shop-layout', results: collection, items: collection.products, paginate: paginate, url: collection.url %}
+{% enddoc %}
+
+{%- liquid
+  assign sort_by = results.sort_by | default: results.default_sort_by
+  assign range_from = paginate.current_offset | plus: 1
+  assign range_to = paginate.current_offset | plus: paginate.page_size | at_most: paginate.items
+  assign has_filters = false
+  if show_filters and results.filters.size > 0
+    assign has_filters = true
+  endif
+  assign clear_url = url
+  if terms
+    assign encoded_terms = terms | url_encode
+    assign clear_url = url | append: '?q=' | append: encoded_terms
+  endif
+-%}
+
+<facet-form class="shop">
+  <form id="ShopFilters" method="get">
+    {%- if terms -%}
+      <input type="hidden" name="q" value="{{ terms | escape }}">
+      <input type="hidden" name="options[prefix]" value="last">
+    {%- endif -%}
+  </form>
+
+  <div class="shop__bar">
+    <div class="shop__bar-inner container">
+      <p class="t-spec shop__range" role="status">
+        {%- if paginate.items > 0 -%}
+          {{ 'collections.range' | t: from: range_from, to: range_to, total: paginate.items }}
+        {%- else -%}
+          0
+        {%- endif -%}
+      </p>
+      {%- if has_filters -%}
+        <button type="button" class="badge badge--outline shop__filter-open" data-dialog-open="FilterDrawer" aria-controls="FilterDrawer" aria-expanded="false">
+          {{- 'collections.filters' | t -}}
+        </button>
+      {%- endif -%}
+      <div class="shop__pills" data-lenis-prevent-horizontal>{{ pills }}</div>
+      {%- if show_sort -%}
+        <label class="shop__sort">
+          <span class="t-accent">{{ 'collections.sort' | t }}</span>
+          <select name="sort_by" form="ShopFilters" aria-label="{{ 'collections.sort_by' | t }}">
+            {%- for option in results.sort_options -%}
+              <option value="{{ option.value | escape }}"{% if option.value == sort_by %} selected{% endif %}>{{ option.name | escape }}</option>
+            {%- endfor -%}
+          </select>
+          {%- render 'icon', name: 'chevron', class: 'icon--small' -%}
+        </label>
+      {%- endif -%}
+    </div>
+  </div>
+
+  <div class="shop__body container{% if has_filters %} shop__body--filters{% endif %}">
+    {%- if has_filters -%}
+      <aside class="shop__sidebar" aria-label="{{ 'collections.filters' | t }}">
+        {% render 'facets', results: results, form_id: 'ShopFilters' %}
+      </aside>
+    {%- endif -%}
+
+    <div class="shop__results">
+      {%- if has_filters -%}
+        {%- capture chips -%}
+          {%- for filter in results.filters -%}
+            {%- for value in filter.active_values -%}
+              <li>
+                <a class="badge badge--outline" href="{{ value.url_to_remove }}">
+                  {{- value.label | escape }}<span aria-hidden="true">&ensp;&times;</span>
+                  <span class="visually-hidden">{{ 'collections.remove_filter' | t }}</span>
+                </a>
+              </li>
+            {%- endfor -%}
+            {%- if filter.type == 'price_range' -%}
+              {%- if filter.min_value.value != nil or filter.max_value.value != nil -%}
+                <li>
+                  <a class="badge badge--outline" href="{{ filter.url_to_remove }}">
+                    {{- filter.min_value.value | default: 0 | money_without_trailing_zeros }} – {{ filter.max_value.value | default: filter.range_max | money_without_trailing_zeros }}<span aria-hidden="true">&ensp;&times;</span>
+                    <span class="visually-hidden">{{ 'collections.remove_filter' | t }}</span>
+                  </a>
+                </li>
+              {%- endif -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endcapture -%}
+        {%- if chips != blank -%}
+          <ul class="shop__active" role="list">
+            {{ chips }}
+            <li><a class="link-arrow link-arrow--plain" href="{{ clear_url }}">{{ 'collections.clear_all' | t }}</a></li>
+          </ul>
+        {%- endif -%}
+      {%- endif -%}
+
+      {%- if items.size > 0 -%}
+        <ul class="grid shop__grid" role="list" style="--cols: {{ columns | default: 4 }}; --cols-tablet: 2; --cols-mobile: {{ columns_mobile | default: 1 }};">
+          {%- for product in items -%}
+            {%- liquid
+              assign eager = false
+              if forloop.index <= 4
+                assign eager = true
+              endif
+            -%}
+            <li>{% render 'product-card', product: product, eager: eager %}</li>
+          {%- endfor -%}
+        </ul>
+      {%- else -%}
+        <div class="shop__empty">
+          <p class="t-display">{{ 'collections.empty' | t }}</p>
+          <a class="btn btn--outline" href="{{ routes.all_products_collection_url }}">{{ 'cart.continue_shopping' | t }}</a>
+        </div>
+      {%- endif -%}
+
+      {% render 'pagination', paginate: paginate %}
+    </div>
+  </div>
+
+  {%- if has_filters -%}
+    <dialog id="FilterDrawer" class="drawer drawer--left color-scheme-1" aria-label="{{ 'collections.filters' | t }}">
+      <form class="drawer__inner" id="ShopFiltersDrawer" method="get" data-manual>
+        {%- if terms -%}
+          <input type="hidden" name="q" value="{{ terms | escape }}">
+          <input type="hidden" name="options[prefix]" value="last">
+        {%- endif -%}
+        <input type="hidden" name="sort_by" value="{{ sort_by | escape }}">
+        <div class="drawer__header">
+          <p class="t-label">{{ 'collections.filters' | t }}</p>
+          <button type="button" class="icon-btn" data-dialog-close aria-label="{{ 'accessibility.close' | t }}">{%- render 'icon', name: 'close' -%}</button>
+        </div>
+        <div class="drawer__body">
+          {% render 'facets', results: results, form_id: 'ShopFiltersDrawer' %}
+        </div>
+        <div class="drawer__footer shop__drawer-footer">
+          <a class="link-arrow link-arrow--plain" href="{{ clear_url }}">{{ 'collections.clear_all' | t }}</a>
+          <button type="submit" class="btn">{{ 'collections.apply' | t }}</button>
+        </div>
+      </form>
+    </dialog>
+  {%- endif -%}
+</facet-form>
+
+{% stylesheet %}
+  .shop {
+    display: block;
+    border-block-start: 1px solid var(--color-line);
+  }
+  .shop__bar {
+    position: sticky;
+    top: var(--sticky-top, 0px);
+    z-index: 10;
+    border-block-end: 1px solid var(--color-line);
+    background: var(--color-bg);
+  }
+  .shop__bar-inner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 60px;
+  }
+  .shop__range {
+    flex: none;
+  }
+  .shop__pills {
+    position: relative;
+    display: flex;
+    flex: 1;
+    gap: 8px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .shop__pills::-webkit-scrollbar {
+    display: none;
+  }
+  .shop__pills > *,
+  .shop__filter-open {
+    flex: none;
+  }
+  .shop__pills sup {
+    margin-inline-start: 6px;
+    font-size: 0.7em;
+    line-height: 1;
+  }
+  .shop__sort {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-button);
+    padding-inline: 14px 12px;
+    font-size: var(--text-ui);
+    text-transform: uppercase;
+  }
+  .shop__sort:hover,
+  .shop__sort:focus-within {
+    border-color: var(--color-accent);
+  }
+  .shop__sort select {
+    height: 38px;
+    margin-inline-end: -28px;
+    padding-inline-end: 28px;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font-weight: 500;
+    text-transform: uppercase;
+    appearance: none;
+    cursor: pointer;
+    field-sizing: content;
+  }
+  .shop__sort .icon {
+    pointer-events: none;
+  }
+  .shop__body {
+    padding-block: 24px 48px;
+  }
+  .shop__sidebar {
+    display: none;
+  }
+  .shop__results {
+    min-width: 0;
+  }
+  .shop__active {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-block-end: 20px;
+  }
+  .shop__empty {
+    display: grid;
+    justify-items: center;
+    gap: 24px;
+    padding: 80px 24px;
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    text-align: center;
+  }
+  .shop__drawer-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  @media (max-width: 749px) {
+    .shop__bar-inner {
+      flex-wrap: wrap;
+      padding-block: 10px;
+    }
+    .shop__pills {
+      order: 5;
+      flex-basis: 100%;
+    }
+    .shop__pills:empty {
+      display: none;
+    }
+    .shop__sort {
+      margin-inline-start: auto;
+    }
+    .shop__sort .t-accent {
+      display: none;
+    }
+    .shop__body {
+      width: 100%;
+      padding-block: 0 24px;
+    }
+    .shop__grid {
+      border-block-start: 0;
+    }
+    .shop__active {
+      margin: 16px var(--page-margin);
+    }
+    .shop__empty {
+      margin: var(--page-margin);
+    }
+  }
+  @media (min-width: 990px) {
+    .shop__filter-open {
+      display: none;
+    }
+    .shop__body--filters {
+      display: grid;
+      grid-template-columns: 15rem minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+    }
+    .shop__sidebar {
+      position: sticky;
+      top: calc(var(--sticky-top, 0px) + 84px);
+      display: block;
+      max-height: calc(100vh - var(--sticky-top, 0px) - 100px);
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+    .shop__body--filters .shop__grid {
+      border-inline-start: 1px solid var(--color-line);
+    }
+  }
+  @media (min-width: 990px) and (max-width: 1499px) {
+    .shop__body--filters .shop__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+{% endstylesheet %}

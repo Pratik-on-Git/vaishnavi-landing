@@ -1,0 +1,182 @@
+{% comment %}
+  Product page. Photos on the left; everything on the right is made of
+  reorderable blocks (title, price, options, buy buttons, description, spec
+  rows, collapsible rows, app blocks such as reviews).
+{% endcomment %}
+
+{%- assign band = section.settings.band | split: '||' -%}
+<section {% render 'section-style', section: section, class: 'product' %}>
+  {%- if section.settings.band != blank -%}
+    <div class="product__band rule-bottom">
+      {% render 'marquee', items: band, size: 'display', separator: '↓↓↓↓', duration: 45, repeat: 8 %}
+    </div>
+  {%- endif -%}
+
+  <div class="product__grid" data-product-root>
+    <div class="product__media">
+      {% render 'product-media-gallery', product: product, ratio: section.settings.media_ratio, fit: section.settings.media_fit %}
+    </div>
+    <div class="product__info">
+      {% content_for 'blocks' %}
+    </div>
+  </div>
+
+  {%- if section.settings.band != blank -%}
+    <div class="product__band rule-top rule-bottom">
+      {% render 'marquee', items: band, size: 'display', separator: '↑↑↑↑', duration: 45, repeat: 8, reverse: true %}
+    </div>
+  {%- endif -%}
+</section>
+
+{% stylesheet %}
+  .product__band {
+    padding-block: 8px;
+    color: var(--color-heading);
+  }
+  .product__media {
+    min-width: 0;
+    padding: 12px;
+  }
+  .product__info {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+    padding: 24px var(--page-margin) 48px;
+  }
+  .product__info > .product-spec + .product-spec,
+  .product__info > .block-accordion + .block-accordion {
+    margin-block-start: -24px;
+  }
+  .product__info > :not(.product-spec) + .product-spec,
+  .product__info > :not(.block-accordion) + .block-accordion {
+    border-block-start: 1px solid var(--color-line);
+  }
+  @media (min-width: 990px) {
+    .product__grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .product__info {
+      padding: 40px;
+      border-inline-start: 1px solid var(--color-line);
+    }
+    .product__media .gallery {
+      position: sticky;
+      top: calc(var(--sticky-top, 0px) + 12px);
+    }
+    /* Keep the thumbnails in view on shorter screens. */
+    .product__media .gallery__plate {
+      max-height: calc(100vh - var(--sticky-top, 0px) - 150px);
+      width: 100%;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Product information",
+  "blocks": [
+    {
+      "type": "_product-title"
+    },
+    {
+      "type": "_product-price"
+    },
+    {
+      "type": "_product-variant-picker"
+    },
+    {
+      "type": "_product-buy-buttons"
+    },
+    {
+      "type": "_product-description"
+    },
+    {
+      "type": "_product-spec"
+    },
+    {
+      "type": "_product-tasting"
+    },
+    {
+      "type": "@theme"
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "settings": [
+    {
+      "type": "text",
+      "id": "band",
+      "label": "Scrolling band",
+      "info": "Runs above and below the product. Leave empty to hide.",
+      "default": "Ground after you order"
+    },
+    {
+      "type": "select",
+      "id": "media_ratio",
+      "label": "Photo shape",
+      "options": [
+        {
+          "value": "1 / 1",
+          "label": "Square"
+        },
+        {
+          "value": "4 / 5",
+          "label": "Portrait"
+        }
+      ],
+      "default": "1 / 1"
+    },
+    {
+      "type": "select",
+      "id": "media_fit",
+      "label": "Photo fit",
+      "options": [
+        {
+          "value": "contain",
+          "label": "Whole photo on a tint"
+        },
+        {
+          "value": "cover",
+          "label": "Fill the frame"
+        }
+      ],
+      "default": "contain"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  }
+}
+{% endschema %}

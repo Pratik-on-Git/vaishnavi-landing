@@ -1,0 +1,659 @@
+{% comment %}
+  Header: seal and name on the left, menu in the middle, search, account and
+  cart on the right. Menu items are blocks; without any, the chosen menu is used.
+{% endcomment %}
+
+{%- liquid
+  assign scheme = section.settings.color_scheme.id | default: 'scheme-1'
+  assign menu = section.settings.menu
+  assign items = section.blocks | where: 'type', 'item'
+  assign shortcuts = section.blocks | where: 'type', 'shortcut'
+-%}
+
+<header
+  class="header color-{{ scheme }}{% if section.settings.sticky %} header--sticky{% endif %}"
+  data-header
+>
+  <div class="header__row container" style="--header-height: {{ section.settings.height }}px;">
+    <div class="header__start">
+      <button
+        type="button"
+        class="icon-btn header__menu-toggle"
+        data-dialog-open="MenuDrawer"
+        aria-controls="MenuDrawer"
+        aria-expanded="false"
+        aria-label="{{ 'header.menu' | t }}"
+      >
+        {%- render 'icon', name: 'menu' -%}
+      </button>
+
+      <a href="{{ routes.root_url }}" class="header__logo" aria-label="{{ shop.name | escape }}">
+        {%- if settings.logo -%}
+          {%- liquid
+            assign logo_width = settings.logo_height | times: settings.logo.aspect_ratio | round
+            assign logo_sizes = logo_width | append: 'px'
+          -%}
+          {{
+            settings.logo
+            | image_url: width: 300
+            | image_tag:
+              alt: '',
+              widths: '50, 100, 200, 300',
+              sizes: logo_sizes,
+              height: settings.logo_height,
+              width: logo_width,
+              class: 'header__logo-img',
+              loading: 'eager'
+          }}
+        {%- endif -%}
+        {%- if settings.show_wordmark or settings.logo == blank -%}
+          <span class="header__lockup">
+            <span class="header__wordmark">
+              {{- section.settings.wordmark | default: shop.name | escape }} <span>{{ section.settings.wordmark_second | escape }}</span>
+            </span>
+            {%- if section.settings.tagline != blank -%}
+              <span class="header__tagline t-caption">{{ section.settings.tagline | escape }}</span>
+            {%- endif -%}
+          </span>
+        {%- endif -%}
+      </a>
+    </div>
+
+    <nav class="header__nav" aria-label="{{ 'header.primary_navigation' | t }}">
+      <ul class="header__nav-list" role="list">
+        {%- if items.size > 0 -%}
+          {%- for block in items -%}
+            {% render 'nav-item', block: block, variant: 'desktop' %}
+          {%- endfor -%}
+        {%- else -%}
+          {%- for link in menu.links -%}
+            {% render 'nav-item', link: link, variant: 'desktop' %}
+          {%- endfor -%}
+        {%- endif -%}
+      </ul>
+    </nav>
+
+    <div class="header__end">
+      <button
+        type="button"
+        class="header__action"
+        data-dialog-open="SearchModal"
+        aria-controls="SearchModal"
+        aria-expanded="false"
+        aria-label="{{ 'header.search' | t }}"
+      >
+        <span class="header__action-label">{{ 'header.search' | t }}</span>
+        {%- render 'icon', name: 'search' -%}
+      </button>
+
+      {%- if shop.customer_accounts_enabled -%}
+        <a href="{{ routes.account_url }}" class="header__action header__account">
+          {{- 'header.account' | t -}}
+        </a>
+      {%- endif -%}
+
+      <a
+        href="{{ routes.cart_url }}"
+        class="header__action"
+        {% if settings.cart_type == 'drawer' %}
+          data-cart-trigger
+          aria-haspopup="dialog"
+        {% endif %}
+      >
+        <span>{{ 'header.cart' | t }} (<span data-cart-count>{{ cart.item_count }}</span>)</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+{%- comment -%} Mobile menu drawer {%- endcomment -%}
+<dialog id="MenuDrawer" class="drawer drawer--left menu-drawer color-{{ scheme }}" aria-label="{{ 'header.menu' | t }}">
+  <div class="drawer__inner">
+    <div class="drawer__header">
+      <a href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }}">
+        {%- if settings.logo -%}
+          {{ settings.logo | image_url: width: 120 | image_tag: alt: '', width: 40, height: 40, class: 'menu-drawer__logo', loading: 'lazy' }}
+        {%- else -%}
+          <span class="serif t-heading">{{ shop.name | escape }}</span>
+        {%- endif -%}
+      </a>
+      <button type="button" class="icon-btn" data-dialog-close aria-label="{{ 'accessibility.close' | t }}">
+        {%- render 'icon', name: 'close' -%}
+      </button>
+    </div>
+    <div class="drawer__body menu-drawer__body">
+      <form action="{{ routes.search_url }}" method="get" role="search" class="menu-drawer__search">
+        <label for="MenuSearchInput" class="visually-hidden">{{ 'search.placeholder' | t }}</label>
+        <input id="MenuSearchInput" type="search" name="q" class="serif" placeholder="{{ 'search.placeholder' | t }}">
+        <input type="hidden" name="options[prefix]" value="last">
+        <button type="submit" class="icon-btn" aria-label="{{ 'search.submit' | t }}">{%- render 'icon', name: 'search' -%}</button>
+      </form>
+
+      <nav aria-label="{{ 'header.primary_navigation' | t }}">
+        <ul role="list" class="menu-drawer__list">
+          {%- if items.size > 0 -%}
+            {%- for block in items -%}
+              {% render 'nav-item', block: block, variant: 'drawer' %}
+            {%- endfor -%}
+          {%- else -%}
+            {%- for link in menu.links -%}
+              {% render 'nav-item', link: link, variant: 'drawer' %}
+            {%- endfor -%}
+          {%- endif -%}
+        </ul>
+
+        {%- if shortcuts.size > 0 -%}
+          <p class="t-label menu-drawer__heading">{{ 'header.browse_by_brew' | t }}</p>
+          <ul role="list" class="menu-drawer__sub">
+            {%- for block in shortcuts -%}
+              <li><a href="{{ block.settings.link | default: routes.all_products_collection_url }}">{{ block.settings.label | escape }}</a></li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </nav>
+    </div>
+    <div class="drawer__footer menu-drawer__footer">
+      {%- if shop.customer_accounts_enabled -%}
+        <a class="link-arrow" href="{{ routes.account_url }}">
+          {{- 'header.account' | t -}}
+        </a>
+      {%- endif -%}
+      {% render 'social-text-links' %}
+      {%- if section.settings.tagline != blank -%}
+        <p class="t-label">{{ section.settings.tagline | escape }}</p>
+      {%- endif -%}
+    </div>
+  </div>
+</dialog>
+
+{%- comment -%} Search panel {%- endcomment -%}
+<dialog id="SearchModal" class="modal search-modal color-{{ scheme }}" aria-label="{{ 'header.search' | t }}">
+  <predictive-search class="container search-modal__inner" data-section-id="predictive-search">
+    <div class="search-modal__top">
+      <p class="t-label">{{ 'header.search' | t }}</p>
+      <button type="button" class="icon-btn" data-dialog-close aria-label="{{ 'accessibility.close' | t }}">
+        {%- render 'icon', name: 'close' -%}
+      </button>
+    </div>
+    <form action="{{ routes.search_url }}" method="get" role="search" class="search-modal__form">
+      <label for="SearchModalInput" class="visually-hidden">{{ 'search.placeholder' | t }}</label>
+      <input
+        id="SearchModalInput"
+        class="search-modal__input t-display-xl"
+        type="search"
+        name="q"
+        placeholder="{{ 'search.placeholder' | t }}"
+        autocomplete="off"
+        {% if settings.predictive_search %}
+          aria-controls="SearchModalResults"
+        {% endif %}
+      >
+      <input type="hidden" name="options[prefix]" value="last">
+      <button type="submit" class="icon-btn" aria-label="{{ 'search.submit' | t }}">
+        {%- render 'icon', name: 'search' -%}
+      </button>
+    </form>
+    {%- if settings.predictive_search -%}
+      <div id="SearchModalResults" class="search-modal__results" data-predictive-results aria-live="polite"></div>
+    {%- endif -%}
+    {%- if shortcuts.size > 0 -%}
+      <div class="search-modal__browse">
+        <p class="t-label">{{ 'header.browse_by_collection' | t }}</p>
+        <ul role="list">
+          {%- for block in shortcuts -%}
+            <li {{ block.shopify_attributes }}>
+              <a class="pill pill--small" href="{{ block.settings.link | default: routes.all_products_collection_url }}">{{ block.settings.label | escape }}</a>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    {%- endif -%}
+  </predictive-search>
+</dialog>
+
+{% stylesheet %}
+  .header-section:has(.header--sticky) {
+    position: sticky;
+    top: var(--announcement-height, 0px);
+    z-index: 30;
+  }
+  .header {
+    position: relative;
+    border-block-end: 1px solid var(--color-line);
+    background: color-mix(in srgb, var(--color-bg) 95%, transparent);
+    color: var(--color-text);
+    backdrop-filter: blur(12px);
+  }
+  .header__row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 16px;
+    height: var(--header-height, 68px);
+  }
+  .header__start {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .header__menu-toggle {
+    margin-inline-start: -10px;
+  }
+  .header__logo {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    transition: opacity 0.15s ease;
+  }
+  .header__logo:hover {
+    opacity: 0.7;
+  }
+  .header__logo-img {
+    width: auto;
+    height: var(--logo-height);
+  }
+  .header__lockup {
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .header__wordmark {
+    color: var(--color-heading);
+    font-family: var(--font-display);
+    letter-spacing: -0.055em;
+    font-weight: var(--font-display-weight);
+    font-size: 1.625rem;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .header__wordmark span {
+    color: var(--color-text);
+  }
+  .header__tagline {
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+  .header__nav {
+    display: none;
+  }
+  .header__nav-list {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .header__end {
+    grid-column: 3;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 20px;
+  }
+  .header__action {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: var(--text-ui);
+    line-height: 1.3;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: opacity 0.15s ease;
+  }
+  .header__action:hover {
+    opacity: 0.6;
+  }
+  .header__action .icon {
+    width: 20px;
+    height: 20px;
+  }
+  .header__account,
+  .header__action-label {
+    display: none;
+  }
+  @media (min-width: 640px) {
+    .header__lockup {
+      display: flex;
+    }
+    .header__action-label {
+      display: inline;
+    }
+    .header__action .icon {
+      display: none;
+    }
+  }
+  @media (min-width: 1100px) {
+    .header__menu-toggle {
+      display: none;
+    }
+    .header__nav {
+      display: flex;
+      justify-content: center;
+    }
+    .header__account {
+      display: flex;
+    }
+  }
+  @media (min-width: 1400px) {
+    .header__end {
+      gap: 24px;
+    }
+  }
+
+  /* Mobile menu */
+  .menu-drawer {
+    width: min(28rem, 100vw);
+  }
+  .menu-drawer__logo {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+  }
+  .menu-drawer__search {
+    display: flex;
+    align-items: center;
+    margin-block-end: 24px;
+    border-block-end: 1px solid var(--color-line);
+  }
+  .menu-drawer__search:focus-within {
+    border-color: var(--color-accent-text);
+  }
+  .menu-drawer__search input[type='search'] {
+    flex: 1;
+    min-width: 0;
+    padding-block: 14px;
+    border: 0;
+    background: transparent;
+    font-size: 1.5rem;
+    line-height: 1.1;
+  }
+  .menu-drawer__search input:focus {
+    outline: none;
+  }
+  .menu-drawer__search input::placeholder,
+  .search-modal__input::placeholder {
+    color: color-mix(in srgb, var(--color-accent-text) 60%, var(--color-bg));
+    opacity: 1;
+  }
+  .menu-drawer__heading {
+    margin-block: 40px 16px;
+  }
+  .menu-drawer__footer {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  /* Search panel */
+  .search-modal {
+    width: 100%;
+    max-width: 100%;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-block-end: 1px solid var(--color-line);
+    background: var(--color-bg);
+    color: var(--color-text);
+    transform: translateY(-100%);
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), overlay 0.5s allow-discrete, display 0.5s allow-discrete;
+  }
+  .search-modal[open] {
+    transform: none;
+  }
+  @starting-style {
+    .search-modal[open] {
+      transform: translateY(-100%);
+    }
+  }
+  .search-modal__inner {
+    display: block;
+    padding-block: 24px 48px;
+  }
+  .search-modal__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-inline-end: -10px;
+  }
+  .search-modal__form {
+    display: flex;
+    align-items: center;
+    margin-block-start: 16px;
+    border-block-end: 1px solid var(--color-line);
+  }
+  .search-modal__form .icon-btn {
+    margin-inline-end: -10px;
+  }
+  .search-modal__form:focus-within {
+    border-color: var(--color-accent-text);
+  }
+  .search-modal__input {
+    flex: 1;
+    min-width: 0;
+    padding-block: 16px;
+    border: 0;
+    background: transparent;
+  }
+  .search-modal__input:focus {
+    outline: none;
+  }
+  .search-modal input::-webkit-search-cancel-button {
+    display: none;
+  }
+  .search-modal__results:not(:empty) {
+    padding-block-start: 32px;
+  }
+  .search-modal__results:not(:empty) + .search-modal__browse {
+    display: none;
+  }
+  .search-modal__browse {
+    margin-block-start: 40px;
+  }
+  .search-modal__browse ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-block-start: 16px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Header",
+  "class": "header-section",
+  "max_blocks": 30,
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu",
+      "default": "main-menu",
+      "info": "Used when no “Menu item” blocks are added below."
+    },
+    {
+      "type": "header",
+      "content": "Logo"
+    },
+    {
+      "type": "text",
+      "id": "wordmark",
+      "label": "Name, first word",
+      "default": "Vaishnavi"
+    },
+    {
+      "type": "text",
+      "id": "wordmark_second",
+      "label": "Name, second word",
+      "default": "Estate"
+    },
+    {
+      "type": "text",
+      "id": "tagline",
+      "label": "Line under the name",
+      "default": "Est. 1928 · Coorg, Karnataka"
+    },
+    {
+      "type": "range",
+      "id": "height",
+      "label": "Header height",
+      "min": 48,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "default": 68
+    },
+    {
+      "type": "header",
+      "content": "Behavior"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky",
+      "label": "Keep header visible while scrolling",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Menu item",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Shop"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "link_list",
+          "id": "menu",
+          "label": "Dropdown from a menu",
+          "info": "Or fill in the links below."
+        },
+        {
+          "type": "header",
+          "content": "Dropdown links"
+        },
+        {
+          "type": "text",
+          "id": "link_1_label",
+          "label": "Link 1"
+        },
+        {
+          "type": "url",
+          "id": "link_1",
+          "label": "Link 1 address"
+        },
+        {
+          "type": "text",
+          "id": "link_2_label",
+          "label": "Link 2"
+        },
+        {
+          "type": "url",
+          "id": "link_2",
+          "label": "Link 2 address"
+        },
+        {
+          "type": "text",
+          "id": "link_3_label",
+          "label": "Link 3"
+        },
+        {
+          "type": "url",
+          "id": "link_3",
+          "label": "Link 3 address"
+        },
+        {
+          "type": "text",
+          "id": "link_4_label",
+          "label": "Link 4"
+        },
+        {
+          "type": "url",
+          "id": "link_4",
+          "label": "Link 4 address"
+        },
+        {
+          "type": "text",
+          "id": "link_5_label",
+          "label": "Link 5"
+        },
+        {
+          "type": "url",
+          "id": "link_5",
+          "label": "Link 5 address"
+        },
+        {
+          "type": "text",
+          "id": "link_6_label",
+          "label": "Link 6"
+        },
+        {
+          "type": "url",
+          "id": "link_6",
+          "label": "Link 6 address"
+        },
+        {
+          "type": "text",
+          "id": "link_7_label",
+          "label": "Link 7"
+        },
+        {
+          "type": "url",
+          "id": "link_7",
+          "label": "Link 7 address"
+        },
+        {
+          "type": "text",
+          "id": "link_8_label",
+          "label": "Link 8"
+        },
+        {
+          "type": "url",
+          "id": "link_8",
+          "label": "Link 8 address"
+        }
+      ]
+    },
+    {
+      "type": "shortcut",
+      "name": "Search shortcut",
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Shown as a pill in the search panel and in the mobile menu."
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Espresso"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    }
+  ],
+  "enabled_on": {
+    "groups": [
+      "header"
+    ]
+  }
+}
+{% endschema %}

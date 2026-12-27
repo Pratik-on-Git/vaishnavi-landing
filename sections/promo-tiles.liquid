@@ -1,0 +1,283 @@
+{% comment %}
+  Large dark photo or video tiles with an amber serif label.
+{% endcomment %}
+
+<section {% render 'section-style', section: section, class: 'promo' %}>
+  <div class="promo__grid" style="--cols: {{ section.blocks.size | at_least: 1 | at_most: 4 }};">
+    {%- for block in section.blocks -%}
+      {%- liquid
+        capture src
+          render 'clip-src', video: block.settings.video, video_url: block.settings.video_url, clip: block.settings.clip
+        endcapture
+        assign src = src | strip
+        assign still = block.settings.image | default: block.settings.video.preview_image
+        assign url = block.settings.link | default: block.settings.collection.url | default: routes.all_products_collection_url
+        assign label = block.settings.label | default: block.settings.collection.title
+      -%}
+      <div class="promo__tile on-media promo__tile--{{ block.settings.position }} promo__tile--{{ section.settings.shape }}" {{ block.shopify_attributes }}>
+        {%- if still != blank or src != blank -%}
+          <div class="promo__media">
+            {% render 'media-layer', image: still, video_url: src, sizes: '(min-width: 750px) 50vw, 100vw', control: block.settings.control_position %}
+          </div>
+        {%- endif -%}
+        <div class="promo__shade" aria-hidden="true"></div>
+        <a class="promo__link" href="{{ url }}">
+          <h3 class="t-display">{{ label | escape }}</h3>
+        </a>
+      </div>
+    {%- endfor -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .promo {
+    border-block-end: 1px solid var(--color-line);
+  }
+  .promo__grid {
+    display: grid;
+    gap: 12px;
+    padding: 12px var(--page-margin);
+  }
+  .promo__tile {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-image);
+    background: radial-gradient(120% 90% at 30% 15%, #5a2a0f 0%, #42200c 45%, #341706 100%);
+  }
+  .promo__media {
+    position: absolute;
+    inset: 0;
+    opacity: 0.8;
+    transition: transform 0.7s ease;
+  }
+  .promo__media .media-layer {
+    background: transparent;
+  }
+  .promo__shade {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 33.33%;
+    background: linear-gradient(to bottom, rgb(0 0 0 / 0.75), transparent);
+    pointer-events: none;
+  }
+  .promo__tile--bottom .promo__shade {
+    inset: auto 0 0;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.75), transparent);
+  }
+  .promo__link {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 32px;
+    border-radius: inherit;
+    text-align: center;
+  }
+  .promo__link:focus-visible {
+    outline-offset: -6px;
+  }
+  .promo__tile--bottom .promo__link {
+    align-items: flex-end;
+  }
+  @media (min-width: 750px) {
+    .promo__grid {
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    }
+    .promo__tile--square {
+      aspect-ratio: 1;
+    }
+    .promo__tile--portrait {
+      aspect-ratio: 4 / 5;
+    }
+  }
+  @media (hover: hover) {
+    .promo__tile:hover .promo__media {
+      transform: scale(1.04);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Promo tiles",
+  "max_blocks": 4,
+  "settings": [
+    {
+      "type": "select",
+      "id": "shape",
+      "label": "Shape on desktop",
+      "options": [
+        {
+          "value": "square",
+          "label": "Square"
+        },
+        {
+          "value": "portrait",
+          "label": "Portrait"
+        },
+        {
+          "value": "landscape",
+          "label": "Landscape"
+        }
+      ],
+      "default": "square"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tile",
+      "name": "Tile",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "info": "Uses the collection name when empty.",
+          "default": "Shop Filter"
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Or any link"
+        },
+        {
+          "type": "select",
+          "id": "position",
+          "label": "Label position",
+          "options": [
+            {
+              "value": "top",
+              "label": "Top"
+            },
+            {
+              "value": "bottom",
+              "label": "Bottom"
+            }
+          ],
+          "default": "top"
+        },
+        {
+          "type": "select",
+          "id": "control_position",
+          "label": "Pause button position",
+          "info": "Shown on videos.",
+          "options": [
+            {
+              "value": "top",
+              "label": "Top"
+            },
+            {
+              "value": "bottom",
+              "label": "Bottom"
+            }
+          ],
+          "default": "bottom"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Photo"
+        },
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Video"
+        },
+        {
+          "type": "text",
+          "id": "video_url",
+          "label": "Or a link to an .mp4 file",
+          "info": "Copy it from Content › Files. Add #t=2,8 to play only those seconds."
+        },
+        {
+          "type": "select",
+          "id": "clip",
+          "label": "Or a clip from the theme",
+          "options": [
+            {
+              "value": "",
+              "label": "None"
+            },
+            {
+              "value": "hero-pour",
+              "label": "Espresso pouring"
+            },
+            {
+              "value": "hero-beans",
+              "label": "Falling beans"
+            },
+            {
+              "value": "hero-cherries",
+              "label": "Coffee cherries"
+            },
+            {
+              "value": "hero-roast",
+              "label": "Roasted beans"
+            }
+          ],
+          "default": ""
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Promo tiles",
+      "category": "Collections",
+      "blocks": [
+        {
+          "type": "tile"
+        },
+        {
+          "type": "tile",
+          "settings": {
+            "label": "Shop Espresso",
+            "position": "bottom",
+            "clip": "hero-pour"
+          }
+        }
+      ]
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  }
+}
+{% endschema %}

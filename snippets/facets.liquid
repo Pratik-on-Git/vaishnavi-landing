@@ -1,0 +1,122 @@
+{% doc %}
+  Filter groups for collection and search pages, set up in the Shopify
+  Search & Discovery app. Rendered in the sidebar and in the mobile drawer.
+
+  @param {object} results - The collection or search object
+  @param {string} form_id - Id of the form these fields belong to
+
+  @example
+  {% render 'facets', results: collection, form_id: 'ShopFilters' %}
+{% enddoc %}
+
+<div class="facets">
+  {%- for filter in results.filters -%}
+    <details class="facet" open>
+      <summary class="t-label">
+        {{- filter.label | escape -}}
+        {%- render 'icon', name: 'chevron', class: 'icon--small' -%}
+      </summary>
+      {%- if filter.type == 'price_range' -%}
+        {%- liquid
+          assign range_max = filter.range_max | divided_by: 100.0 | ceil
+          assign low = ''
+          assign high = ''
+          if filter.min_value.value != nil
+            assign low = filter.min_value.value | divided_by: 100
+          endif
+          if filter.max_value.value != nil
+            assign high = filter.max_value.value | divided_by: 100
+          endif
+        -%}
+        <div class="facet__price">
+          <label>
+            <span class="visually-hidden">{{ 'collections.filter_from' | t }}</span>
+            <input class="input" type="number" form="{{ form_id }}" name="{{ filter.min_value.param_name }}" value="{{ low }}" placeholder="0" min="0" max="{{ range_max }}">
+          </label>
+          <span class="t-spec">{{ 'collections.filter_to' | t | downcase }}</span>
+          <label>
+            <span class="visually-hidden">{{ 'collections.filter_to' | t }}</span>
+            <input class="input" type="number" form="{{ form_id }}" name="{{ filter.max_value.param_name }}" value="{{ high }}" placeholder="{{ range_max }}" min="0" max="{{ range_max }}">
+          </label>
+        </div>
+        <button type="submit" class="btn btn--outline btn--small btn--block" form="{{ form_id }}">{{ 'collections.apply' | t }}</button>
+      {%- else -%}
+        <ul role="list" class="facet__values">
+          {%- for value in filter.values -%}
+            {%- assign is_off = false -%}
+            {%- if value.count == 0 and value.active == false -%}{%- assign is_off = true -%}{%- endif -%}
+            <li>
+              <label{% if is_off %} class="is-disabled"{% endif %}>
+                <input
+                  type="checkbox"
+                  form="{{ form_id }}"
+                  name="{{ value.param_name }}"
+                  value="{{ value.value | escape }}"
+                  {% if value.active %}
+                    checked
+                  {% endif %}
+                  {% if is_off %}
+                    disabled
+                  {% endif %}
+                >
+                <span>{{ value.label | escape }}</span>
+                <span class="t-spec">{{ value.count }}</span>
+              </label>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </details>
+  {%- endfor -%}
+</div>
+
+{% stylesheet %}
+  .facets {
+    border-block-start: 1px solid var(--color-line);
+  }
+  .facet {
+    padding-block-end: 16px;
+    border-block-end: 1px solid var(--color-line);
+  }
+  .facet:not([open]) {
+    padding-block-end: 0;
+  }
+  .facet summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 52px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .facet summary::-webkit-details-marker {
+    display: none;
+  }
+  .facet[open] .icon--chevron {
+    transform: rotate(180deg);
+  }
+  .facet__price {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+    margin-block-end: 16px;
+  }
+  .facet__values label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 34px;
+    font-size: var(--text-ui);
+    cursor: pointer;
+  }
+  .facet__values input {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+  .facet__values .is-disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+{% endstylesheet %}

@@ -1,0 +1,80 @@
+{% doc %}
+  One row of a coffee spec sheet (e.g. Roast — Medium-dark). Connect the
+  value to a product metafield with the dynamic source button in the
+  editor so each product shows its own details.
+
+  @example
+  {% content_for 'block', type: '_product-spec', id: 'spec' %}
+{% enddoc %}
+
+{%- liquid
+  assign p = closest.product
+  assign value = block.settings.value
+  if block.settings.source == 'brew'
+    assign vocabulary = 'Espresso,Filter,French Press,Mokapot,Aeropress,Whole Beans' | split: ','
+  elsif block.settings.source == 'roast'
+    assign vocabulary = 'Light,Medium,Dark' | split: ','
+  endif
+  if vocabulary
+    assign found = ''
+    for term in vocabulary
+      if p.tags contains term
+        assign found = found | append: '||' | append: term
+      endif
+    endfor
+    assign value = found | remove_first: '||' | split: '||' | join: ', ' | replace: 'Mokapot', 'Moka pot'
+  endif
+-%}
+
+{%- if value != blank or request.design_mode -%}
+  <div class="product-spec t-spec" {{ block.shopify_attributes }}>
+    <span>{{ block.settings.label | escape }}</span>
+    <span>{{ value | default: '—' }}</span>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .product-spec {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    align-items: baseline;
+    gap: 20px;
+    padding-block: 14px;
+    border-block-end: 1px solid var(--color-line);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Spec row",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Label",
+      "default": "Roast"
+    },
+    {
+      "type": "select",
+      "id": "source",
+      "label": "Value from",
+      "options": [
+        { "value": "text", "label": "Text below" },
+        { "value": "brew", "label": "Product tags: brew method" },
+        { "value": "roast", "label": "Product tags: roast" }
+      ],
+      "default": "text"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "value",
+      "label": "Value",
+      "info": "Use the dynamic source button to pull this from a product metafield."
+    }
+  ],
+  "presets": [
+    { "name": "Spec row" }
+  ]
+}
+{% endschema %}

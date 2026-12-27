@@ -1,0 +1,85 @@
+{% doc %}
+  Collapsible row: FAQs, brewing guides, shipping details. Content can be
+  typed in or pulled from a store page.
+
+  @example
+  {% content_for 'block', type: 'accordion', id: 'accordion' %}
+{% enddoc %}
+
+<details class="block-accordion" {% if block.settings.open %}open{% endif %} {{ block.shopify_attributes }}>
+  <summary class="block-accordion__summary t-body">
+    <span>{{ block.settings.heading }}</span>
+    <span class="block-accordion__icon" aria-hidden="true">{%- render 'icon', name: 'plus', class: 'icon--small' -%}</span>
+  </summary>
+  <div class="block-accordion__content rte t-body">
+    {%- if block.settings.page != blank -%}
+      {{ block.settings.page.content }}
+    {%- else -%}
+      {{ block.settings.content }}
+    {%- endif -%}
+  </div>
+</details>
+
+{% stylesheet %}
+  .block-accordion {
+    width: 100%;
+    border-block-end: 1px solid var(--color-line);
+  }
+  .block-accordion__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 56px;
+    padding-block: 12px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .block-accordion__summary::-webkit-details-marker {
+    display: none;
+  }
+  .block-accordion__icon {
+    color: var(--color-accent-text);
+    transition: transform 0.25s ease;
+  }
+  .block-accordion[open] .block-accordion__icon {
+    transform: rotate(45deg);
+  }
+  .block-accordion__content {
+    padding-block-end: 20px;
+    max-width: 70ch;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Collapsible row",
+  "tag": null,
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "How should I store my coffee?"
+    },
+    {
+      "type": "richtext",
+      "id": "content",
+      "label": "Content",
+      "default": "<p>Keep it in an airtight container away from light, heat and moisture.</p>"
+    },
+    {
+      "type": "page",
+      "id": "page",
+      "label": "Or use a page's content"
+    },
+    {
+      "type": "checkbox",
+      "id": "open",
+      "label": "Open by default",
+      "default": false
+    }
+  ],
+  "presets": [{ "name": "Collapsible row", "category": "Text" }]
+}
+{% endschema %}

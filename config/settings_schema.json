@@ -1,0 +1,505 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Vaishnavi Estate",
+    "theme_version": "1.0.0",
+    "theme_author": "Vaishnavi Estate",
+    "theme_documentation_url": "https://help.shopify.com/manual/online-store/themes",
+    "theme_support_url": "https://support.shopify.com/"
+  },
+  {
+    "name": "Logo and favicon",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "logo",
+        "label": "Logo mark"
+      },
+      {
+        "type": "range",
+        "id": "logo_height",
+        "label": "Logo height",
+        "min": 20,
+        "max": 120,
+        "step": 2,
+        "unit": "px",
+        "default": 52
+      },
+      {
+        "type": "checkbox",
+        "id": "show_wordmark",
+        "label": "Show store name next to logo",
+        "info": "The wordmark is set in the display serif.",
+        "default": true
+      },
+      {
+        "type": "image_picker",
+        "id": "favicon",
+        "label": "Favicon",
+        "info": "32 × 32px PNG"
+      }
+    ]
+  },
+  {
+    "name": "Colors",
+    "settings": [
+      {
+        "type": "color_scheme_group",
+        "id": "color_schemes",
+        "definition": [
+          {
+            "type": "color",
+            "id": "background",
+            "label": "Background",
+            "default": "#FFFFFF"
+          },
+          {
+            "type": "color_background",
+            "id": "background_gradient",
+            "label": "Background gradient",
+            "info": "Replaces the solid background when used."
+          },
+          {
+            "type": "color",
+            "id": "text",
+            "label": "Text and icons",
+            "default": "#341706"
+          },
+          {
+            "type": "color",
+            "id": "accent",
+            "label": "Accent (filled buttons, links, highlights)",
+            "default": "#7B1526"
+          },
+          {
+            "type": "color",
+            "id": "button_label",
+            "label": "Text on filled buttons",
+            "default": "#FFFFFF"
+          },
+          {
+            "type": "color",
+            "id": "surface",
+            "label": "Card surface",
+            "default": "#F4ECEE"
+          },
+          {
+            "type": "color",
+            "id": "border",
+            "label": "Hairline borders",
+            "default": "#E2CCCF"
+          },
+          {
+            "type": "color",
+            "id": "muted",
+            "label": "Muted text",
+            "default": "#85746A"
+          },
+          {
+            "type": "color",
+            "id": "secondary",
+            "label": "Amber button",
+            "default": "#FFCF71"
+          },
+          {
+            "type": "color",
+            "id": "secondary_label",
+            "label": "Text on amber",
+            "default": "#341706"
+          },
+          {
+            "type": "color",
+            "id": "highlight",
+            "label": "Highlight (badges, tags)",
+            "default": "#FFCF71"
+          }
+        ],
+        "role": {
+          "text": "text",
+          "background": {
+            "solid": "background",
+            "gradient": "background_gradient"
+          },
+          "links": "accent",
+          "icons": "text",
+          "primary_button": "accent",
+          "on_primary_button": "button_label",
+          "primary_button_border": "accent",
+          "secondary_button": "secondary",
+          "on_secondary_button": "secondary_label",
+          "secondary_button_border": "secondary"
+        }
+      },
+      {
+        "type": "paragraph",
+        "content": "Accent and muted text are adjusted automatically when needed so small type stays readable (4.5:1 contrast)."
+      }
+    ]
+  },
+  {
+    "name": "Typography",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Fonts load from Google Fonts."
+      },
+      {
+        "type": "select",
+        "id": "type_display",
+        "label": "Headings",
+        "options": [
+          {
+            "value": "ovo",
+            "label": "Ovo"
+          },
+          {
+            "value": "instrument_serif",
+            "label": "Instrument Serif"
+          },
+          {
+            "value": "fraunces",
+            "label": "Fraunces Soft"
+          },
+          {
+            "value": "dm_serif",
+            "label": "DM Serif Display"
+          },
+          {
+            "value": "young_serif",
+            "label": "Young Serif"
+          },
+          {
+            "value": "gloock",
+            "label": "Gloock"
+          }
+        ],
+        "default": "ovo"
+      },
+      {
+        "type": "select",
+        "id": "type_body",
+        "label": "Body text",
+        "options": [
+          {
+            "value": "mulish",
+            "label": "Mulish"
+          },
+          {
+            "value": "inclusive",
+            "label": "Inclusive Sans"
+          },
+          {
+            "value": "work_sans",
+            "label": "Work Sans"
+          },
+          {
+            "value": "public_sans",
+            "label": "Public Sans"
+          }
+        ],
+        "default": "mulish"
+      },
+      {
+        "type": "select",
+        "id": "type_mono",
+        "label": "Labels, buttons and prices",
+        "options": [
+          {
+            "value": "body",
+            "label": "Same as body"
+          },
+          {
+            "value": "jetbrains",
+            "label": "JetBrains Mono"
+          },
+          {
+            "value": "ibm_plex",
+            "label": "IBM Plex Mono"
+          },
+          {
+            "value": "space_mono",
+            "label": "Space Mono"
+          }
+        ],
+        "default": "body"
+      },
+      {
+        "type": "range",
+        "id": "display_scale",
+        "label": "Display heading scale",
+        "min": 70,
+        "max": 200,
+        "step": 5,
+        "unit": "%",
+        "default": 90
+      },
+      {
+        "type": "range",
+        "id": "display_tracking",
+        "label": "Heading letter spacing",
+        "info": "Applies to every heading. Lower is tighter.",
+        "min": -10,
+        "max": 0,
+        "step": 1,
+        "default": -4
+      }
+    ]
+  },
+  {
+    "name": "Layout",
+    "settings": [
+      {
+        "type": "select",
+        "id": "page_width",
+        "label": "Page width",
+        "options": [
+          {
+            "value": "1200px",
+            "label": "Standard (1200px)"
+          },
+          {
+            "value": "1440px",
+            "label": "Wide (1440px)"
+          },
+          {
+            "value": "200rem",
+            "label": "Full bleed"
+          }
+        ],
+        "default": "200rem"
+      },
+      {
+        "type": "range",
+        "id": "page_margin",
+        "label": "Page margin",
+        "min": 10,
+        "max": 80,
+        "step": 2,
+        "unit": "px",
+        "default": 20
+      },
+      {
+        "type": "range",
+        "id": "grid_gap",
+        "label": "Grid spacing",
+        "min": 0,
+        "max": 40,
+        "step": 2,
+        "unit": "px",
+        "default": 20
+      }
+    ]
+  },
+  {
+    "name": "Shapes",
+    "settings": [
+      {
+        "type": "range",
+        "id": "radius_card",
+        "label": "Card and image corner radius",
+        "min": 0,
+        "max": 24,
+        "step": 1,
+        "unit": "px",
+        "default": 12
+      },
+      {
+        "type": "range",
+        "id": "radius_button",
+        "label": "Button and badge corner radius",
+        "min": 0,
+        "max": 50,
+        "step": 1,
+        "unit": "px",
+        "default": 50
+      },
+      {
+        "type": "range",
+        "id": "radius_input",
+        "label": "Input corner radius",
+        "min": 0,
+        "max": 24,
+        "step": 1,
+        "unit": "px",
+        "default": 12
+      }
+    ]
+  },
+  {
+    "name": "Motion",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "smooth_scroll",
+        "label": "Smooth wheel scrolling",
+        "info": "Desktop only. Turned off for visitors who prefer reduced motion.",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "motion_reveals",
+        "label": "Reveal headlines and photos on scroll",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "motion_parallax",
+        "label": "Parallax on full-width photos",
+        "default": false
+      }
+    ]
+  },
+  {
+    "name": "Product cards",
+    "settings": [
+      {
+        "type": "select",
+        "id": "card_image_ratio",
+        "label": "Image ratio",
+        "options": [
+          {
+            "value": "1 / 1",
+            "label": "Square"
+          },
+          {
+            "value": "4 / 5",
+            "label": "Portrait"
+          },
+          {
+            "value": "3 / 4",
+            "label": "Tall"
+          }
+        ],
+        "default": "1 / 1"
+      },
+      {
+        "type": "select",
+        "id": "card_image_fit",
+        "label": "Image fit",
+        "options": [
+          {
+            "value": "contain",
+            "label": "Show whole pack"
+          },
+          {
+            "value": "cover",
+            "label": "Fill the frame"
+          }
+        ],
+        "default": "contain"
+      },
+      {
+        "type": "checkbox",
+        "id": "card_show_secondary_image",
+        "label": "Show second image on hover",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "card_quick_add",
+        "label": "Show quick add",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "card_show_tasting",
+        "label": "Show tasting notes",
+        "info": "From the product metafield custom.tasting_notes.",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "card_show_roast",
+        "label": "Show roast level",
+        "info": "From the metafield custom.roast_level (1 to 5), or read from the product title and tags, for example “Medium Roast”.",
+        "default": false
+      }
+    ]
+  },
+  {
+    "name": "Cart",
+    "settings": [
+      {
+        "type": "select",
+        "id": "cart_type",
+        "label": "When something is added",
+        "options": [
+          {
+            "value": "drawer",
+            "label": "Open cart drawer"
+          },
+          {
+            "value": "page",
+            "label": "Go to cart page"
+          }
+        ],
+        "default": "drawer"
+      },
+      {
+        "type": "number",
+        "id": "free_shipping_threshold",
+        "label": "Free shipping threshold",
+        "info": "In your store currency, without decimals. Leave empty to hide the progress bar.",
+        "default": 600
+      },
+      {
+        "type": "checkbox",
+        "id": "cart_show_note",
+        "label": "Show order note",
+        "default": true
+      }
+    ]
+  },
+  {
+    "name": "Search",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "predictive_search",
+        "label": "Show results while typing",
+        "default": true
+      }
+    ]
+  },
+  {
+    "name": "Social media",
+    "settings": [
+      {
+        "type": "text",
+        "id": "social_instagram",
+        "label": "Instagram",
+        "placeholder": "https://instagram.com/"
+      },
+      {
+        "type": "text",
+        "id": "social_facebook",
+        "label": "Facebook",
+        "placeholder": "https://facebook.com/"
+      },
+      {
+        "type": "text",
+        "id": "social_youtube",
+        "label": "YouTube",
+        "placeholder": "https://youtube.com/"
+      },
+      {
+        "type": "text",
+        "id": "social_x",
+        "label": "X (Twitter)",
+        "placeholder": "https://x.com/"
+      },
+      {
+        "type": "text",
+        "id": "social_linkedin",
+        "label": "LinkedIn",
+        "placeholder": "https://linkedin.com/"
+      },
+      {
+        "type": "text",
+        "id": "social_whatsapp",
+        "label": "WhatsApp",
+        "placeholder": "https://wa.me/91..."
+      }
+    ]
+  }
+]

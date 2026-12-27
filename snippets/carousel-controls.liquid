@@ -1,0 +1,94 @@
+{% doc %}
+  Dots and arrows below a <scroll-carousel> track. The dots are created by
+  the script, one per page of cards, and everything hides when all cards fit.
+
+  @example
+  {% render 'carousel-controls' %}
+{% enddoc %}
+
+<div class="carousel-controls container" data-carousel-controls hidden>
+  <div class="carousel-controls__dots" data-carousel-dots data-label="{{ 'accessibility.go_to_slide' | t: number: '[n]' }}"></div>
+  <div class="carousel-controls__arrows">
+    <button type="button" data-carousel-prev aria-label="{{ 'accessibility.previous' | t }}">&larr;</button>
+    <button type="button" data-carousel-next aria-label="{{ 'accessibility.next' | t }}">&rarr;</button>
+  </div>
+</div>
+
+{% stylesheet %}
+  scroll-carousel {
+    display: block;
+  }
+  /* Cells touch and are separated by hairlines. --cols sets the desktop count. */
+  .carousel__track {
+    position: relative;
+    display: flex;
+    overflow-x: auto;
+    border-block: 1px solid var(--color-line);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .carousel__track::-webkit-scrollbar {
+    display: none;
+  }
+  .carousel__track > * {
+    flex: 0 0 85%;
+    min-width: 0;
+    border-inline-end: 1px solid var(--color-line);
+    scroll-snap-align: start;
+  }
+  @media (min-width: 640px) {
+    .carousel__track > * {
+      flex-basis: 50%;
+    }
+  }
+  @media (min-width: 990px) {
+    .carousel__track > * {
+      flex-basis: calc(100% / var(--cols, 4));
+    }
+  }
+  .carousel-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 8px;
+    color: var(--color-accent-text);
+  }
+  .carousel-controls__dots {
+    display: flex;
+    margin-inline-start: -8px;
+  }
+  .carousel-controls__dots button {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 32px;
+  }
+  .carousel-controls__dots button::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border: 1px solid var(--color-accent-text);
+    border-radius: 50%;
+    transition: background-color 0.15s ease;
+  }
+  .carousel-controls__dots button[aria-current='true']::before {
+    background: var(--color-accent-text);
+  }
+  .carousel-controls__arrows {
+    display: flex;
+    margin-inline-end: -10px;
+  }
+  .carousel-controls__arrows button {
+    width: 44px;
+    height: 44px;
+    font-size: 1.5rem;
+    line-height: 1;
+    transition: opacity 0.15s ease;
+  }
+  .carousel-controls__arrows button:hover {
+    opacity: 0.6;
+  }
+  .carousel-controls__arrows button:disabled {
+    opacity: 0.3;
+  }
+{% endstylesheet %}

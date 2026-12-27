@@ -1,0 +1,98 @@
+{% doc %}
+  Video in a rounded frame: a file uploaded to Shopify (plays muted and
+  looped, like moving photography) or a YouTube/Vimeo link.
+
+  @example
+  {% content_for 'block', type: 'video', id: 'video' %}
+{% enddoc %}
+
+<div class="block-video" {{ block.shopify_attributes }}>
+  <div class="media" style="--ratio: {{ block.settings.ratio }};">
+    {%- if block.settings.video != blank -%}
+      {{
+        block.settings.video
+        | video_tag:
+          autoplay: block.settings.autoplay,
+          loop: block.settings.autoplay,
+          muted: block.settings.autoplay,
+          controls: true,
+          playsinline: true,
+          preload: 'metadata',
+          image_size: '1500x'
+      }}
+    {%- elsif block.settings.video_url != blank -%}
+      {%- if block.settings.video_url.type == 'youtube' -%}
+        <iframe
+          src="https://www.youtube-nocookie.com/embed/{{ block.settings.video_url.id }}?rel=0"
+          title="{{ block.settings.title | escape }}"
+          loading="lazy"
+          allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      {%- else -%}
+        <iframe
+          src="https://player.vimeo.com/video/{{ block.settings.video_url.id }}"
+          title="{{ block.settings.title | escape }}"
+          loading="lazy"
+          allow="autoplay; fullscreen; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      {%- endif -%}
+    {%- else -%}
+      {{ 'lifestyle-2' | placeholder_svg_tag: 'placeholder-svg' }}
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .block-video {
+    width: 100%;
+  }
+  .block-video iframe {
+    border: 0;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Video",
+  "tag": null,
+  "settings": [
+    {
+      "type": "video",
+      "id": "video",
+      "label": "Uploaded video"
+    },
+    {
+      "type": "video_url",
+      "id": "video_url",
+      "label": "Or YouTube / Vimeo link",
+      "accept": ["youtube", "vimeo"]
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Video title (for screen readers)",
+      "default": "A morning on the estate"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Autoplay muted on loop (uploaded video)",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "ratio",
+      "label": "Shape",
+      "options": [
+        { "value": "16 / 9", "label": "Wide" },
+        { "value": "4 / 5", "label": "Portrait" },
+        { "value": "1 / 1", "label": "Square" }
+      ],
+      "default": "16 / 9"
+    }
+  ],
+  "presets": [{ "name": "Video", "category": "Media" }]
+}
+{% endschema %}

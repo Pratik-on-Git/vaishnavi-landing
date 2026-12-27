@@ -1,0 +1,43 @@
+{% doc %}
+  Social profiles from Theme settings › Social media as small text links.
+
+  @param {string} [email] - Adds an email link at the end
+
+  @example
+  {% render 'social-text-links', email: 'hello@example.com' %}
+{% enddoc %}
+
+{%- assign networks = 'instagram,facebook,youtube,x,linkedin,whatsapp' | split: ',' -%}
+<ul class="social-text t-caption" role="list">
+  {%- for network in networks -%}
+    {%- liquid
+      assign key = 'social_' | append: network
+      assign label_key = 'social.' | append: network
+    -%}
+    {%- if settings[key] != blank -%}
+      <li><a href="{{ settings[key] }}" target="_blank" rel="noopener">{{ label_key | t }}</a></li>
+    {%- endif -%}
+  {%- endfor -%}
+  {%- if email != blank -%}
+    <li><a href="mailto:{{ email | escape }}">{{ 'contact.email' | t }}</a></li>
+  {%- endif -%}
+</ul>
+
+{% stylesheet %}
+  .social-text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 20px;
+  }
+  .social-text a {
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+    color: var(--color-text);
+    transition: opacity 0.15s ease;
+  }
+  .social-text a:hover {
+    opacity: 0.6;
+  }
+{% endstylesheet %}

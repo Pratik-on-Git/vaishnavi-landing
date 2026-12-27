@@ -1,0 +1,128 @@
+{% comment %} Latest articles in a hairline grid. {% endcomment %}
+
+{%- liquid
+  assign journal = section.settings.blog
+  assign link_url = section.settings.link | default: journal.url
+-%}
+
+<section {% render 'section-style', section: section, class: 'featured-blog' %}>
+  {% render 'section-head',
+    eyebrow: section.settings.eyebrow,
+    title: section.settings.heading,
+    link_label: section.settings.link_label,
+    link_url: link_url
+  %}
+  <ul class="grid" role="list" style="--cols: {{ section.settings.columns }}; --cols-tablet: 2;">
+    {%- if journal.articles_count > 0 -%}
+      {%- for article in journal.articles limit: section.settings.limit -%}
+        <li>{% render 'article-card', article: article, show_excerpt: section.settings.show_excerpt %}</li>
+      {%- endfor -%}
+    {%- elsif request.design_mode -%}
+      <li class="featured-blog__empty">{{ 'blog.choose_blog' | t }}</li>
+    {%- endif -%}
+  </ul>
+</section>
+
+{% stylesheet %}
+  .featured-blog__empty {
+    padding: 24px var(--page-margin);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Blog posts",
+  "settings": [
+    {
+      "type": "blog",
+      "id": "blog",
+      "label": "Blog"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "eyebrow",
+      "label": "Small label",
+      "default": "Dispatch"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "From the Journal"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link label",
+      "default": "More news"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    },
+    {
+      "type": "range",
+      "id": "limit",
+      "label": "Number of posts",
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "Columns on desktop",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "checkbox",
+      "id": "show_excerpt",
+      "label": "Show excerpts",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Blog posts",
+      "category": "Storytelling"
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  }
+}
+{% endschema %}

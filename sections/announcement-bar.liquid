@@ -1,0 +1,122 @@
+{%- liquid
+  assign scheme = section.settings.color_scheme.id | default: 'scheme-3'
+  assign phrases = section.settings.text | newline_to_br | split: '<br />'
+-%}
+
+<announcement-bar
+  class="announcement{% if section.settings.sticky %} announcement--sticky{% endif %} color-{{ scheme }} color-scheme"
+  data-key="{{ section.settings.text | md5 }}"
+>
+  {%- if section.settings.link != blank -%}<a class="announcement__link" href="{{ section.settings.link }}">{%- endif -%}
+  {%- if section.settings.scroll -%}
+    {% render 'marquee', items: phrases, duration: section.settings.speed, repeat: 8 %}
+  {%- else -%}
+    <p class="announcement__text">{{ section.settings.text | escape }}</p>
+  {%- endif -%}
+  {%- if section.settings.link != blank -%}</a>{%- endif -%}
+
+  {%- if section.settings.dismissible -%}
+    <button type="button" class="announcement__close" data-dismiss aria-label="{{ 'accessibility.close' | t }}">
+      {%- render 'icon', name: 'close', class: 'icon--small' -%}
+    </button>
+  {%- endif -%}
+</announcement-bar>
+
+{% stylesheet %}
+  .announcement-section:has(.announcement--sticky) {
+    position: sticky;
+    top: 0;
+    z-index: 31;
+  }
+  .announcement {
+    position: relative;
+    display: block;
+    padding-block: 7px;
+  }
+  .announcement__link {
+    display: block;
+  }
+  .announcement__text {
+    padding-inline: var(--page-margin);
+    font-size: var(--text-ui);
+    line-height: 1.3;
+    text-align: center;
+    text-transform: uppercase;
+  }
+  .announcement:has(.announcement__close) .announcement__text {
+    padding-inline: 48px;
+  }
+  @media (max-width: 749px) {
+    .announcement__text {
+      font-size: 0.75rem;
+      text-wrap: balance;
+    }
+  }
+  .announcement__close {
+    position: absolute;
+    inset: 0 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    background: var(--color-bg);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Announcement bar",
+  "class": "announcement-section",
+  "settings": [
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Message",
+      "info": "Put each message on its own line.",
+      "default": "Spend ₹600 to get free shipping"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    },
+    {
+      "type": "checkbox",
+      "id": "scroll",
+      "label": "Scroll the message",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "label": "Seconds per loop",
+      "min": 20,
+      "max": 120,
+      "step": 5,
+      "unit": "s",
+      "default": 60,
+      "visible_if": "{{ section.settings.scroll }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky",
+      "label": "Keep visible while scrolling",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "dismissible",
+      "label": "Let visitors close the bar",
+      "default": false
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-3"
+    }
+  ],
+  "enabled_on": {
+    "groups": ["header"]
+  }
+}
+{% endschema %}

@@ -1,0 +1,42 @@
+{% doc %}
+  The product description from Shopify admin.
+
+  @example
+  {% content_for 'block', type: '_product-description', id: 'description' %}
+{% enddoc %}
+
+{%- assign p = closest.product -%}
+{%- if p.description != blank -%}
+  <div class="product-description rte {{ block.settings.size }}" {{ block.shopify_attributes }}>
+    {{ p.description }}
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .product-description {
+    padding-block-start: 24px;
+    border-block-start: 1px solid var(--color-line);
+  }
+  .product-description > * {
+    max-width: 68ch;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Description",
+  "tag": null,
+  "settings": [
+    {
+      "type": "select",
+      "id": "size",
+      "label": "Size",
+      "options": [
+        { "value": "t-body-lg", "label": "Large" },
+        { "value": "t-body", "label": "Regular" }
+      ],
+      "default": "t-body"
+    }
+  ]
+}
+{% endschema %}

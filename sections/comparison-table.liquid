@@ -1,0 +1,161 @@
+{% comment %} Two things compared, trait by trait. {% endcomment %}
+
+<section {% render 'section-style', section: section, class: 'comparison' %}>
+  {% render 'section-head', eyebrow: section.settings.eyebrow, title: section.settings.heading %}
+  <div class="comparison__scroll" tabindex="0" role="region" aria-label="{{ section.settings.first | escape }} / {{ section.settings.second | escape }}">
+    <table>
+      <thead class="t-spec">
+        <tr>
+          <th scope="col">{{ section.settings.trait | escape }}</th>
+          <th scope="col">{{ section.settings.first | escape }}</th>
+          <th scope="col">{{ section.settings.second | escape }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {%- for block in section.blocks -%}
+          <tr {{ block.shopify_attributes }}>
+            <th scope="row">{{ block.settings.trait | escape }}</th>
+            <td>{{ block.settings.first | escape }}</td>
+            <td class="t-accent">{{ block.settings.second | escape }}</td>
+          </tr>
+        {%- endfor -%}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% stylesheet %}
+  .comparison__scroll {
+    position: relative;
+    overflow-x: auto;
+    border-block-start: 1px solid var(--color-line);
+  }
+  .comparison table {
+    width: 100%;
+    min-width: 30rem;
+    table-layout: fixed;
+  }
+  .comparison tr {
+    border-block-end: 1px solid var(--color-line);
+  }
+  .comparison :is(th, td) {
+    padding: 16px;
+    font-weight: 400;
+    text-align: start;
+  }
+  .comparison :is(th, td):first-child {
+    padding-inline-start: var(--page-margin);
+  }
+  .comparison thead {
+    text-transform: uppercase;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Comparison table",
+  "max_blocks": 16,
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "eyebrow",
+      "label": "Small label"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "trait",
+      "label": "First column title",
+      "default": "Trait"
+    },
+    {
+      "type": "text",
+      "id": "first",
+      "label": "Second column title",
+      "default": "Arabica"
+    },
+    {
+      "type": "text",
+      "id": "second",
+      "label": "Third column title",
+      "default": "Robusta"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "row",
+      "name": "Row",
+      "settings": [
+        {
+          "type": "text",
+          "id": "trait",
+          "label": "Trait",
+          "default": "Caffeine"
+        },
+        {
+          "type": "text",
+          "id": "first",
+          "label": "Second column",
+          "default": "1.2%"
+        },
+        {
+          "type": "text",
+          "id": "second",
+          "label": "Third column",
+          "default": "2.7%"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Comparison table",
+      "category": "Storytelling",
+      "blocks": [
+        {
+          "type": "row"
+        },
+        {
+          "type": "row"
+        }
+      ]
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  }
+}
+{% endschema %}

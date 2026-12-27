@@ -1,0 +1,164 @@
+{%- liquid
+  assign limit = section.settings.limit
+  assign product_id = product.id | default: section.settings.product.id
+-%}
+
+<section {% render 'section-style', section: section, class: 'recommendations' %}>
+  <product-recommendations
+    data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product_id }}&limit={{ limit }}&intent={{ section.settings.intent }}"
+  >
+    {%- if recommendations.performed? and recommendations.products_count > 0 -%}
+      {% render 'section-head',
+        eyebrow: section.settings.eyebrow,
+        title: section.settings.heading,
+        count: recommendations.products_count,
+        link_label: section.settings.link_label,
+        link_url: routes.all_products_collection_url
+      %}
+      <scroll-carousel>
+        <ul class="carousel__track" role="list" data-carousel-track style="--cols: {{ section.settings.columns }};">
+          {%- for rec in recommendations.products -%}
+            <li>{% render 'product-card', product: rec %}</li>
+          {%- endfor -%}
+        </ul>
+        {% render 'carousel-controls' %}
+      </scroll-carousel>
+    {%- endif -%}
+  </product-recommendations>
+  {%- if product and section.settings.show_breadcrumb -%}
+    <nav class="recommendations__trail rule-top t-spec" aria-label="{{ 'accessibility.breadcrumb' | t }}">
+      <ol class="container" role="list">
+        <li><a href="{{ routes.root_url }}">{{ 'general.home' | t }}</a></li>
+        <li><a href="{{ routes.all_products_collection_url }}">{{ 'general.shop' | t }}</a></li>
+        <li><span aria-current="page">{{ product.title | escape }}</span></li>
+      </ol>
+    </nav>
+  {%- endif -%}
+</section>
+
+{% stylesheet %}
+  .recommendations__trail ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding-block: 16px;
+  }
+  .recommendations__trail li + li::before {
+    content: '/';
+    margin-inline-end: 12px;
+  }
+  .recommendations__trail a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Product recommendations",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "eyebrow",
+      "label": "Small label",
+      "default": "Also from the estate"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "You May Also Like"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link label",
+      "default": "View all"
+    },
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Product",
+      "info": "Only needed outside the product page."
+    },
+    {
+      "type": "select",
+      "id": "intent",
+      "label": "Show",
+      "options": [
+        {
+          "value": "related",
+          "label": "Related products"
+        },
+        {
+          "value": "complementary",
+          "label": "Complementary products"
+        }
+      ],
+      "default": "related"
+    },
+    {
+      "type": "range",
+      "id": "limit",
+      "label": "Number of products",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "Columns on desktop",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "checkbox",
+      "id": "show_breadcrumb",
+      "label": "Show breadcrumb on product pages",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product recommendations",
+      "category": "Products"
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  }
+}
+{% endschema %}

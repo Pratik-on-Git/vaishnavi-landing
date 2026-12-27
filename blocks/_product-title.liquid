@@ -1,0 +1,61 @@
+{% doc %}
+  Product title in the display serif.
+
+  @example
+  {% content_for 'block', type: '_product-title', id: 'title' %}
+{% enddoc %}
+
+{%- liquid
+  assign p = closest.product
+  assign tag = 'h2'
+  if block.settings.as_h1
+    assign tag = 'h1'
+  endif
+-%}
+<div class="product-title" {{ block.shopify_attributes }}>
+  {%- if block.settings.show_vendor and p.vendor != blank -%}
+    <p class="t-label">{{ p.vendor | escape }}</p>
+  {%- endif -%}
+  <{{ tag }} class="{{ block.settings.size }}">{{ p.title | escape }}</{{ tag }}>
+</div>
+
+{% stylesheet %}
+  .product-title {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Title",
+  "tag": null,
+  "settings": [
+    {
+      "type": "select",
+      "id": "size",
+      "label": "Size",
+      "options": [
+        { "value": "t-display-xl", "label": "Extra large" },
+        { "value": "t-display-lg", "label": "Large" },
+        { "value": "t-display", "label": "Medium" }
+      ],
+      "default": "t-display-xl"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show vendor above title",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "as_h1",
+      "label": "Use as page H1",
+      "info": "Turn off when this block is used outside the product page.",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

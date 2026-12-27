@@ -1,0 +1,150 @@
+{% comment %}
+  A tall photo or video tile beside two products. The products stay in view
+  while the tile scrolls past. Alternate the side from one to the next.
+{% endcomment %}
+
+{%- liquid
+  assign source = section.settings.collection
+  assign picks = section.settings.products
+  assign parallax = 0
+  if section.settings.parallax
+    assign parallax = 0.08
+  endif
+  assign link = section.settings.link | default: source.url
+-%}
+
+<section {% render 'section-style', section: section, class: 'collection-feature' %}>
+  <div class="container collection-feature__grid collection-feature__grid--{{ section.settings.position }}">
+    <div class="collection-feature__tile on-media" data-parallax-frame data-reveal>
+      {% render 'media-layer',
+        image: section.settings.image,
+        video: section.settings.video,
+        video_url: section.settings.video_url,
+        sizes: '(min-width: 990px) 50vw, 100vw',
+        parallax: parallax,
+        placeholder: 'lifestyle-1',
+        control: 'top'
+      %}
+      <div class="collection-feature__text">
+        <h2 class="t-display-lg">{{ section.settings.heading | default: source.title }}</h2>
+        <div class="collection-feature__aside">
+          {%- if section.settings.text != blank -%}
+            <div class="t-body">{{ section.settings.text }}</div>
+          {%- endif -%}
+          {%- if section.settings.button_label != blank and link != blank -%}
+            <a class="btn btn--outline btn--block" href="{{ link }}">{{ section.settings.button_label | escape }}</a>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+
+    <ul class="collection-feature__products" role="list">
+      {%- if picks.count > 0 -%}
+        {%- for product in picks -%}
+          <li>{% render 'product-card', product: product, sizes: '(min-width: 990px) 25vw, 50vw' %}</li>
+        {%- endfor -%}
+      {%- elsif source.products_count > 0 -%}
+        {%- for product in source.products limit: 2 -%}
+          <li>{% render 'product-card', product: product, sizes: '(min-width: 990px) 25vw, 50vw' %}</li>
+        {%- endfor -%}
+      {%- else -%}
+        {%- for i in (1..2) -%}
+          <li>{% render 'product-card', placeholder_index: i %}</li>
+        {%- endfor -%}
+      {%- endif -%}
+    </ul>
+  </div>
+</section>
+
+{% stylesheet %}
+  .collection-feature__grid {
+    display: grid;
+    gap: var(--grid-gap);
+  }
+  .collection-feature__tile {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: 125vw;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+  }
+  .collection-feature__tile::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(to top, rgb(52 23 6 / 0.88), rgb(52 23 6 / 0.5) 35%, transparent 70%);
+  }
+  .collection-feature__text {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: 20px;
+    width: 100%;
+    padding: clamp(18px, 1.8vw, 32px);
+  }
+  .collection-feature__aside {
+    display: grid;
+    gap: 24px;
+  }
+  .collection-feature__products {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--grid-gap);
+    align-self: start;
+  }
+  @media (min-width: 990px) {
+    .collection-feature__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .collection-feature__grid--right .collection-feature__tile {
+      order: 2;
+    }
+    .collection-feature__tile {
+      min-height: min(62vw, 1200px);
+    }
+    .collection-feature__aside {
+      width: 42%;
+      min-width: 260px;
+      margin-inline-start: auto;
+    }
+    .collection-feature__products {
+      position: sticky;
+      top: calc(var(--sticky-top, 110px) + 10px);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Collection feature",
+  "settings": [
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    { "type": "product_list", "id": "products", "label": "Products beside the tile", "limit": 2, "info": "Leave empty to show the first two in the collection." },
+    { "type": "header", "content": "Tile" },
+    { "type": "image_picker", "id": "image", "label": "Photo" },
+    { "type": "video", "id": "video", "label": "Video", "info": "Plays silently on a loop. Replaces the photo once it starts." },
+    { "type": "text", "id": "video_url", "label": "Or direct link to an .mp4", "info": "Copy it from Content › Files." },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "info": "Leave empty to use the collection name." },
+    { "type": "richtext", "id": "text", "label": "Text" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop the collection" },
+    { "type": "url", "id": "link", "label": "Button link", "info": "Defaults to the collection." },
+    {
+      "type": "select", "id": "position", "label": "Tile position on desktop",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    { "type": "checkbox", "id": "parallax", "label": "Parallax", "default": true },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 160, "step": 10, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 160, "step": 10, "unit": "px", "default": 20 }
+  ],
+  "presets": [{ "name": "Collection feature", "category": "Products" }],
+  "disabled_on": { "groups": ["header", "footer"] }
+}
+{% endschema %}

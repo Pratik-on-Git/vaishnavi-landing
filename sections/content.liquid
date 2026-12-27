@@ -1,0 +1,192 @@
+{% comment %}
+  The flexible canvas: any combination of blocks in a column or a row of
+  columns. Presets cover the color band, editorial statements, stats rows,
+  newsletter, image pairs and FAQs.
+{% endcomment %}
+
+<section {% render 'section-style', section: section, class: 'content-section' %}>
+  <div
+    class="container content-section__inner content-section__inner--{{ section.settings.layout }}"
+    style="--cols: {{ section.settings.columns }}; --align: {{ section.settings.alignment }}; --gap: {{ section.settings.gap }}px;"
+  >
+    {% content_for 'blocks' %}
+  </div>
+</section>
+
+{% stylesheet %}
+  .content-section__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: var(--align);
+    gap: var(--gap);
+  }
+  .content-section__inner--columns {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+  @media (min-width: 750px) {
+    .content-section__inner--columns {
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    }
+    .content-section__inner--columns > .block-running-head {
+      grid-column: 1 / -1;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Content",
+  "blocks": [{ "type": "@theme" }, { "type": "@app" }],
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "options": [
+        { "value": "stack", "label": "Stacked" },
+        { "value": "columns", "label": "Columns" }
+      ],
+      "default": "stack"
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "Columns on desktop",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 3,
+      "visible_if": "{{ section.settings.layout == 'columns' }}"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Alignment",
+      "visible_if": "{{ section.settings.layout == 'stack' }}",
+      "options": [
+        { "value": "flex-start", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "flex-end", "label": "Right" }
+      ],
+      "default": "flex-start"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Gap between blocks",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 240,
+      "step": 10,
+      "unit": "px",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 240,
+      "step": 10,
+      "unit": "px",
+      "default": 50
+    }
+  ],
+  "presets": [
+    {
+      "name": "Content",
+      "category": "Basic",
+      "blocks": {
+        "heading": { "type": "heading", "settings": { "heading": "Brew. Learn. <em>Repeat.</em>" } },
+        "text": { "type": "text" }
+      },
+      "block_order": ["heading", "text"]
+    },
+    {
+      "name": "Color band",
+      "category": "Banners",
+      "settings": { "color_scheme": "scheme-3", "padding_top": 80, "padding_bottom": 80, "gap": 30 },
+      "blocks": {
+        "label": { "type": "running-head", "settings": { "label": "Freshly ground on order" } },
+        "heading": {
+          "type": "heading",
+          "settings": { "heading": "Fresh coffee. Straight to your door.", "size": "t-display-lg", "color": "accent", "max_width": "18ch" }
+        },
+        "button": { "type": "button", "settings": { "label": "Shop fresh coffee" } }
+      },
+      "block_order": ["label", "heading", "button"]
+    },
+    {
+      "name": "Stats row",
+      "category": "Storytelling",
+      "settings": { "layout": "columns", "columns": 3, "gap": 10 },
+      "blocks": {
+        "s1": { "type": "stat", "settings": { "label": "Estate planted", "value": "1928", "text": "Our family planted its first coffee in Coorg." } },
+        "s2": { "type": "stat", "settings": { "label": "Generations", "value": "Four", "text": "One family, one hillside." } },
+        "s3": { "type": "stat", "settings": { "label": "The estate", "value": "200 acres", "text": "In Perumbubetta, Pollibetta." } }
+      },
+      "block_order": ["s1", "s2", "s3"]
+    },
+    {
+      "name": "Newsletter",
+      "category": "Forms",
+      "settings": { "color_scheme": "scheme-2", "gap": 30 },
+      "blocks": {
+        "label": { "type": "running-head", "settings": { "label": "Letters from the estate" } },
+        "heading": { "type": "heading", "settings": { "heading": "Fresh coffee. Straight to your door.", "max_width": "18ch" } },
+        "text": { "type": "text", "settings": { "text": "<p>Harvest notes, brewing guides and first word on new roasts.</p>" } },
+        "signup": { "type": "email-signup" }
+      },
+      "block_order": ["label", "heading", "text", "signup"]
+    },
+    {
+      "name": "Image pair",
+      "category": "Media",
+      "settings": { "layout": "columns", "columns": 2, "gap": 10 },
+      "blocks": {
+        "i1": { "type": "image", "settings": { "ratio": "4 / 5" } },
+        "i2": { "type": "image", "settings": { "ratio": "4 / 5" } }
+      },
+      "block_order": ["i1", "i2"]
+    },
+    {
+      "name": "FAQ",
+      "category": "Text",
+      "settings": { "gap": 0 },
+      "blocks": {
+        "label": { "type": "running-head", "settings": { "label": "Questions" } },
+        "spacer": { "type": "spacer", "settings": { "height": 30 } },
+        "q1": { "type": "accordion" },
+        "q2": {
+          "type": "accordion",
+          "settings": {
+            "heading": "Which grind should I choose?",
+            "content": "<p>Fine for espresso and South Indian filter, medium for pour-over and moka pot, coarse for French press. Not sure? Choose whole beans and grind just before brewing.</p>"
+          }
+        }
+      },
+      "block_order": ["label", "spacer", "q1", "q2"]
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header"]
+  }
+}
+{% endschema %}

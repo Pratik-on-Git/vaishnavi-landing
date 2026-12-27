@@ -1,0 +1,129 @@
+{% comment %}
+  Drag-along rail mixing quote cards with photos and videos. Use it for
+  customer reviews, or for words from the estate.
+{% endcomment %}
+
+<section {% render 'section-style', section: section, class: 'story-rail' %}>
+  <scroll-carousel class="container">
+    <div class="carousel__header">
+      <h2 class="t-display-lg">{{ section.settings.heading }}</h2>
+      {% render 'carousel-controls' %}
+    </div>
+    <ul class="carousel__track story-rail__track" role="list" data-carousel-track tabindex="0" aria-label="{{ section.settings.heading | strip_html | escape }}">
+      {%- for block in section.blocks -%}
+        <li {{ block.shopify_attributes }}>
+          {%- case block.type -%}
+            {%- when 'quote' -%}
+              <figure class="story-rail__quote">
+                <blockquote class="t-heading">“{{ block.settings.quote }}”</blockquote>
+                <figcaption>
+                  <span class="story-rail__name">{{ block.settings.name | escape }}</span>
+                  {%- if block.settings.detail != blank -%}
+                    <span class="t-body t-muted">{{ block.settings.detail | escape }}</span>
+                  {%- endif -%}
+                </figcaption>
+              </figure>
+            {%- when 'media' -%}
+              <div class="story-rail__media">
+                {% render 'media-layer',
+                  image: block.settings.image,
+                  video: block.settings.video,
+                  video_url: block.settings.video_url,
+                  sizes: '(min-width: 990px) 25vw, 80vw',
+                  placeholder: 'lifestyle-1'
+                %}
+              </div>
+          {%- endcase -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+  </scroll-carousel>
+</section>
+
+{% stylesheet %}
+  .story-rail {
+    overflow: hidden;
+  }
+  /* The rail runs off the right edge of the screen, like a contact sheet. */
+  .story-rail__track {
+    margin-inline-end: calc(var(--page-margin) * -1);
+    padding-inline-end: var(--page-margin);
+  }
+  .story-rail__track > li {
+    flex: 0 0 min(78vw, 340px);
+  }
+  .story-rail__quote,
+  .story-rail__media {
+    position: relative;
+    height: 100%;
+    min-height: 440px;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+  }
+  .story-rail__quote {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 40px;
+    padding: 28px;
+    border: 1px solid var(--color-input-border);
+  }
+  .story-rail__quote blockquote {
+    line-height: 1.3;
+    text-indent: -0.42em;
+    text-wrap: pretty;
+  }
+  .story-rail__quote figcaption {
+    display: grid;
+    gap: 2px;
+  }
+  .story-rail__name {
+    font-size: 1.125rem;
+  }
+  @media (min-width: 990px) {
+    .story-rail__track > li {
+      flex-basis: clamp(340px, 22.2vw, 480px);
+    }
+    .story-rail__quote,
+    .story-rail__media {
+      min-height: clamp(460px, 28vw, 620px);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Quotes and photos rail",
+  "max_blocks": 16,
+  "blocks": [
+    {
+      "type": "quote",
+      "name": "Quote",
+      "settings": [
+        { "type": "textarea", "id": "quote", "label": "Quote", "info": "Without quotation marks. Use real words from real people.", "default": "Add a customer review here." },
+        { "type": "text", "id": "name", "label": "Name", "default": "Customer name" },
+        { "type": "text", "id": "detail", "label": "Detail", "info": "For example the coffee they bought." }
+      ]
+    },
+    {
+      "type": "media",
+      "name": "Photo or video",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Photo" },
+    { "type": "video", "id": "video", "label": "Video", "info": "Plays silently on a loop. Replaces the photo once it starts." },
+    { "type": "text", "id": "video_url", "label": "Or direct link to an .mp4", "info": "Copy it from Content › Files." }
+      ]
+    }
+  ],
+  "settings": [
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Something for everyone" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 160, "step": 10, "unit": "px", "default": 100 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 160, "step": 10, "unit": "px", "default": 110 }
+  ],
+  "presets": [
+    { "name": "Quotes and photos rail", "category": "Storytelling", "blocks": [{ "type": "media" }, { "type": "quote" }, { "type": "media" }, { "type": "quote" }] }
+  ],
+  "disabled_on": { "groups": ["header", "footer"] }
+}
+{% endschema %}

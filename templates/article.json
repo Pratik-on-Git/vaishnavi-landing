@@ -1,0 +1,25 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-article",
+      "settings": {}
+    },
+    "more": {
+      "type": "featured-blog",
+      "settings": {
+        "blog": "news",
+        "eyebrow": "Keep reading",
+        "heading": "More from the Journal",
+        "link_label": "All posts",
+        "limit": 3,
+        "columns": 3,
+        "show_excerpt": false
+      }
+    }
+  },
+  "order": [
+    "main",
+    "more"
+  ]
+}
+

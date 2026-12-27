@@ -1,0 +1,76 @@
+{% doc %}
+  Section heading: a small eyebrow, a large serif headline with an optional
+  raised count, and an optional arrow link.
+
+  @param {string} [eyebrow] - Small label above the headline
+  @param {string} [title] - Headline, may contain inline formatting
+  @param {number} [count] - Raised number after the headline
+  @param {string} [link_label] - Text of the arrow link
+  @param {string} [link_url] - Destination of the arrow link
+  @param {string} [tag] - Element for the headline. Defaults to 'h2'.
+  @param {string} [size] - Type size class. Defaults to 't-display-xl'.
+  @param {string} [align] - 'center' or 'left'. Defaults to 'center'.
+  @param {string} [text] - Rich text below the headline
+
+  @example
+  {% render 'section-head', eyebrow: 'Bestsellers', title: 'Hot off the Roaster', count: 6 %}
+{% enddoc %}
+
+{%- liquid
+  assign tag = tag | default: 'h2'
+  assign size = size | default: 't-display-xl'
+  assign align = align | default: 'center'
+-%}
+{%- if eyebrow != blank or title != blank or text != blank -%}
+  <div class="section-head section-head--{{ align }} container">
+    {%- if eyebrow != blank -%}
+      <p class="t-label eyebrow">{{ eyebrow }}</p>
+    {%- endif -%}
+    {%- if title != blank -%}
+      <{{ tag }} class="section-head__title {{ size }}">
+        {{- title -}}
+        {%- if count > 0 -%}<sup class="count-sup" aria-hidden="true">{{ count }}</sup>{%- endif -%}
+      </{{ tag }}>
+    {%- endif -%}
+    {%- if text != blank -%}
+      <div class="section-head__text rte t-body">{{ text }}</div>
+    {%- endif -%}
+    {%- if link_label != blank and link_url != blank -%}
+      <a class="link-arrow section-head__link" href="{{ link_url }}">{{ link_label }}</a>
+    {%- endif -%}
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .section-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-block: 48px;
+  }
+  .section-head--center {
+    align-items: center;
+    text-align: center;
+  }
+  .section-head__title {
+    max-width: 64rem;
+  }
+  .eyebrow + .section-head__title {
+    margin-block-start: 16px;
+  }
+  .section-head__text {
+    max-width: 56rem;
+    margin-block-start: 24px;
+  }
+  .section-head--left .section-head__text {
+    max-width: 62ch;
+  }
+  .section-head__link {
+    margin-block-start: 24px;
+  }
+  @media (min-width: 750px) {
+    .section-head {
+      padding-block: 64px;
+    }
+  }
+{% endstylesheet %}

@@ -1,0 +1,25 @@
+{% doc %}
+  Outputs the address of a video clip: a video picked in the editor, else a
+  direct link, else one of the clips shipped with the theme.
+
+  @param {video} [video] - Video uploaded to Shopify
+  @param {string} [video_url] - Direct link to an .mp4 file
+  @param {string} [clip] - Name of a theme clip, for example 'hero-pour'
+
+  @example
+  {% capture src %}{% render 'clip-src', video: video, clip: 'hero-pour' %}{% endcapture %}
+{% enddoc %}
+
+{%- liquid
+  assign src = video_url
+  if video != blank
+    for source in video.sources
+      if source.mime_type == 'video/mp4' and source.width <= 1920
+        assign src = source.url
+      endif
+    endfor
+  elsif video_url == blank and clip != blank
+    assign src = clip | append: '.mp4' | asset_url
+  endif
+  echo src
+-%}

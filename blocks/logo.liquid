@@ -1,0 +1,41 @@
+{% doc %}
+  The logo from Theme settings, linked to the homepage.
+
+  @example
+  {% content_for 'block', type: 'logo', id: 'logo' %}
+{% enddoc %}
+
+<a
+  class="block-logo"
+  href="{{ routes.root_url }}"
+  aria-label="{{ shop.name | escape }}"
+  style="--logo-size: {{ block.settings.height }}px;"
+  {{ block.shopify_attributes }}
+>
+  {%- if settings.logo -%}
+    {{ settings.logo | image_url: width: 400 | image_tag: alt: '', widths: '100, 200, 300, 400', sizes: '160px', loading: 'lazy' }}
+  {%- else -%}
+    <span class="serif t-display">{{ shop.name | escape }}</span>
+  {%- endif -%}
+</a>
+
+{% stylesheet %}
+  .block-logo {
+    display: inline-block;
+  }
+  .block-logo img {
+    width: auto;
+    height: var(--logo-size);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Logo",
+  "tag": null,
+  "settings": [
+    { "type": "range", "id": "height", "label": "Height", "min": 40, "max": 200, "step": 4, "unit": "px", "default": 96 }
+  ],
+  "presets": [{ "name": "Logo", "category": "Basic" }]
+}
+{% endschema %}

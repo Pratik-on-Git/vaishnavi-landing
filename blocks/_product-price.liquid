@@ -1,0 +1,39 @@
+{% doc %}
+  Selected variant price; updates live when the variant changes.
+
+  @example
+  {% content_for 'block', type: '_product-price', id: 'price' %}
+{% enddoc %}
+
+{%- assign p = closest.product -%}
+<div class="product-price" {{ block.shopify_attributes }}>
+  {% render 'price', product: p, variant: p.selected_or_first_available_variant %}
+  {%- if block.settings.show_tax_note -%}
+    {%- if cart.taxes_included -%}
+      <p class="t-spec">{{ 'products.tax_included' | t }}</p>
+    {%- endif -%}
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .product-price {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Price",
+  "tag": null,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_tax_note",
+      "label": "Show “taxes included” note",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

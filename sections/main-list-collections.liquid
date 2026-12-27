@@ -1,0 +1,69 @@
+<section {% render 'section-style', section: section, class: 'list-collections' %}>
+  {%- assign eyebrow = 'collections.browse' | t -%}
+  {% render 'section-head', eyebrow: eyebrow, title: section.settings.heading, tag: 'h1' %}
+  {% paginate collections by 24 %}
+    <ul class="grid" role="list" style="--cols: {{ section.settings.columns }}; --cols-tablet: 2;">
+      {%- for collection in collections -%}
+        {%- if collection.products_count > 0 -%}
+          <li>{% render 'collection-card', collection: collection %}</li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+    {% render 'pagination', paginate: paginate %}
+  {% endpaginate %}
+</section>
+
+{% schema %}
+{
+  "name": "Collections list",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "All collections"
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "Columns on desktop",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 10,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 10,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  }
+}
+{% endschema %}

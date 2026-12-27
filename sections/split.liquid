@@ -1,0 +1,308 @@
+{% comment %}
+  The signature layout: a lifestyle image beside editorial text, 50/50.
+  The text side is made of blocks. Alternate image left/right as the page
+  scrolls. Used for every image-with-text moment.
+{% endcomment %}
+
+{%- liquid
+  assign eager = false
+  if section.index == 1 or section.index == 2
+    assign eager = true
+  endif
+-%}
+
+<section {% render 'section-style', section: section, class: 'split' %}>
+  <div
+    class="split__grid split__grid--{{ section.settings.text_align }} split__grid--image-{{ section.settings.image_position }} split__grid--{{ section.settings.ratio }}{% if section.settings.text_first_mobile %} split__grid--text-first{% endif %}"
+    style="--valign: {{ section.settings.vertical_align }};"
+  >
+    <div class="split__media">
+      {% render 'image',
+        image: section.settings.image,
+        ratio: section.settings.image_ratio,
+        sizes: '(min-width: 750px) 50vw, 100vw',
+        placeholder: 'lifestyle-1',
+        eager: eager
+      %}
+    </div>
+    <div class="split__content">
+      {% content_for 'blocks' %}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .split {
+    border-block-end: 1px solid var(--color-line);
+  }
+  .split__grid {
+    display: grid;
+    align-items: center;
+  }
+  .split__media {
+    padding: 12px;
+  }
+  .split__content {
+    display: flex;
+    flex-direction: column;
+    justify-content: var(--valign);
+    align-items: flex-start;
+    align-self: stretch;
+    gap: 20px;
+    min-width: 0;
+    padding: 48px 24px;
+  }
+  .split__grid--center .split__content {
+    align-items: center;
+    text-align: center;
+  }
+  .split__grid--center .split__content > * {
+    --align: center !important;
+    margin-inline: auto;
+  }
+  .split__grid--center .split__content .eyebrow {
+    justify-content: center;
+  }
+  @media (max-width: 989px) {
+    .split__grid--text-first .split__content {
+      order: -1;
+    }
+  }
+  @media (min-width: 990px) {
+    .split__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .split__grid--wide-image {
+      grid-template-columns: 1.4fr 1fr;
+    }
+    .split__grid--wide-text {
+      grid-template-columns: 1fr 1.4fr;
+    }
+    .split__grid--image-right .split__media {
+      order: 2;
+    }
+    .split__grid--image-right.split__grid--wide-image {
+      grid-template-columns: 1fr 1.4fr;
+    }
+    .split__grid--image-right.split__grid--wide-text {
+      grid-template-columns: 1.4fr 1fr;
+    }
+    .split__content {
+      padding: 64px 40px;
+    }
+    .split__grid--center .split__content {
+      padding-inline: 64px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Image with text",
+  "blocks": [
+    {
+      "type": "@theme"
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image",
+      "info": "Warm lifestyle photography works best: estate, hands, cups. No text on the image."
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image shape",
+      "options": [
+        {
+          "value": "",
+          "label": "Original"
+        },
+        {
+          "value": "1 / 1",
+          "label": "Square"
+        },
+        {
+          "value": "4 / 5",
+          "label": "Portrait"
+        },
+        {
+          "value": "3 / 4",
+          "label": "Tall"
+        },
+        {
+          "value": "4 / 3",
+          "label": "Classic landscape"
+        },
+        {
+          "value": "3 / 2",
+          "label": "Landscape"
+        }
+      ],
+      "default": "4 / 3"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Image position",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "right"
+    },
+    {
+      "type": "select",
+      "id": "ratio",
+      "label": "Column widths",
+      "options": [
+        {
+          "value": "even",
+          "label": "Half and half"
+        },
+        {
+          "value": "wide-image",
+          "label": "Wider image"
+        },
+        {
+          "value": "wide-text",
+          "label": "Wider text"
+        }
+      ],
+      "default": "even"
+    },
+    {
+      "type": "select",
+      "id": "vertical_align",
+      "label": "Text vertical position",
+      "options": [
+        {
+          "value": "flex-start",
+          "label": "Top"
+        },
+        {
+          "value": "center",
+          "label": "Middle"
+        },
+        {
+          "value": "flex-end",
+          "label": "Bottom"
+        },
+        {
+          "value": "space-between",
+          "label": "Spread"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "text_align",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "checkbox",
+      "id": "text_first_mobile",
+      "label": "Show text above image on mobile",
+      "default": false
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 10,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 10,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Image with text",
+      "category": "Storytelling",
+      "settings": {
+        "image_position": "left",
+        "vertical_align": "center"
+      },
+      "blocks": {
+        "label": {
+          "type": "heading",
+          "settings": {
+            "heading": "Guides",
+            "size": "t-label",
+            "tag": "p"
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Grown under silver oak shade",
+            "size": "t-display-xl"
+          }
+        },
+        "text": {
+          "type": "text"
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "Read our story",
+            "style": "outline_arrow"
+          }
+        }
+      },
+      "block_order": [
+        "label",
+        "heading",
+        "text",
+        "button"
+      ]
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  }
+}
+{% endschema %}

@@ -1,0 +1,54 @@
+{% doc %}
+  Roast level label and scale bar. Reads the product metafield
+  `custom.roast_level` (1 to 5). Without it, looks for wording such as
+  "Medium Roast" in the product title and tags. Renders nothing when the
+  roast is unknown, so it never states a wrong level.
+
+  @param {product} product - The product
+
+  @example
+  {% render 'roast-level', product: product %}
+{% enddoc %}
+
+{%- liquid
+  assign level = product.metafields.custom.roast_level.value | default: 0 | plus: 0
+  if level == 0
+    assign haystack = product.tags | join: ' ' | prepend: ' ' | prepend: product.title | downcase | replace: '-', ' '
+    if haystack contains 'medium dark'
+      assign level = 4
+    elsif haystack contains 'medium light'
+      assign level = 2
+    elsif haystack contains 'medium roast'
+      assign level = 3
+    elsif haystack contains 'dark roast'
+      assign level = 5
+    elsif haystack contains 'light roast'
+      assign level = 1
+    endif
+  endif
+-%}
+
+{%- if level > 0 and level < 6 -%}
+  {%- assign key = 'products.roast.level_' | append: level -%}
+  <div class="roast-level">
+    <p class="t-body">{{ key | t }}</p>
+    <span class="roast-level__track" aria-hidden="true"><span style="width: {{ level | times: 20 }}%"></span></span>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .roast-level {
+    display: grid;
+    gap: 6px;
+  }
+  .roast-level__track {
+    display: block;
+    height: 3px;
+    background: var(--color-line);
+  }
+  .roast-level__track span {
+    display: block;
+    height: 100%;
+    background: var(--color-text);
+  }
+{% endstylesheet %}

@@ -1,0 +1,173 @@
+{% doc %}
+  Product media: one large plate to swipe or step through, a counter, round
+  arrows and a row of thumbnails. The selected variant's image comes first.
+
+  @param {product} product - The product
+  @param {string} [ratio] - CSS aspect ratio of the plate. Defaults to '1 / 1'.
+  @param {string} [fit] - 'contain' or 'cover'. Defaults to 'contain'.
+
+  @example
+  {% render 'product-media-gallery', product: product %}
+{% enddoc %}
+
+{%- liquid
+  assign featured = product.selected_or_first_available_variant.featured_media | default: product.featured_media
+  assign ratio = ratio | default: '1 / 1'
+  assign count = product.media.size
+-%}
+
+<product-gallery class="gallery gallery--{{ fit | default: 'contain' }}">
+  <div class="gallery__plate media" style="--ratio: {{ ratio }};">
+    <div class="gallery__rail" data-gallery-rail tabindex="0" role="group" aria-label="{{ product.title | escape }}">
+      {%- if count == 0 -%}
+        <div class="gallery__item">{{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}</div>
+      {%- endif -%}
+      {%- if featured -%}
+        {%- render 'product-media-item', media: featured, eager: true -%}
+      {%- endif -%}
+      {%- for media in product.media -%}
+        {%- unless media.id == featured.id -%}
+          {%- render 'product-media-item', media: media -%}
+        {%- endunless -%}
+      {%- endfor -%}
+    </div>
+    {%- if count > 1 -%}
+      <p class="t-spec gallery__count" aria-hidden="true">
+        <span data-gallery-current>01</span> / {% if count < 10 %}0{% endif %}{{ count }}
+      </p>
+      <div class="gallery__arrows">
+        <button type="button" class="gallery__arrow" data-gallery-prev aria-label="{{ 'accessibility.previous' | t }}">&larr;</button>
+        <button type="button" class="gallery__arrow" data-gallery-next aria-label="{{ 'accessibility.next' | t }}">&rarr;</button>
+      </div>
+    {%- endif -%}
+  </div>
+
+  {%- if count > 1 -%}
+    <div class="gallery__thumbs">
+      {%- if featured -%}
+        <button type="button" data-gallery-thumb aria-current="true" aria-label="{{ 'accessibility.show_image' | t: number: 1 }}">
+          {{ featured.preview_image | image_url: width: 240 | image_tag: alt: '', loading: 'lazy', widths: '120, 240', sizes: '120px' }}
+        </button>
+      {%- endif -%}
+      {%- assign number = 1 -%}
+      {%- for media in product.media -%}
+        {%- unless media.id == featured.id -%}
+          {%- assign number = number | plus: 1 -%}
+          <button type="button" data-gallery-thumb aria-label="{{ 'accessibility.show_image' | t: number: number }}">
+            {{ media.preview_image | image_url: width: 240 | image_tag: alt: '', loading: 'lazy', widths: '120, 240', sizes: '120px' }}
+          </button>
+        {%- endunless -%}
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+</product-gallery>
+
+{% stylesheet %}
+  .gallery {
+    display: block;
+    min-width: 0;
+  }
+  .gallery__rail {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .gallery__rail::-webkit-scrollbar {
+    display: none;
+  }
+  .gallery__item {
+    position: relative;
+    display: grid;
+    grid-template: 100% / 100%;
+    flex: 0 0 100%;
+    place-items: center;
+    height: 100%;
+    overflow: hidden;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .gallery__item > :is(img, video, svg, iframe, model-viewer) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .gallery__item > img {
+    padding: 24px;
+  }
+  .gallery--cover .gallery__item > img {
+    padding: 0;
+    object-fit: cover;
+  }
+  .gallery__item:first-child {
+    view-transition-name: product-photo;
+  }
+  .gallery__count {
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    pointer-events: none;
+  }
+  .gallery__arrows {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    display: flex;
+    gap: 8px;
+  }
+  .gallery__arrow {
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--color-accent);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--color-surface) 80%, transparent);
+    color: var(--color-accent-text);
+    font-size: 1.125rem;
+    line-height: 1;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .gallery__arrow:hover {
+    background: var(--color-accent);
+    color: var(--color-button-label);
+  }
+  .gallery__thumbs {
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 5 * 8px) / 6);
+    gap: 8px;
+    margin-block-start: 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .gallery__thumbs::-webkit-scrollbar {
+    display: none;
+  }
+  .gallery__thumbs button {
+    aspect-ratio: 1;
+    overflow: hidden;
+    border: 1px solid transparent;
+    border-radius: var(--radius-image);
+    background: var(--color-surface);
+    transition: border-color 0.15s ease;
+  }
+  .gallery__thumbs button:focus-visible {
+    outline-offset: -3px;
+  }
+  .gallery__thumbs button[aria-current='true'] {
+    border-color: var(--color-accent);
+  }
+  .gallery__thumbs img {
+    width: 100%;
+    height: 100%;
+    padding: 6px;
+    object-fit: contain;
+  }
+  @media (min-width: 750px) {
+    .gallery__item > img {
+      padding: 40px;
+    }
+  }
+{% endstylesheet %}

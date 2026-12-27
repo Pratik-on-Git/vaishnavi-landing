@@ -1,0 +1,93 @@
+<section {% render 'section-style', section: section, class: 'logo-list' %}>
+  <div class="container logo-list__inner">
+    {%- if section.settings.heading != blank -%}
+      <h2 class="logo-list__heading">{{ section.settings.heading }}</h2>
+    {%- endif -%}
+    <ul class="logo-list__items" role="list">
+      {%- for block in section.blocks -%}
+        <li class="logo-list__item" style="--logo-w: {{ block.settings.width }}px;" {{ block.shopify_attributes }}>
+          {%- if block.settings.link != blank -%}<a href="{{ block.settings.link }}">{%- endif -%}
+          {%- if block.settings.image != blank -%}
+            {{ block.settings.image | image_url: width: 480 | image_tag: alt: block.settings.name, widths: '160, 320, 480', sizes: '200px', loading: 'lazy' }}
+          {%- else -%}
+            <span class="t-heading">{{ block.settings.name | escape }}</span>
+          {%- endif -%}
+          {%- if block.settings.link != blank -%}</a>{%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</section>
+
+{% stylesheet %}
+  .logo-list__inner {
+    display: grid;
+    gap: 40px;
+    text-align: center;
+  }
+  .logo-list__heading {
+    font-family: var(--font-body);
+    font-size: clamp(1.125rem, 1.4vw, 1.5rem);
+  }
+  .logo-list__items {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 32px clamp(36px, 5vw, 88px);
+  }
+  .logo-list__item a {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+  }
+  /* One ink colour: white boxes behind logos disappear into the paper. */
+  .logo-list__item img {
+    width: var(--logo-w);
+    filter: grayscale(1) contrast(1.15);
+    mix-blend-mode: multiply;
+    opacity: 0.85;
+    transition: opacity 0.3s ease, filter 0.3s ease;
+  }
+  .logo-list__item a:hover img {
+    filter: none;
+    opacity: 1;
+  }
+  @media (max-width: 749px) {
+    .logo-list__inner {
+      gap: 24px;
+    }
+    .logo-list__item img {
+      width: calc(var(--logo-w) * 0.72);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Logo row",
+  "max_blocks": 10,
+  "blocks": [
+    {
+      "type": "logo",
+      "name": "Logo",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Logo", "info": "Dark logo on a white or transparent background." },
+        { "type": "text", "id": "name", "label": "Name", "info": "Read out by screen readers.", "default": "Publication" },
+        { "type": "range", "id": "width", "label": "Width", "min": 60, "max": 240, "step": 10, "unit": "px", "default": 140 },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "settings": [
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "As seen in" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 160, "step": 10, "unit": "px", "default": 80 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 160, "step": 10, "unit": "px", "default": 100 }
+  ],
+  "presets": [
+    { "name": "Logo row", "category": "Storytelling", "blocks": [{ "type": "logo" }, { "type": "logo" }, { "type": "logo" }, { "type": "logo" }] }
+  ],
+  "disabled_on": { "groups": ["header", "footer"] }
+}
+{% endschema %}

@@ -1,0 +1,140 @@
+{% doc %}
+  Fills its parent with a photo or a silent looping video, with optional
+  parallax. The parent needs `position: relative` and `overflow: hidden`.
+  The photo doubles as the video's still until the video plays.
+
+  @param {image} [image] - Photo, or the still shown before the video
+  @param {video} [video] - Video uploaded to Shopify
+  @param {string} [video_url] - Direct link to an .mp4 file, used when no video is picked
+  @param {string} [sizes] - Image `sizes` attribute. Defaults to '100vw'.
+  @param {number} [parallax] - Strength from 0 to 0.2. 0 turns it off.
+  @param {boolean} [eager] - Load the photo first (above the fold)
+  @param {string} [placeholder] - Placeholder illustration name
+  @param {string} [control] - Corner for the pause button: 'top' or 'bottom'
+  @param {string} [focus] - CSS object-position, for example '50% 20%'. Defaults to the focal point set on the image.
+
+  @example
+  {% render 'media-layer', image: section.settings.image, video: section.settings.video, parallax: 0.1 %}
+{% enddoc %}
+
+{%- liquid
+  assign parallax = parallax | default: 0
+  assign control = control | default: 'bottom'
+  assign src = video_url
+  if video != blank
+    for source in video.sources
+      if source.mime_type == 'video/mp4' and source.width <= 1920
+        assign src = source.url
+      endif
+    endfor
+  endif
+-%}
+
+<div class="media-layer" style="--parallax: {{ parallax }};{% if focus != blank %} --focus: {{ focus }};{% endif %}">
+  <div class="media-layer__inner" {% if parallax > 0 %}data-parallax="{{ parallax }}"{% endif %}>
+    {%- if image != blank or src == blank -%}
+      {% render 'image', image: image, ratio: 'auto', sizes: sizes, eager: eager, placeholder: placeholder, class: 'media-layer__media' %}
+    {%- endif -%}
+  </div>
+  {%- if src != blank -%}
+    <background-video class="media-layer__video">
+      <div class="media-layer__inner" {% if parallax > 0 %}data-parallax="{{ parallax }}"{% endif %}>
+        <video data-src="{{ src }}" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+      </div>
+      <button
+        type="button"
+        class="video-toggle video-toggle--{{ control }} is-paused"
+        data-video-toggle
+        data-label-play="{{ 'accessibility.play_video' | t }}"
+        data-label-pause="{{ 'accessibility.pause_video' | t }}"
+        aria-label="{{ 'accessibility.play_video' | t }}"
+      >
+        {%- render 'icon', name: 'pause', class: 'icon--small' -%}
+        {%- render 'icon', name: 'play', class: 'icon--small' -%}
+      </button>
+    </background-video>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .media-layer,
+  .media-layer__inner,
+  .media-layer__video,
+  .media-layer .media-layer__media {
+    position: absolute;
+    inset: 0;
+  }
+  .media-layer {
+    overflow: hidden;
+    background: var(--color-surface);
+  }
+  /* The moving layer is taller than the frame, so its edges never show. */
+  .media-layer__inner {
+    inset-block: calc(var(--parallax) * -100%);
+    will-change: transform;
+  }
+  .media-layer .media-layer__media {
+    border-radius: 0;
+    aspect-ratio: auto;
+  }
+  .media-layer[style*='--focus'] .media-layer__media > img {
+    object-position: var(--focus);
+    transform: scale(1.07);
+  }
+  .media-layer__video video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+  .media-layer__video.is-ready video {
+    opacity: 1;
+  }
+  .video-toggle {
+    position: absolute;
+    right: 6px;
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--color-highlight);
+    transition: color 0.15s ease;
+  }
+  .video-toggle::before {
+    content: '';
+    position: absolute;
+    inset: 10px;
+    border: 1px solid var(--color-highlight);
+    border-radius: 50%;
+    transition: background-color 0.15s ease;
+  }
+  .video-toggle:hover {
+    color: var(--color-highlight-label);
+  }
+  .video-toggle:hover::before {
+    background: var(--color-highlight);
+  }
+  .video-toggle--top {
+    top: 6px;
+  }
+  .video-toggle--bottom {
+    bottom: 6px;
+  }
+  .video-toggle .icon {
+    position: relative;
+    grid-area: 1 / 1;
+    width: 10px;
+    height: 10px;
+  }
+  .video-toggle .icon--play,
+  .video-toggle.is-paused .icon--pause {
+    visibility: hidden;
+  }
+  .video-toggle.is-paused .icon--play {
+    visibility: visible;
+  }
+{% endstylesheet %}

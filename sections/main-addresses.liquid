@@ -1,0 +1,86 @@
+<section {% render 'section-style', section: section, class: 'account' %}>
+  <div class="container account__inner">
+    <div class="account__panel">
+      {%- liquid
+        assign label = 'customer.account.address' | t
+        assign back = 'customer.order.back' | t
+      -%}
+      {% render 'running-head', label: label, link_label: back, link_url: routes.account_url %}
+      <h1 class="t-display">{{ 'customer.addresses.title' | t }}</h1>
+    </div>
+
+    <details class="account__panel addresses__new">
+      <summary class="btn">{{ 'customer.addresses.add' | t }}</summary>
+      {%- form 'customer_address', customer.new_address, class: 'account__form addresses__form' -%}
+        {% render 'address-form', form: form, id: 'new' %}
+        <button type="submit" class="btn">{{ 'customer.addresses.save' | t }}</button>
+      {%- endform -%}
+    </details>
+
+    {% paginate customer.addresses by 10 %}
+      <ul role="list" class="grid addresses__list" style="--cols: 3; --cols-tablet: 2; --cols-mobile: 1;">
+        {%- for address in customer.addresses -%}
+          <li class="block-group--surface addresses__item">
+            {%- if address == customer.default_address -%}
+              <span class="badge">{{ 'customer.addresses.default' | t }}</span>
+            {%- endif -%}
+            <address class="t-body" style="font-style: normal;">{{ address | format_address }}</address>
+            <details>
+              <summary class="link-arrow">{{ 'customer.addresses.edit' | t }}</summary>
+              {%- form 'customer_address', address, class: 'account__form addresses__form' -%}
+                {% render 'address-form', form: form, id: address.id %}
+                <button type="submit" class="btn">{{ 'customer.addresses.save' | t }}</button>
+              {%- endform -%}
+            </details>
+            <form method="post" action="{{ address.url }}" onsubmit="return confirm('{{ 'customer.addresses.delete_confirm' | t }}');">
+              <input type="hidden" name="_method" value="delete">
+              <button type="submit" class="link-arrow">{{ 'customer.addresses.delete' | t }}</button>
+            </form>
+          </li>
+        {%- endfor -%}
+      </ul>
+      {% render 'pagination', paginate: paginate %}
+    {% endpaginate %}
+  </div>
+</section>
+
+<script src="{{ 'shopify_common.js' | shopify_asset_url }}" defer></script>
+<script>
+  window.addEventListener('DOMContentLoaded', () => {
+    if (!window.Shopify || !Shopify.CountryProvinceSelector) return;
+    document.querySelectorAll('select[id^="AddressCountry-"]').forEach((country) => {
+      const id = country.id.replace('AddressCountry-', '');
+      new Shopify.CountryProvinceSelector(`AddressCountry-${id}`, `AddressProvince-${id}`, {
+        hideElement: `AddressProvinceWrap-${id}`,
+      });
+    });
+  });
+</script>
+
+{% stylesheet %}
+  .addresses__new summary,
+  .addresses__item summary {
+    cursor: pointer;
+    list-style: none;
+    align-self: flex-start;
+  }
+  .addresses__form {
+    margin-block-start: 20px;
+  }
+  .addresses__item {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Customer addresses",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 160, "step": 10, "unit": "px", "default": 30 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 160, "step": 10, "unit": "px", "default": 80 }
+  ]
+}
+{% endschema %}

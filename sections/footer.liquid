@@ -1,0 +1,340 @@
+{% comment %}
+  Footer: scrolling line, newsletter row, hairline columns made of blocks,
+  legal and social links, and a giant closing line.
+{% endcomment %}
+
+{%- liquid
+  assign ticker = section.settings.ticker | newline_to_br | split: '<br />'
+  assign has_payments = false
+  if section.settings.show_payment_icons and shop.enabled_payment_types.size > 0
+    assign has_payments = true
+  endif
+  assign has_localization = false
+  if section.settings.show_localization
+    if localization.available_countries.size > 1 or localization.available_languages.size > 1
+      assign has_localization = true
+    endif
+  endif
+-%}
+
+<footer class="footer color-{{ section.settings.color_scheme.id | default: 'scheme-1' }} color-scheme">
+  {%- if section.settings.ticker != blank -%}
+    <div class="footer__ticker">
+      {% render 'marquee', items: ticker, separator: '·', duration: 55, repeat: 8 %}
+    </div>
+  {%- endif -%}
+
+  {%- if section.settings.signup_heading != blank -%}
+    <div class="footer__signup container">
+      <div>
+        <h2 class="t-display-lg">{{ section.settings.signup_heading }}</h2>
+        {%- if section.settings.signup_text != blank -%}
+          <p class="footer__signup-text">{{ section.settings.signup_text }}</p>
+        {%- endif -%}
+      </div>
+      {% content_for 'block', type: 'email-signup', id: 'footer-signup' %}
+    </div>
+  {%- endif -%}
+
+  <div class="footer__columns" style="--footer-cols: {{ section.settings.columns }};">
+    {% content_for 'blocks' %}
+  </div>
+
+  <div class="footer__bottom container">
+    <ul class="footer__legal t-caption" role="list">
+      <li>&copy; {{ 'now' | date: '%Y' }} {{ shop.name | escape }}</li>
+      {%- if section.settings.mini_menu.links.size > 0 -%}
+        {%- for link in section.settings.mini_menu.links -%}
+          <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
+        {%- endfor -%}
+      {%- else -%}
+        {%- for policy in shop.policies -%}
+          {%- if policy != blank -%}
+            <li><a href="{{ policy.url }}">{{ policy.title | escape }}</a></li>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+    </ul>
+    {%- if section.settings.show_social -%}
+      {% render 'social-text-links', email: section.settings.email %}
+    {%- endif -%}
+  </div>
+
+  {%- if has_payments or has_localization -%}
+    <div class="footer__extras container">
+      {%- if has_localization -%}
+        {%- form 'localization', class: 'footer__localization' -%}
+      {%- if localization.available_countries.size > 1 -%}
+        <label class="visually-hidden" for="FooterCountry">{{ 'footer.country' | t }}</label>
+        <select id="FooterCountry" class="select" name="country_code" onchange="this.form.submit()">
+          {%- for country in localization.available_countries -%}
+            <option value="{{ country.iso_code }}"{% if country.iso_code == localization.country.iso_code %} selected{% endif %}>
+              {{ country.name }} ({{ country.currency.iso_code }} {{ country.currency.symbol }})
+            </option>
+          {%- endfor -%}
+        </select>
+      {%- endif -%}
+      {%- if localization.available_languages.size > 1 -%}
+        <label class="visually-hidden" for="FooterLanguage">{{ 'footer.language' | t }}</label>
+        <select id="FooterLanguage" class="select" name="language_code" onchange="this.form.submit()">
+          {%- for language in localization.available_languages -%}
+            <option value="{{ language.iso_code }}"{% if language.iso_code == localization.language.iso_code %} selected{% endif %}>
+              {{ language.endonym_name | capitalize }}
+            </option>
+          {%- endfor -%}
+        </select>
+      {%- endif -%}
+      <noscript><button class="btn btn--small" type="submit">{{ 'footer.update' | t }}</button></noscript>
+    {%- endform -%}
+      {%- endif -%}
+      {%- if has_payments -%}
+        <ul class="footer__payments" role="list" aria-label="{{ 'footer.payment_methods' | t }}">
+          {%- for type in shop.enabled_payment_types -%}
+            <li>{{ type | payment_type_svg_tag: class: 'footer__payment-icon' }}</li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+
+  {%- if section.settings.statement != blank -%}
+    <p class="footer__statement t-hero" aria-hidden="true">
+      <span>{{ section.settings.statement | escape }}</span>
+    </p>
+  {%- endif -%}
+</footer>
+
+{% stylesheet %}
+  .footer {
+    margin-block-start: auto;
+    border-block-start: 1px solid var(--color-line);
+  }
+  .footer__ticker {
+    padding-block: 8px;
+    border-block-end: 1px solid var(--color-line);
+    color: var(--color-accent-text);
+  }
+  .footer__signup {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding-block: 32px;
+  }
+  .footer__signup-text {
+    margin-block-start: 8px;
+  }
+  /* Hairline columns */
+  .footer__columns {
+    display: grid;
+    border-block: 1px solid var(--color-line);
+  }
+  .footer__columns > * {
+    min-width: 0;
+    width: 100%;
+    max-width: none;
+    padding: 32px var(--page-margin);
+  }
+  .footer__columns > * + * {
+    border-block-start: 1px solid var(--color-line);
+  }
+  .footer__columns > .block-logo {
+    display: flex;
+    justify-content: center;
+  }
+  @media (min-width: 750px) {
+    .footer__signup {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+    .footer__columns {
+      grid-template-columns: repeat(var(--footer-cols, 4), minmax(0, 1fr));
+    }
+    .footer__columns > * + * {
+      border-block-start: 0;
+      border-inline-start: 1px solid var(--color-line);
+    }
+    .footer__columns > .block-logo {
+      align-items: center;
+      justify-content: flex-start;
+    }
+  }
+  .footer__bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 16px 40px;
+    padding-block: 24px;
+  }
+  .footer__legal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 16px;
+  }
+  .footer__legal li {
+    display: flex;
+    align-items: center;
+    min-height: 28px;
+  }
+  .footer__legal a {
+    transition: opacity 0.15s ease;
+  }
+  .footer__legal a:hover {
+    opacity: 0.6;
+  }
+  @media (min-width: 990px) {
+    .footer__bottom {
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+    .footer__bottom .social-text {
+      flex: none;
+    }
+  }
+  .footer__extras {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block-end: 24px;
+  }
+  .footer__localization {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .footer__localization .select {
+    width: auto;
+  }
+  .footer__payments {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .footer__payment-icon {
+    width: 38px;
+    height: 24px;
+  }
+  /* Closing line, cut off by the page edge on both sides */
+  .footer__statement {
+    display: flex;
+    justify-content: center;
+    padding-block: 24px;
+    overflow: hidden;
+    border-block-start: 1px solid var(--color-line);
+    line-height: 1;
+    white-space: nowrap;
+    user-select: none;
+  }
+  .footer__statement span {
+    flex: none;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Footer",
+  "class": "footer-section",
+  "blocks": [
+    {
+      "type": "@theme"
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "settings": [
+    {
+      "type": "textarea",
+      "id": "ticker",
+      "label": "Scrolling line",
+      "info": "One message per line. Leave empty to hide.",
+      "default": "Shipping's on us for orders over ₹600"
+    },
+    {
+      "type": "header",
+      "content": "Newsletter row"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "signup_heading",
+      "label": "Heading",
+      "info": "Leave empty to hide the row.",
+      "default": "Join the club"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "signup_text",
+      "label": "Text",
+      "default": "Receive special offers and first look at new roasts."
+    },
+    {
+      "type": "header",
+      "content": "Columns"
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "Columns on desktop",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "header",
+      "content": "Bottom"
+    },
+    {
+      "type": "link_list",
+      "id": "mini_menu",
+      "label": "Small links",
+      "info": "Shows the store policies when empty.",
+      "default": "footer"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_social",
+      "label": "Show social links",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "email",
+      "label": "Email address"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_localization",
+      "label": "Show country and language selectors",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_payment_icons",
+      "label": "Show payment icons",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "statement",
+      "label": "Giant closing line",
+      "info": "Leave empty to hide.",
+      "default": "Elegance in Every Roast. Coffee Grown Four Generations in Coorg."
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    }
+  ],
+  "enabled_on": {
+    "groups": [
+      "footer"
+    ]
+  }
+}
+{% endschema %}

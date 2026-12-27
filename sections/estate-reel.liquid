@@ -1,0 +1,276 @@
+{% comment %}
+  A centred statement followed by a row of photos and silent clips with
+  captions. Swipes sideways on phones and tablets.
+{% endcomment %}
+
+<section {% render 'section-style', section: section, class: 'reel' %}>
+  {%- assign link_url = section.settings.link -%}
+  {% render 'section-head',
+    eyebrow: section.settings.eyebrow,
+    title: section.settings.heading,
+    text: section.settings.text,
+    link_label: section.settings.link_label,
+    link_url: link_url
+  %}
+
+  {%- if section.blocks.size > 0 -%}
+    <ul class="reel__list" role="list" style="--cols: {{ section.blocks.size | at_most: 4 }};">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          capture src
+            render 'clip-src', video: block.settings.video, video_url: block.settings.video_url, clip: block.settings.clip
+          endcapture
+          assign src = src | strip
+          assign still = block.settings.image | default: block.settings.video.preview_image
+        -%}
+        <li {{ block.shopify_attributes }}>
+          <figure>
+            <div class="media reel__plate on-media" data-parallax-frame>
+              {% render 'media-layer',
+                image: still,
+                video_url: src,
+                sizes: '(min-width: 990px) 25vw, (min-width: 640px) 46vw, 72vw',
+                placeholder: 'lifestyle-1'
+              %}
+              {%- if block.settings.link != blank -%}
+                <a class="reel__link" href="{{ block.settings.link }}" aria-label="{{ block.settings.caption | strip_html | escape }}"></a>
+              {%- endif -%}
+            </div>
+            <figcaption>
+              {%- if block.settings.label != blank -%}
+                <span class="t-caption t-accent">{{ block.settings.label | escape }}</span>
+              {%- endif -%}
+              {%- if block.settings.caption != blank -%}
+                <span class="reel__caption t-heading">{{ block.settings.caption }}</span>
+              {%- endif -%}
+            </figcaption>
+          </figure>
+        </li>
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
+</section>
+
+{% stylesheet %}
+  .reel__list {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding-inline: var(--page-margin);
+    overflow-x: auto;
+    scroll-padding-inline: var(--page-margin);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .reel__list::-webkit-scrollbar {
+    display: none;
+  }
+  .reel__list > li {
+    flex: 0 0 72%;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+  .reel__plate {
+    aspect-ratio: 3 / 4;
+  }
+  .reel__list > :nth-child(even) .reel__plate {
+    aspect-ratio: 4 / 5;
+  }
+  .reel__link {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+  }
+  .reel__list figcaption {
+    display: grid;
+    gap: 8px;
+    margin-block-start: 20px;
+  }
+  .reel__caption {
+    font-style: italic;
+  }
+  @media (min-width: 640px) {
+    .reel__list > li {
+      flex-basis: 46%;
+    }
+  }
+  @media (min-width: 750px) {
+    .reel__list {
+      gap: 16px;
+    }
+  }
+  @media (min-width: 990px) {
+    .reel__list {
+      display: grid;
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+      overflow: visible;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Statement and reel",
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "eyebrow",
+      "label": "Small label",
+      "default": "Estate Philosophy"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "We believe coffee is an art form"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link label",
+      "default": "Learn more"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "blocks": [
+    {
+      "type": "plate",
+      "name": "Photo or clip",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Photo"
+        },
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Video"
+        },
+        {
+          "type": "text",
+          "id": "video_url",
+          "label": "Or a link to an .mp4 file",
+          "info": "Copy it from Content › Files. Add #t=2,8 to play only those seconds."
+        },
+        {
+          "type": "select",
+          "id": "clip",
+          "label": "Or a clip from the theme",
+          "options": [
+            {
+              "value": "",
+              "label": "None"
+            },
+            {
+              "value": "hero-pour",
+              "label": "Espresso pouring"
+            },
+            {
+              "value": "hero-beans",
+              "label": "Falling beans"
+            },
+            {
+              "value": "hero-cherries",
+              "label": "Coffee cherries"
+            },
+            {
+              "value": "hero-roast",
+              "label": "Roasted beans"
+            }
+          ],
+          "default": ""
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Small label",
+          "default": "the pour"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "caption",
+          "label": "Caption",
+          "default": "Slow extraction, served at golden hour"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Statement and reel",
+      "category": "Storytelling",
+      "blocks": [
+        {
+          "type": "plate"
+        },
+        {
+          "type": "plate",
+          "settings": {
+            "clip": "hero-beans",
+            "label": "the bean"
+          }
+        },
+        {
+          "type": "plate"
+        },
+        {
+          "type": "plate",
+          "settings": {
+            "clip": "hero-pour",
+            "label": "the ritual"
+          }
+        }
+      ]
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  }
+}
+{% endschema %}

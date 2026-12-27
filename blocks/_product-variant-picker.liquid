@@ -1,0 +1,135 @@
+{% doc %}
+  A list of choices for each product option (e.g. Grind, Weight). Updates the
+  form, price, image and URL without reloading.
+
+  @example
+  {% content_for 'block', type: '_product-variant-picker', id: 'variant-picker' %}
+{% enddoc %}
+
+{%- assign p = closest.product -%}
+
+{%- unless p.has_only_default_variant -%}
+  <variant-picker
+    class="variant-picker"
+    data-update-url="{% if template.name == 'product' %}true{% else %}false{% endif %}"
+    {{ block.shopify_attributes }}
+  >
+    {%- for option in p.options_with_values -%}
+      <fieldset class="variant-picker__option">
+        <legend>{{ option.name | escape }}:</legend>
+        <div class="variant-picker__values">
+          {%- for value in option.values -%}
+            {%- assign input_id = block.id | append: '-' | append: forloop.parentloop.index | append: '-' | append: forloop.index -%}
+            <label class="variant-picker__choice{% if value.available == false %} is-unavailable{% endif %}" for="{{ input_id }}">
+              <input
+                type="radio"
+                id="{{ input_id }}"
+                name="{{ option.name | handleize }}-{{ block.id }}"
+                value="{{ value | escape }}"
+                {% if option.selected_value == value %}checked{% endif %}
+              >
+              {%- if value.swatch.color -%}
+                <span class="variant-picker__swatch" style="--swatch: {{ value.swatch.color }};" aria-hidden="true"></span>
+              {%- endif -%}
+              <span>{{ value | escape }}</span>
+            </label>
+          {%- endfor -%}
+        </div>
+      </fieldset>
+    {%- endfor -%}
+    <script type="application/json">{{ p.variants | json }}</script>
+  </variant-picker>
+{%- endunless -%}
+
+{% stylesheet %}
+  .variant-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .variant-picker__option {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .variant-picker__option legend {
+    margin-block-end: 8px;
+    padding: 0;
+    font-size: var(--text-ui);
+    line-height: 1.3;
+  }
+  .variant-picker__values {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .variant-picker__choice {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 32px;
+    padding-inline-end: 12px;
+    color: var(--color-accent-text);
+    font-size: var(--text-ui);
+    cursor: pointer;
+  }
+  @media (pointer: coarse) {
+    .variant-picker__choice {
+      min-height: 40px;
+    }
+  }
+  .variant-picker__choice input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .variant-picker__choice::before {
+    content: '';
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border: 1px solid var(--color-accent);
+    border-radius: 50%;
+    transition: background-color 0.15s ease;
+  }
+  .variant-picker__choice:has(input:checked)::before {
+    background: var(--color-accent);
+  }
+  .variant-picker__choice:hover,
+  .variant-picker__choice:has(input:checked) {
+    text-decoration: underline;
+    text-decoration-color: var(--color-line);
+    text-underline-offset: 6px;
+  }
+  .variant-picker__choice:has(input:focus-visible) {
+    outline: 2px solid var(--color-accent-text);
+    outline-offset: 2px;
+  }
+  .variant-picker__choice.is-unavailable span:last-child {
+    text-decoration: line-through;
+    opacity: 0.5;
+  }
+  .variant-picker__swatch {
+    width: 16px;
+    height: 16px;
+    border: 1px solid var(--color-line);
+    border-radius: 50%;
+    background: var(--swatch);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Variant picker",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Shows one row of choices per product option, such as grind or weight. Hidden for products without options."
+    }
+  ]
+}
+{% endschema %}

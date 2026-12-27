@@ -1,0 +1,57 @@
+{% doc %}
+  A large display figure with a small label, for estate facts like the
+  founding year.
+
+  @example
+  {% content_for 'block', type: 'stat', id: 'stat' %}
+{% enddoc %}
+
+<div class="block-stat" {{ block.shopify_attributes }}>
+  <p class="block-stat__label t-label">{{ block.settings.label }}</p>
+  <p class="block-stat__value t-display">{{ block.settings.value }}</p>
+  {%- if block.settings.text != blank -%}
+    <p class="block-stat__text t-body">{{ block.settings.text }}</p>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .block-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-block-start: 10px;
+    border-block-start: 1px solid var(--color-line);
+  }
+  .block-stat__text {
+    max-width: 32ch;
+    color: var(--color-muted);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Stat",
+  "tag": null,
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "label",
+      "label": "Label",
+      "default": "Estate planted"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "value",
+      "label": "Figure",
+      "default": "1928"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "text",
+      "label": "Description",
+      "default": "Four generations of one family on the same hillside in Coorg."
+    }
+  ],
+  "presets": [{ "name": "Stat", "category": "Text" }]
+}
+{% endschema %}

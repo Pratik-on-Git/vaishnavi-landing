@@ -1,0 +1,97 @@
+{% paginate blog.articles by 12 %}
+  <section {% render 'section-style', section: section, class: 'main-blog' %}>
+    {%- assign safe_title = blog.title | escape -%}
+    {% render 'section-head', eyebrow: section.settings.eyebrow, title: safe_title, tag: 'h1', count: blog.articles_count %}
+    {%- if blog.all_tags.size > 0 and section.settings.show_tags -%}
+      <nav class="main-blog__tags" aria-label="{{ 'blog.tags' | t }}">
+        <a class="badge badge--outline" href="{{ blog.url }}"{% if current_tags == blank %} aria-current="page"{% endif %}>{{ 'blog.all' | t }}</a>
+        {%- for tag in blog.all_tags -%}
+          <a class="badge badge--outline" href="{{ blog.url }}/tagged/{{ tag | handleize }}"{% if current_tags contains tag %} aria-current="page"{% endif %}>{{ tag | escape }}</a>
+        {%- endfor -%}
+      </nav>
+    {%- endif -%}
+    <ul class="grid" role="list" style="--cols: 3; --cols-tablet: 2;">
+      {%- for article in blog.articles -%}
+        {%- assign eager = false -%}
+        {%- if forloop.index <= 3 -%}{%- assign eager = true -%}{%- endif -%}
+        <li>{% render 'article-card', article: article, show_excerpt: section.settings.show_excerpt, eager: eager %}</li>
+      {%- endfor -%}
+    </ul>
+    {% render 'pagination', paginate: paginate %}
+  </section>
+{% endpaginate %}
+
+{% stylesheet %}
+  .main-blog__tags {
+    display: flex;
+    gap: 8px;
+    padding: 0 var(--page-margin) 24px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+  }
+  .main-blog__tags::-webkit-scrollbar {
+    display: none;
+  }
+  .main-blog__tags > * {
+    flex: none;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Blog posts",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Small label",
+      "default": "Journal"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tags",
+      "label": "Show topics",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_excerpt",
+      "label": "Show excerpt",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 10,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 10,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  }
+}
+{% endschema %}

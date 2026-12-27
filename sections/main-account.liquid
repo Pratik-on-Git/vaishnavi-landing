@@ -1,0 +1,68 @@
+<section {% render 'section-style', section: section, class: 'account' %}>
+  <div class="container account__inner">
+    <div class="account__panel">
+      {%- liquid
+        assign label = 'customer.account.label' | t
+        assign logout = 'customer.account.logout' | t
+        assign name = customer.first_name | default: customer.email | escape
+      -%}
+      {% render 'running-head', label: label, link_label: logout, link_url: routes.account_logout_url %}
+      <h1 class="t-display">{{ 'customer.account.greeting' | t: name: name }}</h1>
+    </div>
+
+    <div class="account__panel">
+      <h2 class="t-label">{{ 'customer.account.orders' | t }}</h2>
+      {% paginate customer.orders by 20 %}
+        {%- if customer.orders.size > 0 -%}
+          <table class="account__table t-body">
+            <thead>
+              <tr>
+                <th scope="col" class="t-label">{{ 'customer.order.number' | t }}</th>
+                <th scope="col" class="t-label">{{ 'customer.order.date' | t }}</th>
+                <th scope="col" class="t-label">{{ 'customer.order.payment' | t }}</th>
+                <th scope="col" class="t-label">{{ 'customer.order.fulfillment' | t }}</th>
+                <th scope="col" class="t-label">{{ 'customer.order.total' | t }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {%- for order in customer.orders -%}
+                <tr>
+                  <td data-label="{{ 'customer.order.number' | t }}"><a class="link" href="{{ order.customer_url }}">{{ order.name }}</a></td>
+                  <td data-label="{{ 'customer.order.date' | t }}">{{ order.created_at | time_tag: '%d.%m.%Y' }}</td>
+                  <td data-label="{{ 'customer.order.payment' | t }}">{{ order.financial_status_label }}</td>
+                  <td data-label="{{ 'customer.order.fulfillment' | t }}">{{ order.fulfillment_status_label }}</td>
+                  <td data-label="{{ 'customer.order.total' | t }}">{{ order.total_net_amount | money_with_currency }}</td>
+                </tr>
+              {%- endfor -%}
+            </tbody>
+          </table>
+          {% render 'pagination', paginate: paginate %}
+        {%- else -%}
+          <p class="t-body">{{ 'customer.account.no_orders' | t }}</p>
+          <a class="btn" href="{{ routes.all_products_collection_url }}">{{ 'cart.continue_shopping' | t }}</a>
+        {%- endif -%}
+      {% endpaginate %}
+    </div>
+
+    <div class="account__panel">
+      <h2 class="t-label">{{ 'customer.account.address' | t }}</h2>
+      {%- if customer.default_address -%}
+        <address class="t-body" style="font-style: normal;">{{ customer.default_address | format_address }}</address>
+      {%- endif -%}
+      <a class="link-arrow" href="{{ routes.account_addresses_url }}">
+        {{- 'customer.account.view_addresses' | t: count: customer.addresses_count -}}
+      </a>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Customer account",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 160, "step": 10, "unit": "px", "default": 30 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 160, "step": 10, "unit": "px", "default": 80 }
+  ]
+}
+{% endschema %}

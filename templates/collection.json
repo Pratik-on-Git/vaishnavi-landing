@@ -1,0 +1,104 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-collection",
+      "blocks": {
+        "all_coffee": {
+          "type": "pill",
+          "settings": {
+            "label": "All coffee",
+            "link": "shopify://collections/all"
+          }
+        },
+        "bestsellers": {
+          "type": "pill",
+          "settings": {
+            "label": "Bestsellers",
+            "collection": "our-bestsellers"
+          }
+        },
+        "filter": {
+          "type": "pill",
+          "settings": {
+            "label": "Filter",
+            "link": "/collections/pure-coffee/filter"
+          }
+        },
+        "espresso": {
+          "type": "pill",
+          "settings": {
+            "label": "Espresso",
+            "link": "/collections/pure-coffee/espresso"
+          }
+        },
+        "french_press": {
+          "type": "pill",
+          "settings": {
+            "label": "French press",
+            "link": "/collections/pure-coffee/french-press"
+          }
+        },
+        "moka_pot": {
+          "type": "pill",
+          "settings": {
+            "label": "Moka pot",
+            "link": "/collections/pure-coffee/mokapot"
+          }
+        },
+        "aeropress": {
+          "type": "pill",
+          "settings": {
+            "label": "Aeropress",
+            "link": "/collections/pure-coffee/aeropress"
+          }
+        },
+        "whole_beans": {
+          "type": "pill",
+          "settings": {
+            "label": "Whole beans",
+            "link": "/collections/pure-coffee/whole-beans"
+          }
+        },
+        "chicory_blends": {
+          "type": "pill",
+          "settings": {
+            "label": "Chicory blends",
+            "collection": "blended-coffee"
+          }
+        },
+        "gift_sets": {
+          "type": "pill",
+          "settings": {
+            "label": "Gift sets",
+            "collection": "gifting-options"
+          }
+        },
+        "vegan": {
+          "type": "pill",
+          "settings": {
+            "label": "Vegan",
+            "collection": "vegan-coffee"
+          }
+        }
+      },
+      "block_order": [
+        "all_coffee",
+        "bestsellers",
+        "filter",
+        "espresso",
+        "french_press",
+        "moka_pot",
+        "aeropress",
+        "whole_beans",
+        "chicory_blends",
+        "gift_sets",
+        "vegan"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "main"
+  ]
+}
+

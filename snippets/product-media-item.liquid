@@ -1,0 +1,39 @@
+{% doc %}
+  One product media item: image, Shopify video, YouTube/Vimeo or 3D model.
+
+  @param {media} media - The product media
+  @param {boolean} [eager] - Load eagerly (first item)
+
+  @example
+  {% render 'product-media-item', media: media %}
+{% enddoc %}
+
+{%- liquid
+  assign loading = 'lazy'
+  if eager
+    assign loading = 'eager'
+  endif
+-%}
+
+<div class="gallery__item" data-media-id="{{ media.id }}">
+  {%- case media.media_type -%}
+    {%- when 'image' -%}
+      {{
+        media
+        | image_url: width: 2000
+        | image_tag:
+          widths: '450, 600, 800, 1000, 1300, 1600, 2000',
+          sizes: '(min-width: 990px) 50vw, 100vw',
+          alt: media.alt,
+          loading: loading
+      }}
+    {%- when 'video' -%}
+      {{ media | video_tag: controls: true, playsinline: true, preload: 'metadata', image_size: '1600x' }}
+    {%- when 'external_video' -%}
+      {{ media | external_video_tag: loading: 'lazy' }}
+    {%- when 'model' -%}
+      {{ media | model_viewer_tag: camera-controls: true }}
+    {%- else -%}
+      {{ media | media_tag }}
+  {%- endcase -%}
+</div>

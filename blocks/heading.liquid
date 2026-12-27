@@ -1,0 +1,123 @@
+{% doc %}
+  Headline in the type scale. Display sizes use the chunky serif.
+
+  @example
+  {% content_for 'block', type: 'heading', id: 'heading' %}
+{% enddoc %}
+
+{%- liquid
+  assign tag = block.settings.tag
+  assign color = 'var(--color-heading)'
+  if block.settings.color == 'text'
+    assign color = 'var(--color-text)'
+  endif
+-%}
+
+<{{ tag }}
+  class="block-heading {{ block.settings.size }}{% if block.settings.size == 't-label' %} eyebrow{% endif %}"
+  style="--heading-color: {{ color }}; --align: {{ block.settings.alignment }}; --max-width: {{ block.settings.max_width }};"
+  {{ block.shopify_attributes }}
+>
+  {{- block.settings.heading -}}
+</{{ tag }}>
+
+{% stylesheet %}
+  .block-heading {
+    width: 100%;
+    max-width: var(--max-width);
+    text-align: var(--align);
+    color: var(--heading-color);
+  }
+  .block-heading[style*='--align: center'] {
+    margin-inline: auto;
+  }
+  .block-heading[style*='--align: right'] {
+    margin-inline-start: auto;
+  }
+  .block-heading.eyebrow[style*='--align: center'] {
+    justify-content: center;
+  }
+  .block-heading em {
+    font-style: italic;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Heading",
+  "tag": null,
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Coffee grown four generations deep"
+    },
+    {
+      "type": "select",
+      "id": "size",
+      "label": "Size",
+      "options": [
+        { "value": "t-hero", "label": "Giant" },
+        { "value": "t-display-xl", "label": "Extra large" },
+        { "value": "t-display-lg", "label": "Large" },
+        { "value": "t-display", "label": "Medium" },
+        { "value": "t-heading", "label": "Small" },
+        { "value": "t-subheading", "label": "Extra small" },
+        { "value": "t-label", "label": "Small label with dot" }
+      ],
+      "default": "t-display-xl"
+    },
+    {
+      "type": "select",
+      "id": "tag",
+      "label": "HTML tag",
+      "info": "Use one H1 per page, for SEO.",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" },
+        { "value": "p", "label": "Paragraph" }
+      ],
+      "default": "h2"
+    },
+    {
+      "type": "select",
+      "id": "color",
+      "label": "Color",
+      "options": [
+        { "value": "accent", "label": "Accent" },
+        { "value": "text", "label": "Text" }
+      ],
+      "default": "accent"
+    },
+    {
+      "type": "text_alignment",
+      "id": "alignment",
+      "label": "Alignment",
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "max_width",
+      "label": "Maximum width",
+      "options": [
+        { "value": "8ch", "label": "Very narrow" },
+        { "value": "12ch", "label": "Narrow" },
+        { "value": "18ch", "label": "Medium" },
+        { "value": "30ch", "label": "Wide" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "none"
+    }
+  ],
+  "presets": [
+    { "name": "Heading", "category": "Text" },
+    {
+      "name": "Display headline",
+      "category": "Text",
+      "settings": { "size": "t-display-lg", "max_width": "12ch" }
+    }
+  ]
+}
+{% endschema %}

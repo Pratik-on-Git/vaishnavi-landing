@@ -1,0 +1,146 @@
+{% comment %} Dates down the left, what happened on the right. {% endcomment %}
+
+<section {% render 'section-style', section: section, class: 'timeline' %}>
+  {% render 'section-head', eyebrow: section.settings.eyebrow, title: section.settings.heading %}
+  <ol class="rule-top" role="list">
+    {%- for block in section.blocks -%}
+      <li class="timeline__row container" {{ block.shopify_attributes }}>
+        <p class="t-display">{{ block.settings.year }}</p>
+        <div>
+          <h3 class="t-heading">{{ block.settings.title }}</h3>
+          <div class="rte t-body">{{ block.settings.text }}</div>
+        </div>
+      </li>
+    {%- endfor -%}
+  </ol>
+</section>
+
+{% stylesheet %}
+  .timeline li {
+    position: relative;
+  }
+  .timeline li::after {
+    content: '';
+    position: absolute;
+    inset: auto calc(50% - 50vw) 0;
+    border-block-end: 1px solid var(--color-line);
+  }
+  .timeline {
+    overflow: clip;
+  }
+  .timeline__row {
+    display: grid;
+    gap: 12px;
+    padding-block: 32px;
+  }
+  .timeline__row > .t-display {
+    color: var(--color-heading);
+  }
+  .timeline__row .rte {
+    max-width: 62ch;
+    margin-block-start: 8px;
+  }
+  @media (min-width: 750px) {
+    .timeline__row {
+      grid-template-columns: 9rem 1fr;
+      gap: 32px;
+      padding-block: 48px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Timeline",
+  "max_blocks": 16,
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "eyebrow",
+      "label": "Small label",
+      "default": "Heritage"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "How we got here"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "entry",
+      "name": "Date",
+      "settings": [
+        {
+          "type": "text",
+          "id": "year",
+          "label": "Year",
+          "default": "1928"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "title",
+          "label": "Heading",
+          "default": "Purchased a 200-acre estate"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Tell what happened that year.</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Timeline",
+      "category": "Storytelling",
+      "blocks": [
+        {
+          "type": "entry"
+        },
+        {
+          "type": "entry"
+        },
+        {
+          "type": "entry"
+        }
+      ]
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  }
+}
+{% endschema %}

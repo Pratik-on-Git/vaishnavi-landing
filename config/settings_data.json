@@ -1,0 +1,157 @@
+{
+  "current": {
+    "logo": "shopify://shop_images/vaishnavi-estate-logo-final-jul26_831afaf1-95d1-4c45-af21-8db270e8d4c3.png",
+    "favicon": "shopify://shop_images/vaishnavi-estate-logo-final-jul26_831afaf1-95d1-4c45-af21-8db270e8d4c3.png",
+    "color_schemes": {
+      "scheme-1": {
+        "settings": {
+          "background_gradient": "",
+          "background": "#FFFFFF",
+          "text": "#341706",
+          "accent": "#7B1526",
+          "button_label": "#FFFFFF",
+          "surface": "#F4ECEE",
+          "border": "#E2CCCF",
+          "muted": "#85746A",
+          "secondary": "#FFCF71",
+          "secondary_label": "#341706",
+          "highlight": "#FFCF71"
+        }
+      },
+      "scheme-2": {
+        "settings": {
+          "background_gradient": "",
+          "background": "#F4ECEE",
+          "text": "#341706",
+          "accent": "#7B1526",
+          "button_label": "#FFFFFF",
+          "surface": "#FFFFFF",
+          "border": "#DDC4C9",
+          "muted": "#85746A",
+          "secondary": "#FFCF71",
+          "secondary_label": "#341706",
+          "highlight": "#FFCF71"
+        }
+      },
+      "scheme-3": {
+        "settings": {
+          "background_gradient": "",
+          "background": "#341706",
+          "text": "#FFFFFF",
+          "accent": "#FFCF71",
+          "button_label": "#341706",
+          "surface": "#4A2A17",
+          "border": "#5D4538",
+          "muted": "#CFC4BE",
+          "secondary": "#FFCF71",
+          "secondary_label": "#341706",
+          "highlight": "#FFCF71"
+        }
+      },
+      "scheme-4": {
+        "settings": {
+          "background_gradient": "",
+          "background": "#7B1526",
+          "text": "#FFFFFF",
+          "accent": "#FFCF71",
+          "button_label": "#341706",
+          "surface": "#8E2C3C",
+          "border": "#A35F6B",
+          "muted": "#EBD9DC",
+          "secondary": "#FFCF71",
+          "secondary_label": "#341706",
+          "highlight": "#FFCF71"
+        }
+      }
+    },
+    "social_instagram": "https://www.instagram.com/vaishnaviestate/",
+    "social_facebook": "https://www.facebook.com/vaishnaviestate",
+    "social_x": "https://x.com/VaishnaviCoffee",
+    "social_linkedin": "https://www.linkedin.com/company/vaishnaviestate/",
+    "page_width": "200rem",
+    "page_margin": 20,
+    "grid_gap": 20,
+    "radius_card": 12,
+    "radius_button": 50,
+    "radius_input": 12,
+    "card_image_ratio": "1 / 1",
+    "card_show_roast": false,
+    "type_display": "ovo",
+    "type_body": "mulish",
+    "type_mono": "body",
+    "display_scale": 90,
+    "display_tracking": -4,
+    "card_image_fit": "contain",
+    "smooth_scroll": true,
+    "motion_reveals": false,
+    "motion_parallax": false,
+    "logo_height": 42,
+    "social_whatsapp": "https://wa.me/918494907007"
+  },
+  "presets": {
+    "Default": {
+      "color_schemes": {
+        "scheme-1": {
+          "settings": {
+            "background_gradient": "",
+            "background": "#FFFFFF",
+            "text": "#341706",
+            "accent": "#7B1526",
+            "button_label": "#FFFFFF",
+            "surface": "#F4ECEE",
+            "border": "#E2CCCF",
+            "muted": "#85746A",
+            "secondary": "#FFCF71",
+            "secondary_label": "#341706",
+            "highlight": "#FFCF71"
+          }
+        },
+        "scheme-2": {
+          "settings": {
+            "background_gradient": "",
+            "background": "#F4ECEE",
+            "text": "#341706",
+            "accent": "#7B1526",
+            "button_label": "#FFFFFF",
+            "surface": "#FFFFFF",
+            "border": "#DDC4C9",
+            "muted": "#85746A",
+            "secondary": "#FFCF71",
+            "secondary_label": "#341706",
+            "highlight": "#FFCF71"
+          }
+        },
+        "scheme-3": {
+          "settings": {
+            "background_gradient": "",
+            "background": "#341706",
+            "text": "#FFFFFF",
+            "accent": "#FFCF71",
+            "button_label": "#341706",
+            "surface": "#4A2A17",
+            "border": "#5D4538",
+            "muted": "#CFC4BE",
+            "secondary": "#FFCF71",
+            "secondary_label": "#341706",
+            "highlight": "#FFCF71"
+          }
+        },
+        "scheme-4": {
+          "settings": {
+            "background_gradient": "",
+            "background": "#7B1526",
+            "text": "#FFFFFF",
+            "accent": "#FFCF71",
+            "button_label": "#341706",
+            "surface": "#8E2C3C",
+            "border": "#A35F6B",
+            "muted": "#EBD9DC",
+            "secondary": "#FFCF71",
+            "secondary_label": "#341706",
+            "highlight": "#FFCF71"
+          }
+        }
+      }
+    }
+  }
+}

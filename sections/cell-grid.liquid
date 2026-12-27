@@ -1,0 +1,270 @@
+{% comment %}
+  A heading above a hairline grid of cells. Each cell can hold a photo, a
+  large figure, a title, a small note and text, so it covers statistics,
+  numbered steps, principles, people and addresses.
+{% endcomment %}
+
+<section {% render 'section-style', section: section, class: 'cells' %}>
+  {%- if section.settings.breadcrumb and page -%}
+    {% render 'breadcrumb', current: page.title %}
+  {%- endif -%}
+  {%- assign tag = 'h2' -%}
+  {%- if section.index == 1 -%}{%- assign tag = 'h1' -%}{%- endif -%}
+  {% render 'section-head',
+    eyebrow: section.settings.eyebrow,
+    title: section.settings.heading,
+    text: section.settings.text,
+    tag: tag,
+    link_label: section.settings.link_label,
+    link_url: section.settings.link
+  %}
+  {%- if section.blocks.size > 0 -%}
+    <ul class="grid" role="list" style="--cols: {{ section.settings.columns }}; --cols-tablet: {{ section.settings.columns_tablet }};">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign bs = block.settings
+          assign has_text = false
+          if bs.figure != blank or bs.title != blank or bs.note != blank or bs.text != blank or section.settings.numbered
+            assign has_text = true
+          endif
+        -%}
+        <li class="cell" {{ block.shopify_attributes }}>
+          {%- if bs.image -%}
+            <div class="cell__media">
+              {% render 'image', image: bs.image, ratio: section.settings.ratio, sizes: '(min-width: 990px) 33vw, 100vw', placeholder: 'lifestyle-1' %}
+            </div>
+          {%- endif -%}
+          {%- if has_text -%}
+            <div class="cell__text">
+              {%- if section.settings.numbered -%}
+                <p class="t-spec t-accent">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</p>
+              {%- endif -%}
+              {%- if bs.figure != blank -%}<p class="t-display-lg cell__figure">{{ bs.figure }}</p>{%- endif -%}
+              {%- if bs.label != blank -%}<p class="t-caption t-accent">{{ bs.label | escape }}</p>{%- endif -%}
+              {%- if bs.title != blank -%}<h3 class="t-heading">{{ bs.title }}</h3>{%- endif -%}
+              {%- if bs.note != blank -%}<p class="t-spec">{{ bs.note | escape }}</p>{%- endif -%}
+              {%- if bs.text != blank -%}<div class="rte t-body">{{ bs.text }}</div>{%- endif -%}
+            </div>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
+  {%- if section.settings.footnote != blank -%}
+    <p class="cells__footnote t-display container">{{ section.settings.footnote }}</p>
+  {%- endif -%}
+</section>
+
+{% stylesheet %}
+  .cell__media {
+    padding: 12px 12px 0;
+  }
+  .cell__media:last-child {
+    padding-block-end: 12px;
+  }
+  .cell__text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 24px;
+  }
+  .cell__figure {
+    color: var(--color-heading);
+  }
+  .cells__footnote {
+    padding-block: 32px;
+    color: var(--color-heading);
+    font-style: italic;
+    text-align: center;
+  }
+  @media (min-width: 990px) {
+    .cell__text {
+      padding: 32px 24px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Cell grid",
+  "max_blocks": 16,
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "eyebrow",
+      "label": "Small label",
+      "default": "Why Robusta"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Why should Robusta play second fiddle?"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link label"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    },
+    {
+      "type": "text",
+      "id": "footnote",
+      "label": "Line below the grid"
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "Columns on desktop",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "columns_tablet",
+      "label": "Columns on tablet",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "default": 2
+    },
+    {
+      "type": "checkbox",
+      "id": "numbered",
+      "label": "Number the cells",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "ratio",
+      "label": "Photo shape",
+      "options": [
+        {
+          "value": "4 / 3",
+          "label": "Landscape"
+        },
+        {
+          "value": "1 / 1",
+          "label": "Square"
+        },
+        {
+          "value": "4 / 5",
+          "label": "Portrait"
+        }
+      ],
+      "default": "4 / 3"
+    },
+    {
+      "type": "checkbox",
+      "id": "breadcrumb",
+      "label": "Show breadcrumb above",
+      "info": "On pages only.",
+      "default": false
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "cell",
+      "name": "Cell",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "figure",
+          "label": "Large figure"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Small label"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "title",
+          "label": "Title",
+          "default": "Shade grown"
+        },
+        {
+          "type": "text",
+          "id": "note",
+          "label": "Note"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Slower ripening, deeper flavour, healthier soil.</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Cell grid",
+      "category": "Storytelling",
+      "blocks": [
+        {
+          "type": "cell"
+        },
+        {
+          "type": "cell"
+        },
+        {
+          "type": "cell"
+        },
+        {
+          "type": "cell"
+        }
+      ]
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  }
+}
+{% endschema %}

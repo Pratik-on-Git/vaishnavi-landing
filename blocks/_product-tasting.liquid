@@ -1,0 +1,85 @@
+{% doc %}
+  Roastness, acidity and complexity as five dots each, plus the roast
+  scale. Values come from the number metafields custom.roastness,
+  custom.acidity and custom.complexity (1 to 5).
+
+  @example
+  {% content_for 'block', type: '_product-tasting', id: 'tasting' %}
+{% enddoc %}
+
+{%- liquid
+  assign p = closest.product
+  assign fields = 'roastness,acidity,complexity' | split: ','
+  assign notes = p.metafields.custom.tasting_notes.value
+-%}
+
+<div class="tasting" {{ block.shopify_attributes }}>
+  {%- capture scales -%}
+    {%- for field in fields -%}
+      {%- assign value = p.metafields.custom[field].value | default: 0 | plus: 0 -%}
+      {%- if value > 0 -%}
+        {%- assign field_key = 'products.tasting.' | append: field -%}
+        <div class="tasting__scale">
+          <dt class="t-label">{{ field_key | t }}</dt>
+          <dd>
+            <span class="visually-hidden">{{ 'products.tasting.score' | t: value: value }}</span>
+            {%- for i in (1..5) -%}
+              <span class="tasting__dot{% if i <= value %} is-on{% endif %}" aria-hidden="true"></span>
+            {%- endfor -%}
+          </dd>
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- if scales != blank -%}
+    <dl class="tasting__scales">{{ scales }}</dl>
+  {%- elsif request.design_mode -%}
+    <p class="t-body t-muted">Add number metafields custom.roastness, custom.acidity and custom.complexity (1 to 5) to show tasting dots here.</p>
+  {%- endif -%}
+  {%- if notes != blank -%}
+    <p class="t-body t-muted">{{ notes | join: ', ' | escape }}</p>
+  {%- endif -%}
+  {% render 'roast-level', product: p %}
+</div>
+
+{% stylesheet %}
+  .tasting {
+    display: grid;
+    gap: 16px;
+  }
+  .tasting:empty {
+    display: none;
+  }
+  .tasting__scales {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .tasting__scale dd {
+    display: flex;
+    gap: 5px;
+    margin: 8px 0 0;
+  }
+  .tasting__dot {
+    width: 9px;
+    height: 9px;
+    border: 1px solid var(--color-text);
+    border-radius: 50%;
+  }
+  .tasting__dot.is-on {
+    background: var(--color-text);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Tasting notes",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Values come from each product's metafields: custom.roastness, custom.acidity, custom.complexity (1 to 5), custom.tasting_notes and custom.roast_level."
+    }
+  ]
+}
+{% endschema %}

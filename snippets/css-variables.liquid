@@ -1,0 +1,171 @@
+{% doc %}
+  Outputs the design-system tokens as CSS custom properties, the font
+  stylesheet link, and one class per color scheme (`.color-scheme-1` …).
+
+  Accent and muted text are deepened (or lightened on dark schemes) until
+  they reach 4.5:1 contrast on both the background and the card surface.
+
+  @example
+  {% render 'css-variables' %}
+{% enddoc %}
+
+{%- liquid
+  assign display_variation = 'normal'
+  case settings.type_display
+    when 'dm_serif'
+      assign display_query = 'DM+Serif+Display'
+      assign display_family = "'DM Serif Display'"
+      assign display_weight = 400
+    when 'young_serif'
+      assign display_query = 'Young+Serif'
+      assign display_family = "'Young Serif'"
+      assign display_weight = 400
+    when 'gloock'
+      assign display_query = 'Gloock'
+      assign display_family = "'Gloock'"
+      assign display_weight = 400
+    when 'fraunces'
+      assign display_query = 'Fraunces:opsz,wght,SOFT@9..144,500,100'
+      assign display_family = "'Fraunces'"
+      assign display_weight = 500
+      assign display_variation = "'SOFT' 100"
+    when 'instrument_serif'
+      assign display_query = 'Instrument+Serif:ital@0;1'
+      assign display_family = "'Instrument Serif'"
+      assign display_weight = 400
+    else
+      assign display_query = 'Ovo'
+      assign display_family = "'Ovo'"
+      assign display_weight = 400
+  endcase
+
+  case settings.type_body
+    when 'work_sans'
+      assign body_query = 'Work+Sans:wght@400;500'
+      assign body_family = "'Work Sans'"
+    when 'public_sans'
+      assign body_query = 'Public+Sans:wght@400;500'
+      assign body_family = "'Public Sans'"
+    when 'inclusive'
+      assign body_query = 'Inclusive+Sans:wght@400;500'
+      assign body_family = "'Inclusive Sans'"
+    else
+      assign body_query = 'Mulish:ital,wght@0,400..700;1,400..700'
+      assign body_family = "'Mulish'"
+  endcase
+
+  case settings.type_mono
+    when 'ibm_plex'
+      assign mono_query = 'IBM+Plex+Mono:wght@400;500'
+      assign mono_family = "'IBM Plex Mono'"
+    when 'space_mono'
+      assign mono_query = 'Space+Mono:wght@400'
+      assign mono_family = "'Space Mono'"
+    when 'jetbrains'
+      assign mono_query = 'JetBrains+Mono:wght@400;500'
+      assign mono_family = "'JetBrains Mono'"
+    else
+      assign mono_query = ''
+      assign mono_family = body_family
+  endcase
+
+  assign display_scale = settings.display_scale | divided_by: 100.0
+  assign display_tracking = settings.display_tracking | divided_by: 100.0
+-%}
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family={{ display_query }}&family={{ body_query }}{% if mono_query != blank %}&family={{ mono_query }}{% endif %}&display=swap"
+>
+
+{% style %}
+  :root {
+    --font-display: {{ display_family }}, Georgia, serif;
+    --font-display-weight: {{ display_weight }};
+    --font-display-variation: {{ display_variation }};
+    --font-body: {{ body_family }}, ui-sans-serif, system-ui, sans-serif;
+    --font-mono: {{ mono_family }}, ui-sans-serif, system-ui, sans-serif;
+    --display-scale: {{ display_scale }};
+    --display-tracking: {{ display_tracking }}em;
+
+    --text-ui: clamp(0.8125rem, 0.75rem + 0.4vw, 0.9rem);
+    --text-body: clamp(0.8125rem, 0.75rem + 0.4vw, 0.875rem);
+
+    --page-width: {{ settings.page_width }};
+    --page-margin: {{ settings.page_margin }}px;
+    --grid-gap: {{ settings.grid_gap }}px;
+
+    --radius-card: {{ settings.radius_card }}px;
+    --radius-image: {{ settings.radius_card }}px;
+    --radius-button: {{ settings.radius_button }}px;
+    --radius-input: {{ settings.radius_input }}px;
+
+    --card-image-ratio: {{ settings.card_image_ratio }};
+    --card-image-fit: {{ settings.card_image_fit }};
+    --logo-height: {{ settings.logo_height }}px;
+  }
+  @media (max-width: 749px) {
+    :root {
+      --page-margin: {{ settings.page_margin | at_most: 16 }}px;
+    }
+  }
+
+  {% for scheme in settings.color_schemes %}
+    {%- liquid
+      assign bg = scheme.settings.background
+      assign surface = scheme.settings.surface
+      assign accent_text = scheme.settings.accent
+      assign muted_text = scheme.settings.muted
+      assign bg_brightness = bg | color_brightness
+
+      for i in (1..15)
+        assign on_bg = accent_text | color_contrast: bg
+        assign on_surface = accent_text | color_contrast: surface
+        if on_bg >= 4.5 and on_surface >= 4.5
+          break
+        endif
+        if bg_brightness > 128
+          assign accent_text = accent_text | color_darken: 2
+        else
+          assign accent_text = accent_text | color_lighten: 2
+        endif
+      endfor
+
+      for i in (1..15)
+        assign on_bg = muted_text | color_contrast: bg
+        assign on_surface = muted_text | color_contrast: surface
+        if on_bg >= 4.5 and on_surface >= 4.5
+          break
+        endif
+        if bg_brightness > 128
+          assign muted_text = muted_text | color_darken: 2
+        else
+          assign muted_text = muted_text | color_lighten: 2
+        endif
+      endfor
+
+      assign bg_fill = scheme.settings.background_gradient | default: bg
+    -%}
+    {% if forloop.first %}:root,{% endif %}
+    .color-{{ scheme.id }} {
+      --color-bg: {{ bg }};
+      --color-bg-fill: {{ bg_fill }};
+      --color-text: {{ scheme.settings.text }};
+      --color-accent: {{ scheme.settings.accent }};
+      --color-accent-text: {{ accent_text }};
+      --color-heading: {{ accent_text }};
+      --color-wash: color-mix(in srgb, {{ accent_text }} 6%, transparent);
+      --color-button-label: {{ scheme.settings.button_label }};
+      --color-surface: {{ surface }};
+      --color-line: {{ scheme.settings.border }};
+      --color-muted: {{ muted_text }};
+      --color-secondary: {{ scheme.settings.secondary }};
+      --color-secondary-label: {{ scheme.settings.secondary_label }};
+      --color-highlight: {{ scheme.settings.highlight }};
+      --color-highlight-label: {{ scheme.settings.secondary_label }};
+      --color-input-border: color-mix(in srgb, {{ scheme.settings.text }} 55%, transparent);
+    }
+  {% endfor %}
+{% endstyle %}

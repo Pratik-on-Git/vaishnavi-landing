@@ -1,0 +1,133 @@
+<section {% render 'section-style', section: section, class: 'account account--narrow' %}>
+  <div class="container account__inner">
+    <div id="login" class="account__panel">
+      {% render 'running-head', label: shop.name %}
+      <h1 class="t-display">{{ 'customer.login.title' | t }}</h1>
+      {%- form 'customer_login', novalidate: 'novalidate', class: 'account__form' -%}
+        {%- if form.errors -%}
+          <div class="form-message form-message--error" role="alert">{{ form.errors | default_errors }}</div>
+        {%- endif -%}
+        <label class="field">
+          <span class="field__label">{{ 'customer.email' | t }}</span>
+          <input class="input" type="email" name="customer[email]" autocomplete="email" required autocapitalize="off">
+        </label>
+        {%- if form.password_needed -%}
+          <label class="field">
+            <span class="field__label">{{ 'customer.password' | t }}</span>
+            <input class="input" type="password" name="customer[password]" autocomplete="current-password" required>
+          </label>
+          <a class="link-arrow" href="#recover">{{ 'customer.login.forgot' | t }}</a>
+        {%- endif -%}
+        <button class="btn btn--block" type="submit">{{ 'customer.login.submit' | t }}</button>
+        <a class="link-arrow" href="{{ routes.account_register_url }}">{{ 'customer.login.create' | t }}</a>
+      {%- endform -%}
+    </div>
+
+    <div id="recover" class="account__panel account__recover">
+      <h2 class="t-heading">{{ 'customer.recover.title' | t }}</h2>
+      <p class="t-body t-muted">{{ 'customer.recover.text' | t }}</p>
+      {%- form 'recover_customer_password', class: 'account__form' -%}
+        {%- if form.posted_successfully? -%}
+          <p class="t-accent" role="status">{{ 'customer.recover.success' | t }}</p>
+        {%- endif -%}
+        {%- if form.errors -%}
+          <div class="form-message form-message--error" role="alert">{{ form.errors | default_errors }}</div>
+        {%- endif -%}
+        <label class="field">
+          <span class="field__label">{{ 'customer.email' | t }}</span>
+          <input class="input" type="email" name="email" autocomplete="email" required>
+        </label>
+        <button type="submit" class="btn">{{ 'customer.recover.submit' | t }}</button>
+        <a class="link-arrow" href="#login">{{ 'customer.recover.cancel' | t }}</a>
+      {%- endform -%}
+    </div>
+
+    {%- if shop.checkout.guest_login -%}
+      <div class="account__panel">
+        <h2 class="t-heading">{{ 'customer.login.guest' | t }}</h2>
+        {%- form 'guest_login' -%}
+          <button type="submit" class="btn">{{ 'customer.login.guest_continue' | t }}</button>
+        {%- endform -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .account__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 50px;
+  }
+  .account--narrow .account__inner {
+    max-width: 560px;
+  }
+  .account__panel {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .account__form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .account__form .field {
+    width: 100%;
+  }
+  .account__recover {
+    display: none;
+  }
+  .account__recover:target {
+    display: flex;
+  }
+  #login:has(~ .account__recover:target) {
+    display: none;
+  }
+  .account__table th {
+    text-align: start;
+    font-weight: 400;
+  }
+  .account__table th,
+  .account__table td {
+    padding: 14px 10px 14px 0;
+    border-block-end: 1px solid var(--color-line);
+    vertical-align: top;
+  }
+  @media (max-width: 749px) {
+    .account__table thead {
+      display: none;
+    }
+    .account__table tr {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding-block: 10px;
+      border-block-end: 1px solid var(--color-line);
+    }
+    .account__table td {
+      border: 0;
+      padding: 4px 0;
+    }
+    .account__table td::before {
+      content: attr(data-label);
+      display: block;
+      font-family: var(--font-body);
+      font-size: 0.6875rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Customer login",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 160, "step": 10, "unit": "px", "default": 50 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 160, "step": 10, "unit": "px", "default": 80 }
+  ]
+}
+{% endschema %}

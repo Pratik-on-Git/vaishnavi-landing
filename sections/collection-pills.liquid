@@ -1,0 +1,271 @@
+{% comment %}
+  Collection shortcuts as large serif pills. With a mouse, a square video
+  follows the pointer while it is over the pills.
+{% endcomment %}
+
+<section {% render 'section-style', section: section, class: 'pills' %} aria-label="{{ 'collections.browse' | t }}">
+  <pill-preview>
+    <ul class="pills__list container" role="list">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          capture src
+            render 'clip-src', video: block.settings.video, video_url: block.settings.video_url, clip: block.settings.clip
+          endcapture
+          assign url = block.settings.link | default: block.settings.collection.url | default: routes.all_products_collection_url
+          assign label = block.settings.label | default: block.settings.collection.title
+        -%}
+        <li {{ block.shopify_attributes }}>
+          <a class="pill" href="{{ url }}" data-preview="{{ src | strip }}"{% if request.path == url %} aria-current="page"{% endif %}>{{ label | escape }}</a>
+        </li>
+      {%- endfor -%}
+    </ul>
+    <div class="pills__preview" data-preview-frame aria-hidden="true"></div>
+  </pill-preview>
+</section>
+
+{% stylesheet %}
+  .pills__list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    max-width: 72rem;
+  }
+  .pills__preview {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 40;
+    width: min(64vw, 100vh - 8rem, 26rem);
+    aspect-ratio: 1;
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: 1.5rem;
+    background: var(--color-bg);
+    box-shadow: 0 24px 70px rgb(52 23 6 / 0.18);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.28s ease, visibility 0.28s;
+  }
+  .pills__preview.is-visible {
+    opacity: 1;
+    visibility: visible;
+  }
+  .pills__preview video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .pills__preview video.is-active {
+    opacity: 1;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('pill-preview')) {
+    customElements.define(
+      'pill-preview',
+      class extends HTMLElement {
+        connectedCallback() {
+          this.frame = this.querySelector('[data-preview-frame]');
+          this.videos = new Map();
+          const enabled = window.matchMedia(
+            '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
+          ).matches;
+          if (!enabled || !this.frame) return;
+          this.at = { x: 0, y: 0 };
+          this.to = { x: 0, y: 0 };
+          this.querySelectorAll('[data-preview]').forEach((pill) => {
+            if (!pill.dataset.preview) return;
+            pill.addEventListener('pointerenter', (event) => this.reveal(pill.dataset.preview, event));
+          });
+          const list = this.querySelector('ul');
+          list.addEventListener('pointermove', (event) => this.aim(event));
+          list.addEventListener('pointerleave', () => this.conceal());
+          window.addEventListener('scroll', () => this.conceal(), { passive: true });
+        }
+        aim(event) {
+          const size = this.frame.offsetWidth;
+          const edge = 16;
+          this.to.x = Math.max(edge, Math.min(event.clientX - size / 2, window.innerWidth - size - edge));
+          this.to.y = Math.max(edge, Math.min(event.clientY - size / 2, window.innerHeight - size - edge));
+        }
+        reveal(source, event) {
+          this.aim(event);
+          if (!this.visible) this.at = { ...this.to };
+          let video = this.videos.get(source);
+          if (!video) {
+            video = document.createElement('video');
+            Object.assign(video, { src: source, muted: true, loop: true, playsInline: true });
+            this.frame.append(video);
+            this.videos.set(source, video);
+          }
+          this.videos.forEach((other) => {
+            other.classList.toggle('is-active', other === video);
+            if (other !== video) other.pause();
+          });
+          video.play().catch(() => {});
+          this.frame.classList.add('is-visible');
+          if (!this.visible) {
+            this.visible = true;
+            this.follow();
+          }
+        }
+        conceal() {
+          if (!this.visible) return;
+          this.visible = false;
+          this.frame.classList.remove('is-visible');
+          this.videos.forEach((video) => video.pause());
+        }
+        follow() {
+          this.at.x += (this.to.x - this.at.x) * 0.22;
+          this.at.y += (this.to.y - this.at.y) * 0.22;
+          this.frame.style.transform = `translate3d(${this.at.x.toFixed(1)}px, ${this.at.y.toFixed(1)}px, 0)`;
+          if (this.visible) requestAnimationFrame(() => this.follow());
+        }
+      }
+    );
+  }
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Collection pills",
+  "max_blocks": 24,
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "blocks": [
+    {
+      "type": "pill",
+      "name": "Pill",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "info": "Uses the collection name when empty."
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Or any link"
+        },
+        {
+          "type": "header",
+          "content": "Preview on hover"
+        },
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Video"
+        },
+        {
+          "type": "text",
+          "id": "video_url",
+          "label": "Or a link to an .mp4 file",
+          "info": "Copy it from Content › Files. Add #t=2,8 to play only those seconds."
+        },
+        {
+          "type": "select",
+          "id": "clip",
+          "label": "Or a clip from the theme",
+          "options": [
+            {
+              "value": "",
+              "label": "None"
+            },
+            {
+              "value": "hero-pour",
+              "label": "Espresso pouring"
+            },
+            {
+              "value": "hero-beans",
+              "label": "Falling beans"
+            },
+            {
+              "value": "hero-cherries",
+              "label": "Coffee cherries"
+            },
+            {
+              "value": "hero-roast",
+              "label": "Roasted beans"
+            }
+          ],
+          "default": ""
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection pills",
+      "category": "Collections",
+      "blocks": [
+        {
+          "type": "pill",
+          "settings": {
+            "label": "All coffee",
+            "clip": "hero-pour"
+          }
+        },
+        {
+          "type": "pill",
+          "settings": {
+            "label": "Bestsellers",
+            "clip": "hero-beans"
+          }
+        },
+        {
+          "type": "pill",
+          "settings": {
+            "label": "Filter",
+            "clip": "hero-cherries"
+          }
+        }
+      ]
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  }
+}
+{% endschema %}

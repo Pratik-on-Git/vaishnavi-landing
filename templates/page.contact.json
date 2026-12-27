@@ -1,0 +1,53 @@
+{
+  "sections": {
+    "form": {
+      "type": "contact-form",
+      "settings": {
+        "eyebrow": "Contact",
+        "heading": "Drop us a line",
+        "text": "<p>Got a question? We've got you. Whether you're curious about our beans, need help with an order, or just want advice on which roast to try next, write to us. We're coffee people, and we love talking coffee.</p><p>Use the form or send us an email, and we'll get back to you as soon as we can - usually within one business day. No pressure, no complicated stuff. Just good coffee and real help when you need it.</p>"
+      }
+    },
+    "places": {
+      "type": "cell-grid",
+      "blocks": {
+        "b1": {
+          "type": "cell",
+          "settings": {
+            "title": "Coorg (Plantation)",
+            "text": "<p>Vaishnavi Estate<br/>Kedamullur village<br/>Virajpet, Coorg 571218</p>"
+          }
+        },
+        "b2": {
+          "type": "cell",
+          "settings": {
+            "title": "Bangalore (Administrative)",
+            "text": "<p>4th Floor, Prakash Emerald<br/>23/1-1 4th Main Road, Sultanpalya<br/>Bangalore 560032</p>"
+          }
+        },
+        "b3": {
+          "type": "cell",
+          "settings": {
+            "title": "Direct",
+            "text": "<p><a href=\"mailto:care@vaishnaviestate.com\">care@vaishnaviestate.com</a><br/><a href=\"tel:+918494907007\">(+91) 8494 907 007</a></p>"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3"
+      ],
+      "settings": {
+        "eyebrow": "",
+        "heading": "",
+        "columns": 3
+      }
+    }
+  },
+  "order": [
+    "form",
+    "places"
+  ]
+}
+

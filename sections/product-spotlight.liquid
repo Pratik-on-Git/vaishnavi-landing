@@ -1,0 +1,217 @@
+{% comment %}
+  One product in the spotlight between two scrolling serif bands.
+  Extra blocks appear below the price.
+{% endcomment %}
+
+{%- liquid
+  assign product = section.settings.product
+  assign description = product.description
+  assign opening = description | strip | slice: 0, 2
+  if opening == '<h' and description contains '</h'
+    assign first_heading = description | split: '</h' | first
+    assign description = description | remove_first: first_heading | strip | slice: 5, 3000
+  endif
+  assign band = section.settings.band | split: '||'
+-%}
+
+<section {% render 'section-style', section: section, class: 'spotlight' %}>
+  {%- if section.settings.band != blank -%}
+    <div class="spotlight__band rule-bottom">
+      {% render 'marquee', items: band, size: 'display', separator: '↓↓↓↓', duration: 45, repeat: 8 %}
+    </div>
+  {%- endif -%}
+
+  <div class="spotlight__grid">
+    <div class="spotlight__media">
+      <a class="media" href="{{ product.url | default: '#' }}" style="--ratio: 1 / 1; --fit: {% if section.settings.image %}cover{% else %}contain{% endif %};" tabindex="-1" aria-hidden="true">
+        {%- assign photo = section.settings.image | default: product.featured_image -%}
+        {%- if photo -%}
+          {{ photo | image_url: width: 1800 | image_tag: widths: '500, 800, 1100, 1400, 1800', sizes: '(min-width: 990px) 50vw, 100vw', alt: photo.alt, loading: 'lazy' }}
+        {%- else -%}
+          {{ 'product-2' | placeholder_svg_tag: 'placeholder-svg' }}
+        {%- endif -%}
+      </a>
+    </div>
+    <div class="spotlight__text">
+      <p class="t-label eyebrow">{{ section.settings.eyebrow }}</p>
+      <h2 class="t-display-xl">{{ product.title | default: section.settings.fallback_title | escape }}</h2>
+      {%- if product -%}
+        <p>{% render 'price', product: product %}</p>
+      {%- endif -%}
+      {%- if section.settings.text != blank -%}
+        <div class="rte t-body">{{ section.settings.text }}</div>
+      {%- elsif description != blank -%}
+        <p class="spotlight__description">{{ description | replace: '</', ' </' | strip_html | strip_newlines | truncate: 260, '…' }}</p>
+      {%- endif -%}
+      <div class="spotlight__actions">
+        {%- if section.settings.button_label != blank -%}
+          <a class="btn btn--outline btn--arrow" href="{{ product.url | default: routes.all_products_collection_url }}">{{ section.settings.button_label | escape }}</a>
+        {%- endif -%}
+        {%- if section.settings.link_label != blank -%}
+          <a class="link-arrow" href="{{ section.settings.link | default: routes.all_products_collection_url }}">{{ section.settings.link_label | escape }}</a>
+        {%- endif -%}
+      </div>
+      {% content_for 'blocks' %}
+    </div>
+  </div>
+
+  {%- if section.settings.band != blank -%}
+    <div class="spotlight__band rule-top rule-bottom">
+      {% render 'marquee', items: band, size: 'display', separator: '↑↑↑↑', duration: 45, repeat: 8, reverse: true %}
+    </div>
+  {%- endif -%}
+</section>
+
+{% stylesheet %}
+  .spotlight {
+    border-block-start: 1px solid var(--color-line);
+  }
+  .spotlight__band {
+    padding-block: 8px;
+    color: var(--color-heading);
+  }
+  .spotlight__grid {
+    display: grid;
+  }
+  .spotlight__media {
+    padding: 12px;
+  }
+  .spotlight__media .media {
+    display: block;
+  }
+  .spotlight__media .media[style*='contain'] img {
+    padding: 40px;
+  }
+  .spotlight__text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 16px;
+    padding: 24px;
+  }
+  .spotlight__description {
+    max-width: 62ch;
+  }
+  .spotlight__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    margin-block-start: 16px;
+  }
+  @media (min-width: 990px) {
+    .spotlight__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .spotlight__text {
+      padding: 40px;
+      border-inline-start: 1px solid var(--color-line);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Product spotlight",
+  "blocks": [
+    {
+      "type": "@theme"
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Product"
+    },
+    {
+      "type": "text",
+      "id": "band",
+      "label": "Scrolling band",
+      "info": "Leave empty to hide.",
+      "default": "Brew of the Month"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "eyebrow",
+      "label": "Small label",
+      "default": "This month"
+    },
+    {
+      "type": "text",
+      "id": "fallback_title",
+      "label": "Heading when no product is chosen",
+      "default": "Brew of the month"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo instead of the product photo"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text instead of the product description"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "View the roast"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link label",
+      "default": "All coffee"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product spotlight",
+      "category": "Products"
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  }
+}
+{% endschema %}

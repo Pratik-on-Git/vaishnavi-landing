@@ -1,0 +1,466 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero-marquee",
+      "blocks": {
+        "pour": {
+          "type": "clip",
+          "settings": {
+            "clip": "hero-pour"
+          }
+        },
+        "beans": {
+          "type": "clip",
+          "settings": {
+            "clip": "hero-beans"
+          }
+        },
+        "cherries": {
+          "type": "clip",
+          "settings": {
+            "clip": "hero-cherries"
+          }
+        },
+        "roast": {
+          "type": "clip",
+          "settings": {
+            "clip": "hero-roast"
+          }
+        },
+        "p1": {
+          "type": "phrase",
+          "settings": {
+            "text": "Legacy in Every Sip."
+          }
+        },
+        "p2": {
+          "type": "phrase",
+          "settings": {
+            "text": "Elegance in Every Roast."
+          }
+        },
+        "p3": {
+          "type": "phrase",
+          "settings": {
+            "text": "Coffee Grown Four Generations in Coorg."
+          }
+        }
+      },
+      "block_order": [
+        "pour",
+        "beans",
+        "cherries",
+        "roast",
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "settings": {
+        "title": "Vaishnavi Estate - Strong Coffee · Bold · Pure",
+        "height": "wide",
+        "speed": 50,
+        "padding_top": 12,
+        "padding_bottom": 0
+      }
+    },
+    "pills": {
+      "type": "collection-pills",
+      "blocks": {
+        "all_coffee": {
+          "type": "pill",
+          "settings": {
+            "label": "All coffee",
+            "link": "shopify://collections/all",
+            "clip": "hero-pour"
+          }
+        },
+        "popular": {
+          "type": "pill",
+          "settings": {
+            "label": "Popular",
+            "collection": "our-bestsellers",
+            "clip": "hero-cherries"
+          }
+        },
+        "single_origin": {
+          "type": "pill",
+          "settings": {
+            "label": "Single Origin",
+            "collection": "pure-coffee",
+            "clip": "hero-beans"
+          }
+        },
+        "blend": {
+          "type": "pill",
+          "settings": {
+            "label": "Blend",
+            "collection": "blended-coffee",
+            "clip": "hero-roast"
+          }
+        },
+        "filter": {
+          "type": "pill",
+          "settings": {
+            "label": "Filter",
+            "link": "/collections/pure-coffee/filter",
+            "clip": "hero-cherries"
+          }
+        },
+        "espresso": {
+          "type": "pill",
+          "settings": {
+            "label": "Espresso",
+            "link": "/collections/pure-coffee/espresso",
+            "clip": "hero-pour"
+          }
+        },
+        "french_press": {
+          "type": "pill",
+          "settings": {
+            "label": "French Press",
+            "link": "/collections/pure-coffee/french-press",
+            "clip": "hero-beans"
+          }
+        },
+        "moka_pot": {
+          "type": "pill",
+          "settings": {
+            "label": "Moka Pot",
+            "link": "/collections/pure-coffee/mokapot",
+            "clip": "hero-roast"
+          }
+        },
+        "whole_beans": {
+          "type": "pill",
+          "settings": {
+            "label": "Whole Beans",
+            "link": "/collections/pure-coffee/whole-beans",
+            "clip": "hero-beans"
+          }
+        },
+        "dark_roast": {
+          "type": "pill",
+          "settings": {
+            "label": "Dark Roast",
+            "link": "/collections/pure-coffee/dark",
+            "clip": "hero-roast"
+          }
+        },
+        "medium_roast": {
+          "type": "pill",
+          "settings": {
+            "label": "Medium Roast",
+            "link": "/collections/pure-coffee/medium",
+            "clip": "hero-cherries"
+          }
+        },
+        "light_roast": {
+          "type": "pill",
+          "settings": {
+            "label": "Light Roast",
+            "link": "/collections/pure-coffee/light",
+            "clip": "hero-pour"
+          }
+        }
+      },
+      "block_order": [
+        "all_coffee",
+        "popular",
+        "single_origin",
+        "blend",
+        "filter",
+        "espresso",
+        "french_press",
+        "moka_pot",
+        "whole_beans",
+        "dark_roast",
+        "medium_roast",
+        "light_roast"
+      ],
+      "settings": {
+        "padding_top": 48,
+        "padding_bottom": 48
+      }
+    },
+    "philosophy": {
+      "type": "estate-reel",
+      "blocks": {
+        "pour": {
+          "type": "plate",
+          "settings": {
+            "image": "shopify://shop_images/Girl_drinking_coffee.jpg",
+            "label": "the pour",
+            "caption": "Slow extraction, served at golden hour"
+          }
+        },
+        "bean": {
+          "type": "plate",
+          "settings": {
+            "video_url": "https://cdn.shopify.com/videos/c/o/v/643e30e15c364663860fded49117578a.mp4",
+            "label": "the bean",
+            "caption": "Single-origin Robusta, hand-sorted"
+          }
+        },
+        "dose": {
+          "type": "plate",
+          "settings": {
+            "image": "shopify://shop_images/vc-soc-web-13.jpg",
+            "label": "the dose",
+            "caption": "One level scoop, ground the morning it’s brewed"
+          }
+        },
+        "ritual": {
+          "type": "plate",
+          "settings": {
+            "video_url": "https://cdn.shopify.com/videos/c/o/v/81da4c142d584a23b09d68399eff9a18.mp4",
+            "label": "the ritual",
+            "caption": "Mornings made of mist and porcelain"
+          }
+        }
+      },
+      "block_order": [
+        "pour",
+        "bean",
+        "dose",
+        "ritual"
+      ],
+      "settings": {
+        "eyebrow": "Estate Philosophy",
+        "heading": "We believe coffee is an art form",
+        "text": "<p>Set in the misty hills of Coorg since 1928, every cup of Vaishnavi Estate is the quiet sum of four generations - handcrafted beans, slow batch roasting, and an estate ritual that turns coffee into something closer to ceremony. Nothing here is rushed. Hand-picked at peak ripeness and naturally dried beneath native shade trees. Roasted in small batches and ground fresh only after you order.</p>",
+        "link_label": "Learn more",
+        "link": "shopify://pages/our-history",
+        "padding_bottom": 64
+      }
+    },
+    "bestsellers": {
+      "type": "featured-collection",
+      "settings": {
+        "collection": "our-bestsellers",
+        "eyebrow": "Bestsellers",
+        "heading": "Hot off the Roaster",
+        "show_count": true,
+        "link_label": "View all",
+        "layout": "carousel",
+        "limit": 12,
+        "columns": 4
+      }
+    },
+    "promo": {
+      "type": "promo-tiles",
+      "blocks": {
+        "filter": {
+          "type": "tile",
+          "settings": {
+            "label": "Shop Filter",
+            "link": "/collections/pure-coffee/filter",
+            "position": "top",
+            "image": "shopify://shop_images/vc_mobile-homebanner_two.jpg"
+          }
+        },
+        "espresso": {
+          "type": "tile",
+          "settings": {
+            "label": "Shop Espresso",
+            "link": "/collections/pure-coffee/espresso",
+            "position": "bottom",
+            "clip": "hero-pour",
+            "control_position": "top"
+          }
+        }
+      },
+      "block_order": [
+        "filter",
+        "espresso"
+      ],
+      "settings": {
+        "shape": "square"
+      }
+    },
+    "blends": {
+      "type": "featured-collection",
+      "settings": {
+        "collection": "blended-coffee",
+        "eyebrow": "Latest blends",
+        "heading": "Let’s Mix Things Up",
+        "show_count": true,
+        "link_label": "View all",
+        "layout": "grid",
+        "limit": 4,
+        "columns": 2,
+        "photo_shape": "4 / 3"
+      }
+    },
+    "about": {
+      "type": "statement-carousel",
+      "blocks": {
+        "t1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Our coffee is grown on our own land in Coorg, under a canopy of native shade trees. We pay our pickers above the district rate and have worked with the same families for three generations.</p>"
+          }
+        },
+        "i1": {
+          "type": "media",
+          "settings": {
+            "image": "shopify://shop_images/Scenic_view_of_Vaishnavi_Estate.jpg"
+          }
+        },
+        "t2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Quality is checked at every stage, from cherry selection to final roast. Each batch is profiled, cupped and evaluated to ensure consistency, balance and exceptional flavour in every roast.</p>"
+          }
+        },
+        "i2": {
+          "type": "media",
+          "settings": {
+            "image": "shopify://shop_images/roaster-at-local-coffee-business.jpg"
+          }
+        },
+        "t3": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Every cherry is picked by hand at peak ripeness, then dried naturally in the Coorg sun, with no water used in processing.</p>"
+          }
+        },
+        "i3": {
+          "type": "media",
+          "settings": {
+            "image": "shopify://shop_images/freshly-picked-coffee-beans.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "t1",
+        "i1",
+        "t2",
+        "i2",
+        "t3",
+        "i3"
+      ],
+      "settings": {
+        "eyebrow": "About us",
+        "heading": "Vaishnavi Estate started with a simple idea: great mornings begin with great coffee. We believe coffee should be fresh, honest, and something you actually look forward to drinking - every single day.",
+        "columns": 2
+      }
+    },
+    "origin": {
+      "type": "product-table",
+      "settings": {
+        "products": [
+          "filter-coffee-dark-roast",
+          "espresso-coffee-medium-roast",
+          "aeropress-coffee-medium-roast",
+          "french-press-coffee-dark-roast"
+        ],
+        "limit": 4,
+        "eyebrow": "Single origin",
+        "heading": "Straight from the Source",
+        "region_label": "Region",
+        "region": "Coorg",
+        "methods": "Espresso, Filter, Aeropress, Mokapot, French Press, Whole Beans"
+      }
+    },
+    "month": {
+      "type": "product-spotlight",
+      "settings": {
+        "product": "whole-beans-coffee-dark-roast",
+        "band": "Brew of the Month",
+        "eyebrow": "This month",
+        "button_label": "View the roast",
+        "link_label": "All coffee"
+      }
+    },
+    "gifts": {
+      "type": "featured-collection",
+      "settings": {
+        "collection": "gifting-options",
+        "eyebrow": "Gift sets",
+        "heading": "Made for Giving",
+        "show_count": true,
+        "link_label": "",
+        "layout": "grid",
+        "limit": 4,
+        "columns": 3
+      }
+    },
+    "guides": {
+      "type": "split",
+      "blocks": {
+        "e": {
+          "type": "heading",
+          "settings": {
+            "heading": "Guides",
+            "size": "t-label",
+            "tag": "p"
+          }
+        },
+        "h": {
+          "type": "heading",
+          "settings": {
+            "heading": "Pouring the perfect cup",
+            "size": "t-display-xl",
+            "tag": "h2"
+          }
+        },
+        "t": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Every brew method has its own feel, and part of the fun is figuring out what works for you. Start with these guides, make small adjustments, and follow your taste from there.</p>"
+          }
+        },
+        "b": {
+          "type": "button",
+          "settings": {
+            "label": "Read now",
+            "link": "shopify://blogs/news",
+            "style": "outline_arrow"
+          }
+        }
+      },
+      "block_order": [
+        "e",
+        "h",
+        "t",
+        "b"
+      ],
+      "settings": {
+        "image": "shopify://shop_images/genericwithblackcoffee.jpg",
+        "image_ratio": "4 / 3",
+        "image_position": "right",
+        "text_align": "center",
+        "vertical_align": "center",
+        "text_first_mobile": true,
+        "padding_top": 0,
+        "padding_bottom": 0
+      }
+    },
+    "journal": {
+      "type": "featured-blog",
+      "settings": {
+        "blog": "news",
+        "eyebrow": "Dispatch",
+        "heading": "From the Journal",
+        "link_label": "More news",
+        "limit": 3,
+        "columns": 3,
+        "show_excerpt": true
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "pills",
+    "philosophy",
+    "bestsellers",
+    "promo",
+    "blends",
+    "about",
+    "origin",
+    "month",
+    "gifts",
+    "guides",
+    "journal"
+  ]
+}

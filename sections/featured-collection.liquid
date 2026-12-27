@@ -1,0 +1,227 @@
+{% comment %}
+  A heading and a row of products between hairlines, as a carousel or a grid.
+{% endcomment %}
+
+{%- liquid
+  assign source = section.settings.collection
+  if source == blank
+    assign source = collections.all
+  endif
+  assign limit = section.settings.limit
+  assign picks = section.settings.products
+  assign shown = source.products_count | at_most: limit
+  if picks.count > 0
+    assign shown = picks.count
+  endif
+  assign count = 0
+  if section.settings.show_count
+    assign count = shown
+  endif
+  assign link_url = section.settings.link | default: source.url
+-%}
+
+<section
+  {% render 'section-style', section: section, class: 'featured-collection' %}
+>
+  {% render 'section-head',
+    eyebrow: section.settings.eyebrow,
+    title: section.settings.heading,
+    count: count,
+    link_label: section.settings.link_label,
+    link_url: link_url
+  %}
+
+  {%- capture cards -%}
+    {%- if picks.count > 0 -%}
+      {%- for product in picks -%}
+        <li>{% render 'product-card', product: product %}</li>
+      {%- endfor -%}
+    {%- elsif source.products_count > 0 -%}
+      {%- for product in source.products limit: limit -%}
+        <li>{% render 'product-card', product: product %}</li>
+      {%- endfor -%}
+    {%- else -%}
+      {%- for i in (1..limit) -%}
+        <li>{% render 'product-card', placeholder_index: i %}</li>
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endcapture -%}
+
+  <div style="{% if section.settings.photo_shape != blank %}--card-image-ratio: {{ section.settings.photo_shape }};{% endif %}">
+    {%- if section.settings.layout == 'carousel' -%}
+      <scroll-carousel>
+        <ul class="carousel__track" role="list" data-carousel-track style="--cols: {{ section.settings.columns }};">
+          {{ cards }}
+        </ul>
+        {% render 'carousel-controls' %}
+      </scroll-carousel>
+    {%- else -%}
+      <ul class="grid" role="list" style="--cols: {{ section.settings.columns }}; --cols-tablet: 2; --cols-mobile: {{ section.settings.columns_mobile }};">
+        {{ cards }}
+      </ul>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Product row",
+  "settings": [
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection",
+      "info": "Leave empty to show all products."
+    },
+    {
+      "type": "product_list",
+      "id": "products",
+      "label": "Or pick products by hand",
+      "limit": 12
+    },
+    {
+      "type": "inline_richtext",
+      "id": "eyebrow",
+      "label": "Small label",
+      "default": "Bestsellers"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Hot off the Roaster"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_count",
+      "label": "Show the number of products",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link label",
+      "default": "View all"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link",
+      "info": "Defaults to the collection."
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "options": [
+        {
+          "value": "carousel",
+          "label": "Carousel"
+        },
+        {
+          "value": "grid",
+          "label": "Grid"
+        }
+      ],
+      "default": "carousel"
+    },
+    {
+      "type": "range",
+      "id": "limit",
+      "label": "Number of products",
+      "min": 2,
+      "max": 16,
+      "step": 1,
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "Columns on desktop",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Columns on mobile",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        }
+      ],
+      "default": "1",
+      "visible_if": "{{ section.settings.layout == 'grid' }}"
+    },
+    {
+      "type": "select",
+      "id": "photo_shape",
+      "label": "Photo shape",
+      "options": [
+        {
+          "value": "",
+          "label": "Theme setting"
+        },
+        {
+          "value": "1 / 1",
+          "label": "Square"
+        },
+        {
+          "value": "4 / 3",
+          "label": "Landscape"
+        },
+        {
+          "value": "16 / 9",
+          "label": "Wide"
+        }
+      ],
+      "default": ""
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product row",
+      "category": "Products"
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  }
+}
+{% endschema %}
