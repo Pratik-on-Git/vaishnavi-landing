@@ -1,0 +1,259 @@
+{% doc %}
+  One card of the "Pinned story reel" section: a photo or silent clip with a
+  title under it. Its text slides over the picture on hover, on tap, or when
+  the title is pressed. Any theme block can be added below the text.
+
+  @example
+  {% content_for 'block', type: '_reel-card', id: 'card-1' %}
+{% enddoc %}
+
+{%- liquid
+  assign card = block.settings
+  assign panel_id = 'reel-panel-' | append: block.id
+
+  capture src
+    render 'clip-src', video: card.video, video_url: card.video_url, clip: card.clip
+  endcapture
+  assign src = src | strip
+  assign still = card.image | default: card.video.preview_image
+-%}
+{%- capture extra -%}{% content_for 'blocks' %}{%- endcapture -%}
+{%- liquid
+  assign extra = extra | strip
+  assign has_link = false
+  if card.link != blank and card.link_label != blank
+    assign has_link = true
+  endif
+  assign has_panel = false
+  if card.text != blank or has_link or extra != blank
+    assign has_panel = true
+  endif
+-%}
+
+<li class="reel-card reel-card--{{ card.shape }}" data-reel-card {{ block.shopify_attributes }}>
+  {%- if card.title != blank or has_panel -%}
+    <h3 class="reel-card__title t-heading">
+      {%- if has_panel -%}
+        <button type="button" data-reel-toggle aria-expanded="false" aria-controls="{{ panel_id }}">
+          {%- if card.title != blank -%}
+            <span>{{ card.title | escape }}</span>
+          {%- else -%}
+            <span class="visually-hidden">{{ 'accessibility.show_details' | t }}</span>
+          {%- endif -%}
+          {%- render 'icon', name: 'plus', class: 'icon--small' -%}
+        </button>
+      {%- else -%}
+        <span>{{ card.title | escape }}</span>
+      {%- endif -%}
+    </h3>
+  {%- endif -%}
+  <div class="reel-card__plate" data-reel-plate>
+    <div class="reel-card__media on-media">
+      {% render 'media-layer',
+        image: still,
+        video_url: src,
+        sizes: '(min-width: 990px) 30vw, (min-width: 640px) 44vw, 78vw',
+        placeholder: 'lifestyle-1'
+      %}
+    </div>
+    {%- if has_panel -%}
+      <div class="reel-card__panel" id="{{ panel_id }}">
+        <div class="reel-card__words">
+          {%- if card.text != blank -%}
+            <div class="rte t-body-lg">{{ card.text }}</div>
+          {%- endif -%}
+          {{ extra }}
+          {%- if has_link -%}
+            <a class="link-arrow" href="{{ card.link }}">{{ card.link_label | escape }}</a>
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</li>
+
+{% stylesheet %}
+  .reel-card {
+    /* Read here, because .on-media changes these colors inside the picture. */
+    --panel-accent: var(--color-accent-text);
+    --panel-bg: var(--color-surface);
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    /* Not flex-basis: Safari and Firefox leave that out when they size the locked row. */
+    width: var(--card-width);
+    scroll-snap-align: start;
+  }
+  .reel-card__plate {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-image);
+    background: var(--color-surface);
+  }
+  .reel-card--short .reel-card__plate,
+  .reel-card--auto:nth-child(odd) .reel-card__plate {
+    aspect-ratio: 1 / 1;
+  }
+  .reel-card__media {
+    position: absolute;
+    inset: 0;
+  }
+  /* Moves the picture only. Moving its wrapper would trap the pause button under the text. */
+  .reel-card .media-layer__inner {
+    transition: transform 0.7s var(--ease-out);
+  }
+
+  /* The title comes first in the markup, so its text and links follow it. */
+  .reel-card__title {
+    order: 1;
+    padding-block-start: 8px;
+    text-wrap: pretty;
+  }
+  .reel-card__title > * {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    min-height: 44px;
+    text-align: start;
+  }
+  .reel-card__title .icon {
+    flex: none;
+    transition: transform 0.5s var(--ease-out);
+  }
+  .reel-card.is-open .reel-card__title .icon {
+    transform: rotate(45deg);
+  }
+
+  .reel-card__panel {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    overflow-y: auto;
+    background: var(--panel-bg);
+    clip-path: inset(100% 0 0);
+    visibility: hidden;
+    transition: clip-path 0.6s var(--ease-out), visibility 0s 0.6s;
+  }
+  .reel-card__words {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    max-width: 24rem;
+    padding: clamp(20px, 2vw, 32px);
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.3s ease, transform 0.6s var(--ease-out);
+  }
+
+  /* Until the script runs, or without it, hover and focus open a card. */
+  .reel-card.is-open .reel-card__panel,
+  story-reel:not(:defined) .reel-card:is(:hover, :focus-within) .reel-card__panel {
+    clip-path: inset(0);
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .reel-card.is-open .reel-card__words,
+  story-reel:not(:defined) .reel-card:is(:hover, :focus-within) .reel-card__words {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0.08s;
+  }
+  .reel-card.is-open .media-layer__inner {
+    transform: translateY(-6%);
+    opacity: 0;
+    transition: transform 0.7s var(--ease-out), opacity 0s 0.6s;
+  }
+  /* The pause button stays on top of the text, in a color that shows on it. */
+  .reel-card.is-open .video-toggle {
+    --color-highlight: var(--panel-accent);
+    --color-highlight-label: var(--panel-bg);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Story card",
+  "tag": null,
+  "blocks": [{ "type": "@theme" }],
+  "settings": [
+    {
+      "type": "header",
+      "content": "Picture"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo",
+      "info": "With a clip, the photo shows until the clip plays."
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "Video"
+    },
+    {
+      "type": "text",
+      "id": "video_url",
+      "label": "Or a link to an .mp4 file",
+      "info": "Copy it from Content › Files. Add #t=2,8 to play only those seconds."
+    },
+    {
+      "type": "select",
+      "id": "clip",
+      "label": "Or a clip from the theme",
+      "options": [
+        { "value": "", "label": "None" },
+        { "value": "hero-pour", "label": "Espresso pouring" },
+        { "value": "hero-beans", "label": "Picked cherries" },
+        { "value": "hero-cherries", "label": "Pour-over filter" },
+        { "value": "hero-roast", "label": "Roasted beans" }
+      ],
+      "default": ""
+    },
+    {
+      "type": "select",
+      "id": "shape",
+      "label": "Shape",
+      "options": [
+        { "value": "auto", "label": "Alternate short and tall" },
+        { "value": "short", "label": "Short" },
+        { "value": "tall", "label": "Tall" }
+      ],
+      "default": "auto"
+    },
+    {
+      "type": "header",
+      "content": "Words"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Grown in the shade"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text shown on hover or tap",
+      "info": "Up to about 40 words fits every screen.",
+      "default": "<p>Our Robusta grows slowly in the misty hills of Coorg, beneath native shade trees.</p>"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link label"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    }
+  ],
+  "presets": [{ "name": "Story card", "category": "Storytelling" }]
+}
+{% endschema %}

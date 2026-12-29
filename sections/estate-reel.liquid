@@ -1,118 +1,383 @@
 {% comment %}
-  A centred statement followed by a row of photos and silent clips with
-  captions. Swipes sideways on phones and tablets.
+  A large statement above a row of story cards. On computers the row locks in
+  place and moves sideways as the page scrolls, then lets go after the last
+  card. On phones and tablets, and for visitors who prefer reduced motion, it
+  swipes instead. Without JavaScript it is a plain sideways row.
 {% endcomment %}
 
 <section {% render 'section-style', section: section, class: 'reel' %}>
-  {%- assign link_url = section.settings.link -%}
-  {% render 'section-head',
-    eyebrow: section.settings.eyebrow,
-    title: section.settings.heading,
-    text: section.settings.text,
-    link_label: section.settings.link_label,
-    link_url: link_url
-  %}
+  {%- liquid
+    assign has_link = false
+    if section.settings.link != blank and section.settings.link_label != blank
+      assign has_link = true
+    endif
+  -%}
+  <div class="reel__head">
+    {%- if section.settings.eyebrow != blank or section.settings.eyebrow_second != blank -%}
+      <div class="reel__labels">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="t-label">{{ section.settings.eyebrow }}</p>
+        {%- endif -%}
+        {%- if section.settings.eyebrow_second != blank -%}
+          <p class="t-label">{{ section.settings.eyebrow_second }}</p>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+    {%- if section.settings.heading != blank -%}
+      <h2 class="reel__statement t-display-lg">{{ section.settings.heading }}</h2>
+    {%- endif -%}
+    {%- if section.settings.text != blank or has_link -%}
+      <div class="reel__aside">
+        {%- if section.settings.text != blank -%}
+          <div class="rte t-body">{{ section.settings.text }}</div>
+        {%- endif -%}
+        {%- if has_link -%}
+          <a class="link-arrow" href="{{ section.settings.link }}">{{ section.settings.link_label | escape }}</a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
 
   {%- if section.blocks.size > 0 -%}
-    <ul class="reel__list" role="list" style="--cols: {{ section.blocks.size | at_most: 4 }};">
-      {%- for block in section.blocks -%}
-        {%- liquid
-          capture src
-            render 'clip-src', video: block.settings.video, video_url: block.settings.video_url, clip: block.settings.clip
-          endcapture
-          assign src = src | strip
-          assign still = block.settings.image | default: block.settings.video.preview_image
-        -%}
-        <li {{ block.shopify_attributes }}>
-          <figure>
-            <div class="media reel__plate on-media" data-parallax-frame>
-              {% render 'media-layer',
-                image: still,
-                video_url: src,
-                sizes: '(min-width: 990px) 25vw, (min-width: 640px) 46vw, 72vw',
-                placeholder: 'lifestyle-1'
-              %}
-              {%- if block.settings.link != blank -%}
-                <a class="reel__link" href="{{ block.settings.link }}" aria-label="{{ block.settings.caption | strip_html | escape }}"></a>
-              {%- endif -%}
-            </div>
-            <figcaption>
-              {%- if block.settings.label != blank -%}
-                <span class="t-caption t-accent">{{ block.settings.label | escape }}</span>
-              {%- endif -%}
-              {%- if block.settings.caption != blank -%}
-                <span class="reel__caption t-heading">{{ block.settings.caption }}</span>
-              {%- endif -%}
-            </figcaption>
-          </figure>
-        </li>
-      {%- endfor -%}
-    </ul>
+    <story-reel class="reel__runway" data-mode="{{ section.settings.scroll_mode }}">
+      <div class="reel__stage" data-reel-stage>
+        <ul class="reel__track" role="list" data-reel-track data-carousel-track>
+          {% content_for 'blocks' %}
+        </ul>
+        <div class="reel__progress" aria-hidden="true" data-reel-progress><span></span></div>
+      </div>
+    </story-reel>
   {%- endif -%}
 </section>
 
 {% stylesheet %}
-  .reel__list {
+  .reel__head {
+    display: grid;
+    gap: 24px;
+    padding-inline: var(--page-margin);
+    padding-block-end: var(--heading-space);
+  }
+  .reel__labels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px clamp(32px, 7vw, 112px);
+  }
+  .reel__statement {
+    max-width: 23em;
+    text-wrap: pretty;
+  }
+  .reel__aside {
+    display: grid;
+    justify-items: start;
+    gap: 20px;
+  }
+  .reel__aside .rte {
+    max-width: 62ch;
+  }
+
+  .reel__runway {
+    --card-width: 78vw;
+    --card-gap: 16px;
+    display: block;
+    position: relative;
+  }
+  .reel__track {
     position: relative;
     display: flex;
     align-items: flex-start;
-    gap: 12px;
+    gap: var(--card-gap);
     padding-inline: var(--page-margin);
+    /* Room for the focus ring, which the scrolling edge would cut off. */
+    padding-block-end: 4px;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     scroll-padding-inline: var(--page-margin);
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
   }
-  .reel__list::-webkit-scrollbar {
+  .reel__track::-webkit-scrollbar {
     display: none;
   }
-  .reel__list > li {
-    flex: 0 0 72%;
-    min-width: 0;
-    scroll-snap-align: start;
-  }
-  .reel__plate {
-    aspect-ratio: 3 / 4;
-  }
-  .reel__list > :nth-child(even) .reel__plate {
-    aspect-ratio: 4 / 5;
-  }
-  .reel__link {
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-  }
-  .reel__list figcaption {
-    display: grid;
-    gap: 8px;
-    margin-block-start: 20px;
-  }
-  .reel__caption {
-    font-style: italic;
-  }
   @media (min-width: 640px) {
-    .reel__list > li {
-      flex-basis: 46%;
-    }
-  }
-  @media (min-width: 750px) {
-    .reel__list {
-      gap: 16px;
+    .reel__runway {
+      --card-width: 44vw;
+      --card-gap: 24px;
     }
   }
   @media (min-width: 990px) {
-    .reel__list {
-      display: grid;
-      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-      overflow: visible;
+    .reel__runway {
+      --card-width: clamp(320px, 30vw, 520px);
+      --card-gap: clamp(24px, 2.1vw, 40px);
+    }
+  }
+
+  .reel__progress {
+    position: relative;
+    width: min(375px, 50vw);
+    height: 3px;
+    margin: 36px auto 0;
+  }
+  .reel__progress::before {
+    content: '';
+    position: absolute;
+    inset: 1px 0;
+    background: var(--color-line);
+  }
+  .reel__progress span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(var(--shown, 1) * 100%);
+    background: var(--color-accent-text);
+    transform: translateX(calc(var(--progress, 0) * (1 / var(--shown, 1) - 1) * 100%));
+  }
+  .reel__runway:not(.has-travel) .reel__progress {
+    display: none;
+  }
+
+  /* Locked: the stage sticks while the runway, made taller by the script,
+     passes behind it. Cards shrink on low screens so title and bar fit. */
+  .reel__runway.is-pinned {
+    --room: calc(100svh - var(--sticky-top, 0px));
+    --card-width: min(clamp(320px, 30vw, 520px), (var(--room) - 172px) * 0.8);
+  }
+  .is-pinned .reel__stage {
+    position: sticky;
+    top: calc(
+      var(--sticky-top, 0px) + max(16px, min((var(--room) - var(--stage-height, 0px)) / 2, var(--heading-space) - 8px))
+    );
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
+  .is-pinned .reel__track {
+    width: max-content;
+    overflow: visible;
+    will-change: transform;
+  }
+  .is-pinned .reel__track.is-dragging {
+    cursor: auto;
+  }
+  @media (max-aspect-ratio: 1 / 1) and (min-width: 640px) {
+    .reel__runway.is-pinned {
+      --card-width: min(46vw, (var(--room) - 172px) * 0.8);
+    }
+  }
+  @media (max-width: 639px) {
+    .reel__runway.is-pinned {
+      --card-width: min(78vw, (var(--room) - 172px) * 0.8);
     }
   }
 {% endstylesheet %}
 
+{% javascript %}
+  if (!customElements.get('story-reel')) {
+    const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+
+    customElements.define(
+      'story-reel',
+      class extends HTMLElement {
+        connectedCallback() {
+          this.stage = this.querySelector('[data-reel-stage]');
+          this.track = this.querySelector('[data-reel-track]');
+          this.bar = this.querySelector('[data-reel-progress]');
+          this.cards = [...this.querySelectorAll('[data-reel-card]')];
+          if (!this.stage || !this.track || !this.cards.length) return;
+          this.x = 0;
+          this.travel = 0;
+          this.movedAt = 0;
+          this.events = new AbortController();
+          const { signal } = this.events;
+
+          const width = { computers: '(min-width: 990px) and ', all: '' }[this.dataset.mode];
+          this.lock =
+            width === undefined
+              ? null
+              : window.matchMedia(`${width}(min-height: 560px) and (prefers-reduced-motion: no-preference)`);
+          this.lock?.addEventListener('change', () => this.layout(), { signal });
+
+          this.sizes = new ResizeObserver(() => requestAnimationFrame(() => this.isConnected && this.layout()));
+          [this.stage, this.track, ...this.cards].forEach((el) => this.sizes.observe(el));
+          window.addEventListener('resize', () => this.layout(), { signal });
+          window.addEventListener('scroll', () => this.pinned && this.queue(), { passive: true, signal });
+          this.track.addEventListener('scroll', () => this.queue(), { passive: true, signal });
+          this.stage.addEventListener('wheel', (event) => this.sideways(event), { passive: false, signal });
+
+          this.warmUp();
+          this.setupCards(signal);
+          this.setupEditor(signal);
+          this.layout();
+        }
+
+        disconnectedCallback() {
+          this.events?.abort();
+          this.sizes?.disconnect();
+          this.near?.disconnect();
+          clearTimeout(this.timer);
+          cancelAnimationFrame(this.frame);
+          this.frame = null;
+        }
+
+        /* Browsers hold back pictures that are off to the side, so cards would slide in empty.
+           Load them all once the section is about one screen away. */
+        warmUp() {
+          this.near = new IntersectionObserver(
+            ([entry]) => {
+              if (!entry.isIntersecting) return;
+              this.near.disconnect();
+              this.querySelectorAll('img[loading="lazy"]').forEach((img) => (img.loading = 'eager'));
+              if (navigator.connection?.saveData || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+              this.querySelectorAll('video[data-src]:not([src])').forEach((video) => {
+                video.preload = 'auto';
+                video.src = video.dataset.src;
+              });
+            },
+            { rootMargin: '100% 0px' }
+          );
+          this.near.observe(this);
+        }
+
+        /* ----- Movement ----- */
+        layout() {
+          const pinned = Boolean(this.lock?.matches);
+          if (pinned !== this.pinned) {
+            this.pinned = pinned;
+            this.track.scrollLeft = 0;
+            this.track.style.transform = '';
+            this.classList.toggle('is-pinned', pinned);
+          }
+          const view = this.stage.clientWidth;
+          const full = pinned ? this.track.offsetWidth : this.track.scrollWidth;
+          this.travel = Math.max(0, full - view);
+          this.classList.toggle('has-travel', this.travel > 1);
+          this.style.setProperty('--stage-height', `${this.stage.offsetHeight}px`);
+          this.style.height = pinned ? `${this.stage.offsetHeight + this.travel}px` : '';
+          this.bar.style.setProperty('--shown', clamp(view / full, 0.05, 1).toFixed(4));
+          this.pinTop = pinned ? parseFloat(getComputedStyle(this.stage).top) || 0 : 0;
+          this.update();
+        }
+
+        queue() {
+          this.frame ||= requestAnimationFrame(() => {
+            this.frame = null;
+            this.update();
+          });
+        }
+
+        update() {
+          const past = this.pinTop - this.getBoundingClientRect().top;
+          const x = this.pinned ? clamp(past, 0, this.travel) : this.track.scrollLeft;
+          if (x !== this.x) this.movedAt = performance.now();
+          this.x = x;
+          if (this.pinned) this.track.style.transform = `translate3d(${-x.toFixed(2)}px, 0, 0)`;
+          this.bar.style.setProperty('--progress', this.travel ? clamp(x / this.travel, 0, 1).toFixed(4) : 0);
+        }
+
+        /* A sideways trackpad swipe moves the locked row too. */
+        sideways(event) {
+          if (!this.pinned || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+          event.preventDefault();
+          if (this.getBoundingClientRect().top > this.pinTop + 1) return;
+          const step = clamp(this.x + event.deltaX, 0, this.travel) - this.x;
+          if (step) window.scrollBy(0, step);
+        }
+
+        /* Brings a card fully into view. Off-screen cards only exist sideways, so the page has to scroll. */
+        bring(card) {
+          const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const behavior = calm ? 'auto' : 'smooth';
+          const margin = this.cards[0].offsetLeft;
+          const first = card.offsetLeft - margin;
+          if (!this.pinned) {
+            this.track.scrollTo({ left: first, behavior });
+            return;
+          }
+          const last = card.offsetLeft + card.offsetWidth + margin - this.stage.clientWidth;
+          const x = clamp(clamp(this.x, Math.min(last, first), first), 0, this.travel);
+          if (Math.abs(x - this.x) < 1) return;
+          window.scrollTo({ top: window.scrollY + this.getBoundingClientRect().top - this.pinTop + x, behavior });
+        }
+
+        /* ----- Cards ----- */
+        setupCards(signal) {
+          this.cards.forEach((card) => {
+            const toggle = card.querySelector('[data-reel-toggle]');
+            if (!toggle) return;
+            const flip = () => this.show(card.classList.contains('is-open') ? null : card);
+            card.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && this.intend(card), { signal });
+            card.addEventListener(
+              'pointerleave',
+              (e) => {
+                if (e.pointerType !== 'mouse') return;
+                clearTimeout(this.timer);
+                if (this.open === card) this.show(null);
+              },
+              { signal }
+            );
+            toggle.addEventListener('click', flip, { signal });
+
+            // A finger can tap anywhere on the picture. A mouse has already opened it.
+            const plate = card.querySelector('[data-reel-plate]');
+            let pointer = '';
+            plate.addEventListener('pointerdown', (e) => (pointer = e.pointerType), { signal });
+            plate.addEventListener(
+              'click',
+              (e) => pointer && pointer !== 'mouse' && !e.target.closest('a, button, input, summary') && flip(),
+              { signal }
+            );
+          });
+          this.addEventListener(
+            'focusin',
+            (e) => {
+              const card = e.target.closest('[data-reel-card]');
+              if (card && this.pinned && e.target.matches(':focus-visible')) this.bring(card);
+            },
+            { signal }
+          );
+          document.addEventListener('keydown', (e) => e.key === 'Escape' && this.show(null), { signal });
+        }
+
+        /* Cards that slide under a resting mouse stay closed until the row stops. */
+        intend(card) {
+          clearTimeout(this.timer);
+          this.timer = setTimeout(() => {
+            if (performance.now() - this.movedAt < 120) this.intend(card);
+            else this.show(card);
+          }, 80);
+        }
+
+        show(card) {
+          clearTimeout(this.timer);
+          this.open = card;
+          this.cards.forEach((other) => {
+            other.classList.toggle('is-open', other === card);
+            other.querySelector('[data-reel-toggle]')?.setAttribute('aria-expanded', String(other === card));
+          });
+        }
+
+        /* Theme editor: selecting a card, or a block inside it, shows it open. */
+        setupEditor(signal) {
+          if (!window.Shopify?.designMode) return;
+          this.addEventListener(
+            'shopify:block:select',
+            (e) => {
+              const card = e.target.closest('[data-reel-card]');
+              if (!card) return;
+              this.bring(card);
+              this.show(card);
+            },
+            { signal }
+          );
+          this.addEventListener('shopify:block:deselect', () => this.show(null), { signal });
+        }
+      }
+    );
+  }
+{% endjavascript %}
+
 {% schema %}
 {
-  "name": "Statement and reel",
-  "max_blocks": 8,
+  "name": "Pinned story reel",
+  "max_blocks": 12,
+  "blocks": [{ "type": "_reel-card" }],
   "settings": [
     {
       "type": "inline_richtext",
@@ -122,8 +387,13 @@
     },
     {
       "type": "inline_richtext",
+      "id": "eyebrow_second",
+      "label": "Second small label"
+    },
+    {
+      "type": "inline_richtext",
       "id": "heading",
-      "label": "Heading",
+      "label": "Statement",
       "default": "We believe coffee is an art form"
     },
     {
@@ -141,6 +411,18 @@
       "type": "url",
       "id": "link",
       "label": "Link"
+    },
+    {
+      "type": "select",
+      "id": "scroll_mode",
+      "label": "Movement",
+      "info": "Locked cards move sideways as the page scrolls. Visitors who prefer reduced motion always swipe.",
+      "options": [
+        { "value": "computers", "label": "Lock on computers, swipe on phones" },
+        { "value": "all", "label": "Lock on every screen" },
+        { "value": "swipe", "label": "Swipe on every screen" }
+      ],
+      "default": "computers"
     },
     {
       "type": "color_scheme",
@@ -183,108 +465,21 @@
       "default": 64
     }
   ],
-  "blocks": [
-    {
-      "type": "plate",
-      "name": "Photo or clip",
-      "settings": [
-        {
-          "type": "image_picker",
-          "id": "image",
-          "label": "Photo"
-        },
-        {
-          "type": "video",
-          "id": "video",
-          "label": "Video"
-        },
-        {
-          "type": "text",
-          "id": "video_url",
-          "label": "Or a link to an .mp4 file",
-          "info": "Copy it from Content › Files. Add #t=2,8 to play only those seconds."
-        },
-        {
-          "type": "select",
-          "id": "clip",
-          "label": "Or a clip from the theme",
-          "options": [
-            {
-              "value": "",
-              "label": "None"
-            },
-            {
-              "value": "hero-pour",
-              "label": "Espresso pouring"
-            },
-            {
-              "value": "hero-beans",
-              "label": "Picked cherries"
-            },
-            {
-              "value": "hero-cherries",
-              "label": "Pour-over filter"
-            },
-            {
-              "value": "hero-roast",
-              "label": "Roasted beans"
-            }
-          ],
-          "default": ""
-        },
-        {
-          "type": "text",
-          "id": "label",
-          "label": "Small label",
-          "default": "the pour"
-        },
-        {
-          "type": "inline_richtext",
-          "id": "caption",
-          "label": "Caption",
-          "default": "Slow extraction, served at golden hour"
-        },
-        {
-          "type": "url",
-          "id": "link",
-          "label": "Link"
-        }
-      ]
-    }
-  ],
   "presets": [
     {
-      "name": "Statement and reel",
+      "name": "Pinned story reel",
       "category": "Storytelling",
       "blocks": [
-        {
-          "type": "plate"
-        },
-        {
-          "type": "plate",
-          "settings": {
-            "clip": "hero-beans",
-            "label": "the bean"
-          }
-        },
-        {
-          "type": "plate"
-        },
-        {
-          "type": "plate",
-          "settings": {
-            "clip": "hero-pour",
-            "label": "the ritual"
-          }
-        }
+        { "type": "_reel-card" },
+        { "type": "_reel-card", "settings": { "clip": "hero-beans", "title": "Picked by hand" } },
+        { "type": "_reel-card", "settings": { "title": "Dried in the sun" } },
+        { "type": "_reel-card", "settings": { "clip": "hero-roast", "title": "Roasted in small batches" } },
+        { "type": "_reel-card", "settings": { "clip": "hero-pour", "title": "Poured slowly" } }
       ]
     }
   ],
   "disabled_on": {
-    "groups": [
-      "header",
-      "footer"
-    ]
+    "groups": ["header", "footer"]
   }
 }
 {% endschema %}

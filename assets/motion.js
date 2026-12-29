@@ -155,6 +155,7 @@
           this.inView = entry.isIntersecting;
           if (this.inView && !this.stopped) this.play();
           else this.video.pause();
+          if (this.inView && this.stopped) this.showStill();
         },
         { rootMargin: '20% 0px 20% 0px' }
       );
@@ -174,6 +175,13 @@
       this.video.loop = false;
       this.video.addEventListener('ended', rewind);
       if (end) this.video.addEventListener('timeupdate', () => this.video.currentTime >= Number(end) && rewind());
+    }
+    /* With playback off and no photo behind it, show the first frame instead of an empty box. */
+    showStill() {
+      if (this.video.src || this.parentElement.querySelector('.media-layer__media')) return;
+      this.video.addEventListener('loadeddata', () => this.classList.add('is-ready'), { once: true });
+      this.video.preload = 'metadata';
+      this.video.src = this.video.dataset.src;
     }
     play() {
       if (!this.video.src) this.video.src = this.video.dataset.src;

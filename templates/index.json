@@ -268,51 +268,76 @@
     "philosophy": {
       "type": "estate-reel",
       "blocks": {
-        "pour": {
-          "type": "plate",
+        "shade": {
+          "type": "_reel-card",
           "settings": {
-            "image": "shopify://shop_images/Girl_drinking_coffee.jpg",
-            "label": "the pour",
-            "caption": "Slow extraction, served at golden hour"
+            "image": "shopify://shop_images/estate-morning.jpg",
+            "title": "Grown in the shade",
+            "text": "<p>Our Robusta grows slowly in the misty hills of Coorg, under tall native trees that filter the light.</p>"
           }
         },
-        "bean": {
-          "type": "plate",
+        "blossom": {
+          "type": "_reel-card",
           "settings": {
-            "video_url": "https://cdn.shopify.com/videos/c/o/v/643e30e15c364663860fded49117578a.mp4",
-            "label": "the bean",
-            "caption": "Single-origin Robusta, hand-sorted"
+            "image": "shopify://shop_images/Bees_in_Estate.jpg",
+            "title": "Pollinated by bees",
+            "text": "<p>When the coffee flowers, the branches turn white and the bees get to work. Every cherry we pick begins here.</p>"
+          }
+        },
+        "sun": {
+          "type": "_reel-card",
+          "settings": {
+            "image": "shopify://shop_images/vaishnaviestate_cover.jpg",
+            "title": "Dried in the sun",
+            "text": "<p>Cherries are picked by hand at peak ripeness, then dried naturally in our own yards. No water is used, and nothing is rushed.</p>"
           }
         },
         "dose": {
-          "type": "plate",
+          "type": "_reel-card",
           "settings": {
             "image": "shopify://shop_images/vc-soc-web-13.jpg",
-            "label": "the dose",
-            "caption": "One level scoop, ground the morning it’s brewed"
+            "title": "Ground for you",
+            "text": "<p>We roast in small batches and grind only after you order, so your coffee reaches you fresh.</p>",
+            "link_label": "Shop all coffee",
+            "link": "shopify://collections/all"
           }
         },
-        "ritual": {
-          "type": "plate",
+        "pour": {
+          "type": "_reel-card",
           "settings": {
-            "video_url": "https://cdn.shopify.com/videos/c/o/v/81da4c142d584a23b09d68399eff9a18.mp4",
-            "label": "the ritual",
-            "caption": "Mornings made of mist and porcelain"
+            "video_url": "https://cdn.shopify.com/videos/c/o/v/81da4c142d584a23b09d68399eff9a18.mp4#t=1.6,15",
+            "title": "Poured slowly",
+            "text": "<p>An estate ritual turns coffee into something closer to ceremony. Take your time with it.</p>",
+            "link_label": "Read the brew guides",
+            "link": "shopify://blogs/news"
+          }
+        },
+        "family": {
+          "type": "_reel-card",
+          "settings": {
+            "image": "shopify://shop_images/WhatsApp_Image_2026-06-26_at_1.57.45_PM_2.jpg",
+            "title": "Shared for generations",
+            "text": "<p>Coffee has been in our family since 1928. Four generations on, we still drink what we grow.</p>",
+            "link_label": "Read our story",
+            "link": "shopify://pages/our-history"
           }
         }
       },
       "block_order": [
-        "pour",
-        "bean",
+        "shade",
+        "blossom",
+        "sun",
         "dose",
-        "ritual"
+        "pour",
+        "family"
       ],
       "settings": {
         "eyebrow": "Estate Philosophy",
-        "heading": "We believe coffee is an art form",
-        "text": "<p>Set in the misty hills of Coorg since 1928, every cup of Vaishnavi Estate is the quiet sum of four generations - handcrafted beans, slow batch roasting, and an estate ritual that turns coffee into something closer to ceremony. Nothing here is rushed. Hand-picked at peak ripeness and naturally dried beneath native shade trees. Roasted in small batches and ground fresh only after you order.</p>",
+        "eyebrow_second": "Coorg, since 1928",
+        "heading": "We believe coffee is an art form: the quiet sum of four generations, grown and roasted without rushing.",
         "link_label": "Learn more",
-        "link": "shopify://pages/our-history"
+        "link": "shopify://pages/our-history",
+        "scroll_mode": "computers"
       }
     },
     "promo": {

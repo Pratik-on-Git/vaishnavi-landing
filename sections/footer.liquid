@@ -45,7 +45,9 @@
       <li>&copy; {{ 'now' | date: '%Y' }} {{ shop.name | escape }}</li>
       {%- if section.settings.mini_menu.links.size > 0 -%}
         {%- for link in section.settings.mini_menu.links -%}
-          <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
+          {%- if link.links.size == 0 -%}
+            <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
+          {%- endif -%}
         {%- endfor -%}
       {%- else -%}
         {%- for policy in shop.policies -%}
@@ -291,7 +293,7 @@
       "type": "link_list",
       "id": "mini_menu",
       "label": "Small links",
-      "info": "Shows the store policies when empty.",
+      "info": "Shows menu items that have nothing nested under them. Shows the store policies when empty.",
       "default": "footer"
     },
     {

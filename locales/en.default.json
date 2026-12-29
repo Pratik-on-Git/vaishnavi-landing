@@ -12,6 +12,7 @@
     "play_slideshow": "Play slideshow",
     "pause_slideshow": "Pause slideshow",
     "breadcrumb": "Breadcrumb",
+    "show_details": "Show details",
     "previous_image": "Previous image of {{ title }}",
     "next_image": "Next image of {{ title }}",
     "show_image": "Show image {{ number }}",

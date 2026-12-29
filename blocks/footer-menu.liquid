@@ -1,0 +1,112 @@
+{% doc %}
+  Link columns built from a store menu. Every menu item that has items nested
+  under it becomes a column. Items without any are left to the footer's small links.
+
+  @example
+  {% content_for 'block', type: 'footer-menu', id: 'footer-menu' %}
+{% enddoc %}
+
+{%- liquid
+  assign menu = block.settings.menu
+  assign has_columns = false
+  for link in menu.links
+    if link.links.size > 0
+      assign has_columns = true
+      break
+    endif
+  endfor
+-%}
+
+{%- if has_columns or request.design_mode -%}
+  <div class="footer-menu" {{ block.shopify_attributes }}>
+    {%- for link in menu.links -%}
+      {%- if link.links.size > 0 -%}
+        <nav class="footer-menu__column" aria-label="{{ link.title | escape }}">
+          {%- if block.settings.show_heading -%}
+            <p class="t-label">
+              {%- if link.url != blank and link.url != '#' -%}
+                <a href="{{ link.url }}">{{ link.title | escape }}</a>
+              {%- else -%}
+                {{- link.title | escape -}}
+              {%- endif -%}
+            </p>
+          {%- endif -%}
+          <ul role="list">
+            {%- for child in link.links -%}
+              <li>
+                <a href="{{ child.url }}"{% if child.current %} aria-current="page"{% endif %}>{{ child.title | escape }}</a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </nav>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  /* Hairlines are drawn as shadows, so the outer ones are clipped however the columns wrap */
+  .footer-menu {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: hidden;
+  }
+  .footer__columns > .footer-menu {
+    padding: 0;
+  }
+  .footer-menu__column {
+    padding: 32px var(--page-margin);
+    box-shadow: -1px 0 0 var(--color-line), 0 -1px 0 var(--color-line);
+  }
+  .footer-menu .t-label {
+    margin-block-end: 12px;
+  }
+  .footer-menu a {
+    transition: opacity 0.15s ease;
+  }
+  .footer-menu li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 26px;
+    font-size: var(--text-ui);
+    line-height: 1.3;
+    text-transform: uppercase;
+  }
+  .footer-menu a:hover {
+    opacity: 0.6;
+  }
+  @media (max-width: 749px) {
+    .footer-menu__column:nth-child(odd):last-child {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 750px) {
+    .footer__columns > .footer-menu {
+      grid-column: span 2;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    }
+  }
+  @media (pointer: coarse) {
+    .footer-menu li a {
+      min-height: 40px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Footer menu",
+  "tag": null,
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu",
+      "default": "footer",
+      "info": "Each menu item with items nested under it becomes a column."
+    },
+    { "type": "checkbox", "id": "show_heading", "label": "Show the column names", "default": true }
+  ],
+  "presets": [{ "name": "Footer menu", "category": "Links" }]
+}
+{% endschema %}

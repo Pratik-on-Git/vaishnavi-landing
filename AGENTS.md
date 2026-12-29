@@ -51,6 +51,7 @@ If the `learn_shopify_api` tool named in Part 2 is not available, say so and val
 - The wishlist is built into the theme, with no app. Product ids are kept in the visitor's `localStorage` (`vaishnavi-wishlist`, up to 50), so it does not follow a customer to another device.
 - The 25% off offer opens as a popup on a visitor's first visit, then stays available as the side tab.
 - The announcement is one static, centred line, not a scrolling loop.
+- Estate Philosophy on the homepage locks in place while its cards move sideways with the scroll, and each card shows its text on hover. Phones and tablets swipe instead, unless **Movement** in the section is changed.
 - The space between sections is the same everywhere: 80px on computers and 56px on phones, set once in **Theme settings > Layout**.
 - Corners are lightly rounded.
 - The quality bar is an award-level editorial site: large type, strong photography, video and restrained motion.
@@ -87,7 +88,7 @@ Theme settings become CSS variables in `snippets/css-variables.liquid`. Global c
 
 | Page | Template | Sections |
 |---|---|---|
-| Home | `index.json` | `hero-marquee`, `collection-pills`, `product-tabs`, `estate-reel`, `featured-collection` ×2, `promo-tiles`, `statement-carousel`, `product-table`, `product-spotlight`, `split`, `featured-blog` |
+| Home | `index.json` | `hero-marquee`, `collection-pills`, `product-tabs`, `estate-reel` made of `_reel-card` blocks, `featured-collection` ×2, `promo-tiles`, `statement-carousel`, `product-table`, `product-spotlight`, `split`, `featured-blog` |
 | Collection, search | `collection.json`, `search.json` | `main-collection`, `main-search`, sharing `snippets/shop-layout.liquid` and `facets.liquid` |
 | Product | `product.json` | `main-product` made of `_product-*` blocks, `product-recommendations` |
 | Cart | `cart.json` | `main-cart`; the drawer is `cart-drawer`. Both render `snippets/cart-contents.liquid` |
@@ -147,6 +148,7 @@ Reuse these snippets before writing new markup:
 - **Hero videos:** the store's videos are tall and contain captions and end logos. Each clip's **Start at**, **Stop at** and **Part to keep in view** settings pick a clean shot and its crop on wide screens; check both widths after changing one. The clip changes about a second before its stop time so the fade ends in time. Liquid only exposes the 1080p MP4. Shopify's still is the video's first frame, which can be black or a title, so each clip has a matching still in `assets/` (`hero-mocha`, `hero-filter`, `hero-packs`, `hero-iced`) chosen in **Or a still from the theme**. The video stays hidden behind it until it reaches its start time; remake the still when that time changes. Deleting one of these videos from Shopify Files empties its clip.
 - **Offer popup:** `offer-tab` opens by itself once per browser, a second after the first page loads. `localStorage` (`vaishnavi-offer-seen`) keeps a hash of the code and label, so clearing site data or changing either shows it again. It skips the cart page and waits while a drawer, menu or form field is in use. In the theme editor it opens only while its section is selected.
 - **Offer button:** it links to `/discount/GETME25?redirect=…`, so Shopify applies the code by itself once the cart qualifies. As of 27 December 2026 the code gives 25% off from ₹1,000, once per customer, on one-time purchases only, and cannot be combined with other discounts. Its 18 collections cover all 27 online products; add any new product to one of them. The popup text is typed by hand, so update it when the discount changes.
+- **Pinned story reel:** the script makes `<story-reel>` taller by the distance the cards travel, and the stage inside it is `position: sticky`, so do not put `overflow: hidden` on the section or anything around it. It locks only from 990px wide and 560px high, and never for reduced motion. Set card size with `width`, not `flex-basis`: Safari and Firefox then size the row wrongly and the last cards cannot be reached. A video link has no still, so add a photo to the card or accept a short blank while it loads.
 - **Offer tab:** it is hidden on the cart page, and on phones also on product and contact form pages, so it does not cover controls.
 
 ## Checklist for a change

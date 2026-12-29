@@ -27,112 +27,18 @@
             "max_width": "none"
           }
         },
-        "shop": {
-          "type": "links",
+        "footer-menu": {
+          "type": "footer-menu",
           "settings": {
-            "heading": "Shop"
-          },
-          "blocks": {
-            "l0": {
-              "type": "_link",
-              "settings": {
-                "label": "All",
-                "link": "shopify://collections/all"
-              }
-            },
-            "l1": {
-              "type": "_link",
-              "settings": {
-                "label": "Bestsellers",
-                "link": "shopify://collections/our-bestsellers"
-              }
-            },
-            "l2": {
-              "type": "_link",
-              "settings": {
-                "label": "Filter",
-                "link": "/collections/pure-coffee/filter"
-              }
-            },
-            "l3": {
-              "type": "_link",
-              "settings": {
-                "label": "Espresso",
-                "link": "/collections/pure-coffee/espresso"
-              }
-            },
-            "l4": {
-              "type": "_link",
-              "settings": {
-                "label": "Gift sets",
-                "link": "shopify://collections/gifting-options"
-              }
-            }
-          },
-          "block_order": [
-            "l0",
-            "l1",
-            "l2",
-            "l3",
-            "l4"
-          ]
-        },
-        "more": {
-          "type": "links",
-          "settings": {
-            "heading": "More"
-          },
-          "blocks": {
-            "l0": {
-              "type": "_link",
-              "settings": {
-                "label": "Our story",
-                "link": "shopify://pages/our-history"
-              }
-            },
-            "l1": {
-              "type": "_link",
-              "settings": {
-                "label": "Blog",
-                "link": "shopify://blogs/news"
-              }
-            },
-            "l2": {
-              "type": "_link",
-              "settings": {
-                "label": "Contact",
-                "link": "shopify://pages/contact-us"
-              }
-            },
-            "l3": {
-              "type": "_link",
-              "settings": {
-                "label": "Wholesale",
-                "link": "shopify://pages/b2b-coffee-buyers"
-              }
-            },
-            "l4": {
-              "type": "_link",
-              "settings": {
-                "label": "Exports",
-                "link": "shopify://pages/coffee-export"
-              }
-            }
-          },
-          "block_order": [
-            "l0",
-            "l1",
-            "l2",
-            "l3",
-            "l4"
-          ]
+            "menu": "footer",
+            "show_heading": true
+          }
         }
       },
       "block_order": [
         "logo",
         "about",
-        "shop",
-        "more"
+        "footer-menu"
       ],
       "settings": {
         "ticker": "Shipping's on us for orders over ₹600",
