@@ -340,6 +340,104 @@
         "scroll_mode": "computers"
       }
     },
+    "brews": {
+      "type": "brew-picker",
+      "blocks": {
+        "filter": {
+          "type": "brew",
+          "settings": {
+            "name": "South Indian Filter",
+            "products": [
+              "filter-coffee-light-roast",
+              "filter-coffee-medium-roast",
+              "filter-coffee-dark-roast"
+            ],
+            "text": "<p>Slow drip, strong opinions. Press the powder down gently, pour, close the lid and let the decoction take its time. Milk is optional. Patience is not.</p>",
+            "facts": "Coffee: 14g\nWater: 65ml\nHeat: 95°C\nDrip: 12–15 min"
+          }
+        },
+        "espresso": {
+          "type": "brew",
+          "settings": {
+            "name": "Espresso",
+            "products": [
+              "espresso-coffee-light-roast",
+              "espresso-coffee-medium-roast",
+              "espresso-coffee-dark-roast"
+            ],
+            "text": "<p>Small cup, big entrance. Tamp it firm and level, then watch for a steady stream and a rich, golden crema.</p>",
+            "facts": "Coffee: 18g\nYield: 36g\nHeat: 93°C\nPull: 25–30 sec"
+          }
+        },
+        "french_press": {
+          "type": "brew",
+          "settings": {
+            "name": "French Press",
+            "products": [
+              "french-press-coffee-light-roast",
+              "french-press-coffee-medium-roast-single-origin-coorg-robusta",
+              "french-press-coffee-dark-roast"
+            ],
+            "text": "<p>No paper, no secrets. Coarse ground and fully steeped, so the oils and the body stay in the cup where they belong.</p>",
+            "facts": "Coffee: 13g\nWater: 200ml\nHeat: 94°C\nSteep: 4 min"
+          }
+        },
+        "moka_pot": {
+          "type": "brew",
+          "settings": {
+            "name": "Moka Pot",
+            "products": [
+              "mokapot-coffee-light-roast",
+              "mokapot-coffee-medium-roast",
+              "mokapot-coffee-dark-roast"
+            ],
+            "text": "<p>Wait for the hiss, the rise, and the aroma that fills the room. Take it off the stove before it sputters.</p>",
+            "facts": "Coffee: 15g\nWater: 150ml\nHeat: 95°C\nFlame: Low"
+          }
+        },
+        "aeropress": {
+          "type": "brew",
+          "settings": {
+            "name": "AeroPress",
+            "products": [
+              "aeropress-coffee-light-roast",
+              "aeropress-coffee-medium-roast",
+              "aeropress-coffee-dark-roast"
+            ],
+            "text": "<p>Part coffee maker, part arm workout. Stir, steep, then press slow and steady until you hear it hiss.</p>",
+            "facts": "Coffee: 15g\nWater: 200ml\nHeat: 93°C\nSteep: 1 min"
+          }
+        },
+        "whole_beans": {
+          "type": "brew",
+          "settings": {
+            "name": "Whole Beans",
+            "products": [
+              "whole-beans-coffee-light-roast",
+              "whole-beans-coffee-medium-roast",
+              "whole-beans-coffee-dark-roast"
+            ],
+            "text": "<p>For people who own a grinder and mention it often. Grind just before you brew, for any pot you like.</p>",
+            "facts": "Coffee: 15g\nWater: 250ml\nHeat: 94°C\nBloom: 30 sec"
+          }
+        }
+      },
+      "block_order": [
+        "filter",
+        "espresso",
+        "french_press",
+        "moka_pot",
+        "aeropress",
+        "whole_beans"
+      ],
+      "settings": {
+        "eyebrow": "Shop by brew",
+        "heading": "Whatever Floats Your Pot",
+        "text": "<p>Tell us how you brew and we’ll hand you the right grind. Six ways to make a cup, three roasts for each, all single-origin Robusta from our estate in Coorg.</p>",
+        "first_roast": "medium",
+        "close_up": true
+      }
+    },
     "promo": {
       "type": "promo-tiles",
       "blocks": {
@@ -546,6 +644,7 @@
     "pills",
     "favourites",
     "philosophy",
+    "brews",
     "promo",
     "blends",
     "about",

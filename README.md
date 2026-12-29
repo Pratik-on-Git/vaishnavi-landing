@@ -45,14 +45,15 @@ The cart always looks empty at `127.0.0.1`. Test it on the shareable preview ins
 2. **Collection pills**: shortcuts with a video preview on hover
 3. **Product tabs**: bestsellers, pure coffee, blends, vegan and gifts
 4. **Pinned story reel**: estate philosophy. On computers the cards lock in place and move sideways as the page scrolls. Each card is a **Story card** block whose text shows on hover or tap, and which accepts any theme block inside it
-5. **Promo tiles**: filter and espresso
-6. **Product row**: blends
-7. **Statement carousel**: about the estate
-8. **Product table**: a price list
-9. **Product spotlight**: brew of the month
-10. **Product row**: gift sets
-11. **Image with text**: brew guides
-12. **Blog posts**: latest from the journal
+5. **Brew picker**: "Whatever Floats Your Pot". One block per brew method, each with a list of coffees, one per roast. Visitors pick a brew, a roast and a size, and add to cart without leaving the page
+6. **Promo tiles**: filter and espresso
+7. **Product row**: blends
+8. **Statement carousel**: about the estate
+9. **Product table**: a price list
+10. **Product spotlight**: brew of the month
+11. **Product row**: gift sets
+12. **Image with text**: brew guides
+13. **Blog posts**: latest from the journal
 
 The **wishlist** is part of the theme and needs no app. Visitors save coffees with the heart, and the list stays in their own browser. Turn it off in **Theme settings > Wishlist**.
 

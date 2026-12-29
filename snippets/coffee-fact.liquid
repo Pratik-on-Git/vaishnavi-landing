@@ -1,0 +1,36 @@
+{% doc %}
+  Outputs one fact about a coffee as plain text: its roast or its tasting
+  notes. Uses the product metafield, then the title or description, and
+  outputs nothing when the fact is unknown.
+
+  @param {product} product - The product
+  @param {string} fact - 'roast' or 'notes'
+
+  @example
+  {% capture roast %}{% render 'coffee-fact', product: product, fact: 'roast' %}{% endcapture %}
+{% enddoc %}
+
+{%- liquid
+  assign value = ''
+  if fact == 'roast'
+    assign title_down = product.title | downcase
+    assign value = product.metafields.custom.roast.value | join: ', '
+    if value == blank
+      if title_down contains 'dark roast'
+        assign value = 'products.tile.dark' | t
+      elsif title_down contains 'medium roast'
+        assign value = 'products.tile.medium' | t
+      elsif title_down contains 'light roast'
+        assign value = 'products.tile.light' | t
+      endif
+    endif
+  else
+    assign value = product.metafields.custom.tasting_notes.value | join: ', '
+    assign description = product.description | replace: 'Tasting Notes:', 'Tasting notes:'
+    if value == blank and description contains 'Tasting notes:'
+      assign value = description | split: 'Tasting notes:' | last | split: '</li>' | first | split: '</p>' | first | strip_html | replace: ' · ', ', ' | strip
+      assign value = value | split: ', ' | slice: 0, 3 | join: ', ' | truncate: 70
+    endif
+  endif
+  echo value
+-%}

@@ -51,6 +51,7 @@ If the `learn_shopify_api` tool named in Part 2 is not available, say so and val
 - The wishlist is built into the theme, with no app. Product ids are kept in the visitor's `localStorage` (`vaishnavi-wishlist`, up to 50), so it does not follow a customer to another device.
 - The 25% off offer opens as a popup on a visitor's first visit, then stays available as the side tab.
 - The announcement is one static, centred line, not a scrolling loop.
+- "Whatever Floats Your Pot" follows Estate Philosophy and sells coffee by brew method. Its recipes come from the store's own brew guide pictures, so change both together.
 - Estate Philosophy on the homepage locks in place while its cards move sideways with the scroll, and each card shows its text on hover. Phones and tablets swipe instead, unless **Movement** in the section is changed.
 - The space between sections is the same everywhere: 80px on computers and 56px on phones, set once in **Theme settings > Layout**.
 - Corners are lightly rounded.
@@ -88,7 +89,7 @@ Theme settings become CSS variables in `snippets/css-variables.liquid`. Global c
 
 | Page | Template | Sections |
 |---|---|---|
-| Home | `index.json` | `hero-marquee`, `collection-pills`, `product-tabs`, `estate-reel` made of `_reel-card` blocks, `featured-collection` ×2, `promo-tiles`, `statement-carousel`, `product-table`, `product-spotlight`, `split`, `featured-blog` |
+| Home | `index.json` | `hero-marquee`, `collection-pills`, `product-tabs`, `estate-reel` made of `_reel-card` blocks, `brew-picker`, `featured-collection` ×2, `promo-tiles`, `statement-carousel`, `product-table`, `product-spotlight`, `split`, `featured-blog` |
 | Collection, search | `collection.json`, `search.json` | `main-collection`, `main-search`, sharing `snippets/shop-layout.liquid` and `facets.liquid` |
 | Product | `product.json` | `main-product` made of `_product-*` blocks, `product-recommendations` |
 | Cart | `cart.json` | `main-cart`; the drawer is `cart-drawer`. Both render `snippets/cart-contents.liquid` |
@@ -111,6 +112,7 @@ Reuse these snippets before writing new markup:
 | `clip-src` | Resolves a clip: uploaded video, then .mp4 link, then built-in theme clip |
 | `product-card`, `article-card`, `collection-card` | Cards |
 | `product-tile` | Tall card used by `product-tabs`. Reads brew from `custom.grind_type`, roast from `custom.roast` or the title, and notes from `custom.tasting_notes` or a "Tasting notes:" line in the description |
+| `coffee-fact` | A coffee's roast or tasting notes as text, from the metafield, title or description. Used by `product-tile` and `brew-picker` |
 | `wishlist-button` | Heart on cards and product pages. Hidden when **Theme settings > Wishlist** is off |
 | `carousel-controls` | Dots and arrows inside `<scroll-carousel>` |
 | `image`, `icon`, `price`, `breadcrumb`, `pagination` | Basics |
@@ -149,6 +151,7 @@ Reuse these snippets before writing new markup:
 - **Offer popup:** `offer-tab` opens by itself once per browser, a second after the first page loads. `localStorage` (`vaishnavi-offer-seen`) keeps a hash of the code and label, so clearing site data or changing either shows it again. It skips the cart page and waits while a drawer, menu or form field is in use. In the theme editor it opens only while its section is selected.
 - **Offer button:** it links to `/discount/GETME25?redirect=…`, so Shopify applies the code by itself once the cart qualifies. As of 27 December 2026 the code gives 25% off from ₹1,000, once per customer, on one-time purchases only, and cannot be combined with other discounts. Its 18 collections cover all 27 online products; add any new product to one of them. The popup text is typed by hand, so update it when the discount changes.
 - **Pinned story reel:** the script makes `<story-reel>` taller by the distance the cards travel, and the stage inside it is `position: sticky`, so do not put `overflow: hidden` on the section or anything around it. It locks only from 990px wide and 560px high, and never for reduced motion. Set card size with `width`, not `flex-basis`: Safari and Firefox then size the row wrongly and the last cards cannot be reached. A video link has no still, so add a photo to the card or accept a short blank while it loads.
+- **Brew picker:** the large photo is each coffee's first upright photo, because the packs are upright and the lifestyle photos square. The small pictures zoom in on the brew sticker, which sits in the same place on every pack; turn off **Zoom in on the brew sticker** if new packs differ. Brews and roasts are listed by hand in each block, so add a new coffee there too.
 - **Offer tab:** it is hidden on the cart page, and on phones also on product and contact form pages, so it does not cover controls.
 
 ## Checklist for a change

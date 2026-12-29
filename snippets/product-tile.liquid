@@ -33,25 +33,17 @@
     assign brew = 'products.tile.filter' | t
   endif
 
-  assign notes = product.metafields.custom.tasting_notes.value | join: ', '
-  assign description = product.description | replace: 'Tasting Notes:', 'Tasting notes:'
-  if notes == blank and description contains 'Tasting notes:'
-    assign notes = description | split: 'Tasting notes:' | last | split: '</li>' | first | split: '</p>' | first | strip_html | replace: ' · ', ', ' | strip
-    assign notes = notes | split: ', ' | slice: 0, 3 | join: ', ' | truncate: 70
-  endif
+  capture notes
+    render 'coffee-fact', product: product, fact: 'notes'
+  endcapture
+  assign notes = notes | strip
 
   assign roast = ''
   if detail != 'origin'
-    assign roast = product.metafields.custom.roast.value | join: ', '
-    if roast == blank
-      if title_down contains 'dark roast'
-        assign roast = 'products.tile.dark' | t
-      elsif title_down contains 'medium roast'
-        assign roast = 'products.tile.medium' | t
-      elsif title_down contains 'light roast'
-        assign roast = 'products.tile.light' | t
-      endif
-    endif
+    capture roast
+      render 'coffee-fact', product: product, fact: 'roast'
+    endcapture
+    assign roast = roast | strip
   endif
   assign place = product.metafields.custom.region.value | default: origin
 

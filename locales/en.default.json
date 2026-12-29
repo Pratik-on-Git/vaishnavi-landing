@@ -191,6 +191,13 @@
     "choose_blog": "Choose a blog with published posts in this section’s settings.",
     "all_posts": "All posts"
   },
+  "brew_picker": {
+    "methods": "Brew methods",
+    "roast": "Roast",
+    "size": "Size",
+    "notes": "Tastes of",
+    "view": "Read about this coffee"
+  },
   "finder": {
     "brew": "I brew with",
     "roast": "I like it"
